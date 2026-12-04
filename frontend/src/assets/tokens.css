@@ -1,0 +1,74 @@
+/* Token desain SIKopDes, diambil dari Figma page "01 Fondasi" (mode Terang).
+   Komponen hanya memakai variabel ini, tidak menulis hex/px langsung. */
+:root {
+  --action-primary: #255087;
+  --action-primary-hover: #1d4170;
+  --action-primary-pressed: #17345a;
+  --action-primary-subtle: #eef3f9;
+  --brand-merah: #a62e21;
+  --brand-merah-subtle: #fdf1ef;
+  --accent-kunyit: #e5ae17;
+  --accent-kunyit-subtle: #fff8e6;
+
+  --bg-page: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-sunken: #e9ebef;
+
+  --text-primary: #1a1f2b;
+  --text-secondary: #4e5667;
+  --text-tertiary: #626b7c;
+  --text-disabled: #8e97a6;
+  --text-on-primary: #ffffff;
+  --text-on-primary-subtle: #1d4170;
+  --on-error: #ffffff;
+
+  --border-default: #d6dae1;
+  --border-strong: #626b7c;
+  --divider: #e9ebef;
+  --focus-ring: #3a68a3;
+
+  --success: #16794a;
+  --success-subtle: #e7f5ee;
+  --warning: #a3470a;
+  --warning-subtle: #fef1e4;
+  --error: #c01f14;
+  --error-hover: #a01a10;
+  --error-subtle: #fdecea;
+  --info: #0d6683;
+  --info-subtle: #e6f4f8;
+
+  --chart-1: #255087;
+  --chart-2: #a67a00;
+  --chart-3: #0d6683;
+  --chart-muted: #b9c0cb;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --shadow-1: 0 1px 2px rgba(15, 36, 64, 0.08);
+  --shadow-2: 0 4px 12px rgba(15, 36, 64, 0.12);
+  --shadow-3: 0 12px 32px rgba(15, 36, 64, 0.2);
+
+  --size-control-md: 48px;
+  --size-control-sm: 40px;
+  --sidebar-width: 264px;
+  --topbar-height: 64px;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

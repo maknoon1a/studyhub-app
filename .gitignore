@@ -1,0 +1,44 @@
+# Environment & secrets (never commit real .env files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.eslintcache
+*.tsbuildinfo
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Java / Gradle / Backend
+.gradle/
+build/
+bin/
+out/
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Logs
+logs/
+*.log
+
+# IDE & OS
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Local tooling / scratch
+.github/modernize/
+postman/

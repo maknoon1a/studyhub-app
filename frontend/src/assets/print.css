@@ -1,0 +1,89 @@
+/* Dedicated A4 print stylesheet for Study Hub PDF exports (Modes 1, 2 & 3). */
+
+@page {
+  size: A4 portrait;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: 'Study Hub — Dokumen Cetak A4';
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 8.5pt;
+    color: #6b7385;
+  }
+  @bottom-right {
+    content: 'Halaman ' counter(page) ' / ' counter(pages);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 8.5pt;
+    color: #6b7385;
+  }
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #1a1f2b !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .sidebar,
+  .topbar,
+  .toast-host,
+  .skip-link,
+  .media__zoom-hint {
+    display: none !important;
+  }
+
+  .print-page {
+    background: #ffffff !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  .print-sheet {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .print-doc-header {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .print-question {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .print-question--long {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .print-question__head {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .print-explain,
+  .print-scratchbox,
+  .print-media-block,
+  .print-tf-compare {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
