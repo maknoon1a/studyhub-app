@@ -5,6 +5,8 @@ import {
   CalendarClock,
   ChevronRight,
   Clock,
+  MapPin,
+  Pencil,
   Plus,
   RotateCcw,
   Target,
@@ -93,26 +95,52 @@ function daysUntil(isoDate: string): number {
   return Math.round((target.getTime() - today.getTime()) / 86_400_000)
 }
 
+function parseExamDateParts(isoDate: string) {
+  const dt = new Date(`${isoDate}T00:00:00`)
+  if (Number.isNaN(dt.getTime())) {
+    return { month: '—', day: '—', weekday: '' }
+  }
+  return {
+    month: dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+    day: String(dt.getDate()),
+    weekday: dt.toLocaleDateString('en-US', { weekday: 'short' }),
+  }
+}
+
 function countdownMeta(isoDate: string) {
   const diff = daysUntil(isoDate)
-  if (diff < 0) return { label: `${Math.abs(diff)}d ago`, tone: 'neutral' as const }
-  if (diff === 0) return { label: 'Today!', tone: 'error' as const }
-  if (diff <= 3) return { label: `D-${diff}`, tone: 'error' as const }
-  if (diff <= 7) return { label: `D-${diff}`, tone: 'warning' as const }
-  return { label: `D-${diff}`, tone: 'info' as const }
+  if (diff < 0) return { label: `${Math.abs(diff)}d ago`, urgency: 'past' as const }
+  if (diff === 0) return { label: 'Today', urgency: 'urgent' as const }
+  if (diff <= 3) return { label: `D-${diff}`, urgency: 'urgent' as const }
+  if (diff <= 7) return { label: `D-${diff}`, urgency: 'soon' as const }
+  return { label: `D-${diff}`, urgency: 'upcoming' as const }
+}
+
+function examSubtag(item: ExamDateItem): string {
+  const lower = item.label.toLowerCase()
+  const parts: string[] = []
+  if (item.course && !lower.includes(item.course.toLowerCase())) {
+    parts.push(item.course)
+  }
+  const type = item.examType?.trim()
+  if (type && !lower.includes(type.toLowerCase())) {
+    parts.push(type)
+  }
+  return parts.join(' · ')
 }
 
 const examCountdowns = computed(() =>
   (dashboard.value?.examDates ?? []).map((item) => ({
     ...item,
+    dateParts: parseExamDateParts(item.date),
+    subtag: examSubtag(item),
     meta: countdownMeta(item.date),
   })),
 )
 
 const courseRows = computed(() =>
-  coursesStore.activeCourses.map((course) => ({
-    course,
-    sections: course.sections
+  coursesStore.activeCourses.map((course) => {
+    const sections = course.sections
       .filter((section) => !(course.code.toUpperCase() === 'ENGLISH' && section.id.toLowerCase() === 'performance'))
       .map((section) => {
         const list = packages.value.filter((p) => p.course === course.code && p.section === section.id)
@@ -124,14 +152,23 @@ const courseRows = computed(() =>
             : null
         return {
           section,
-          primary: `${list.length} ${list.length === 1 ? 'package' : 'packages'}`,
-          secondary: list.length
-            ? `${done}/${list.length} attempted${avgBest !== null ? ` · avg best ${persen(avgBest)}` : ''}`
-            : 'No packages yet',
+          total: list.length,
+          done,
+          avgBest,
           pct: list.length ? Math.round((done / list.length) * 100) : 0,
         }
-      }),
-  })),
+      })
+    const totalPackages = sections.reduce((sum, s) => sum + s.total, 0)
+    const attemptedPackages = sections.reduce((sum, s) => sum + s.done, 0)
+    const overallPct = totalPackages > 0 ? Math.round((attemptedPackages / totalPackages) * 100) : 0
+    return {
+      course,
+      sections,
+      totalPackages,
+      attemptedPackages,
+      overallPct,
+    }
+  }),
 )
 
 function openExamModal() {
@@ -330,10 +367,10 @@ async function confirmResetContinue() {
       <section class="panel insight-card" aria-labelledby="countdown-title">
         <header class="insight-card__head">
           <h2 id="countdown-title" class="t-h4">
-            <Clock :size="18" :stroke-width="1.75" aria-hidden="true" />
+            <CalendarClock :size="18" :stroke-width="1.75" aria-hidden="true" />
             Upcoming Exams
           </h2>
-          <AppButton size="sm" variant="tertiary" :icon="Plus" @click="openExamModal">Edit</AppButton>
+          <AppButton size="sm" variant="tertiary" :icon="Pencil" @click="openExamModal">Edit</AppButton>
         </header>
 
         <div v-if="examCountdowns.length === 0" class="empty-inline">
@@ -343,18 +380,36 @@ async function confirmResetContinue() {
           </AppButton>
         </div>
 
-        <ul v-else class="countdown-list">
-          <li v-for="item in examCountdowns" :key="item.id" class="countdown-item">
-            <div class="countdown-item__main">
-              <div class="countdown-item__top">
-                <AppBadge tone="outline" :label="`${item.course} · ${item.examType || 'Exam'}`" />
-                <strong>{{ item.label }}</strong>
-              </div>
-              <span class="t-caption t-secondary">
-                {{ tanggal(`${item.date}T00:00:00`) }}<template v-if="item.time"> · {{ item.time }}</template><template v-if="item.note"> · {{ item.note }}</template>
-              </span>
+        <ul v-else class="exam-list">
+          <li v-for="item in examCountdowns" :key="item.id" class="exam-row">
+            <div class="exam-date" :class="`exam-date--${item.meta.urgency}`" aria-hidden="true">
+              <span class="exam-date__month">{{ item.dateParts.month }}</span>
+              <span class="exam-date__day">{{ item.dateParts.day }}</span>
             </div>
-            <AppBadge :tone="item.meta.tone" :label="item.meta.label" />
+
+            <div class="exam-row__body">
+              <div class="exam-row__title-line">
+                <strong class="exam-row__title">{{ item.label }}</strong>
+                <span v-if="item.subtag" class="exam-row__course">{{ item.subtag }}</span>
+              </div>
+              <div class="exam-row__meta">
+                <span class="exam-meta-item">
+                  <Clock :size="13" :stroke-width="1.9" aria-hidden="true" />
+                  <span>
+                    {{ item.dateParts.weekday }}<template v-if="item.time"> · {{ item.time }}</template>
+                  </span>
+                </span>
+                <span v-if="item.note" class="exam-meta-item">
+                  <MapPin :size="13" :stroke-width="1.9" aria-hidden="true" />
+                  <span>{{ item.note }}</span>
+                </span>
+              </div>
+            </div>
+
+            <span class="exam-countdown" :class="`exam-countdown--${item.meta.urgency}`">
+              <span class="exam-countdown__dot" aria-hidden="true" />
+              {{ item.meta.label }}
+            </span>
           </li>
         </ul>
       </section>
@@ -414,23 +469,63 @@ async function confirmResetContinue() {
     <section class="section" aria-labelledby="matkul-title">
       <h2 id="matkul-title" class="t-h4">Course Progress</h2>
       <div class="courses">
-        <article v-for="row in courseRows" :key="row.course.slug" class="panel course">
-          <header>
-            <p class="course__code">{{ row.course.code }}</p>
-            <p class="course__name">{{ row.course.name }}</p>
+        <article v-for="row in courseRows" :key="row.course.slug" class="panel course-card">
+          <header class="course-card__head">
+            <div class="course-card__head-top">
+              <div class="course-card__title-wrap">
+                <h3 class="course-card__code">{{ row.course.code }}</h3>
+                <p class="course-card__name">{{ row.course.name }}</p>
+              </div>
+              <div class="course-card__stat">
+                <span
+                  class="course-card__pct"
+                  :class="{
+                    'course-card__pct--active': row.overallPct > 0 && row.overallPct < 100,
+                    'course-card__pct--done': row.overallPct === 100 && row.totalPackages > 0,
+                  }"
+                >
+                  {{ row.overallPct }}%
+                </span>
+                <span class="course-card__ratio">
+                  {{ row.attemptedPackages }}/{{ row.totalPackages }} done
+                </span>
+              </div>
+            </div>
+            <div class="course-card__bar" aria-hidden="true">
+              <div
+                class="course-card__bar-fill"
+                :class="{ 'course-card__bar-fill--done': row.overallPct === 100 && row.totalPackages > 0 }"
+                :style="{ width: `${row.overallPct}%` }"
+              />
+            </div>
           </header>
-          <ul class="course__sections">
-            <li v-for="item in row.sections" :key="item.section.id">
+
+          <ul class="course-card__list">
+            <li v-for="item in row.sections" :key="item.section.id" class="course-card__item">
               <RouterLink
-                class="course__link"
+                class="course-row"
                 :to="{ name: 'section', params: { course: row.course.slug, section: item.section.id } }"
               >
-                <span class="course__label">{{ item.section.label }}</span>
-                <span class="course__value">
-                  <strong>{{ item.primary }}</strong>
-                  <span>{{ item.secondary }}</span>
+                <span class="course-row__name">{{ item.section.label }}</span>
+                <span class="course-row__right">
+                  <span v-if="item.avgBest !== null" class="course-row__best">
+                    avg {{ persen(item.avgBest) }}
+                  </span>
+                  <span class="course-row__count">
+                    <template v-if="item.total > 0">
+                      <strong :class="{ 'course-row__done': item.done > 0 }">{{ item.done }}</strong>/{{ item.total }} pkgs
+                    </template>
+                    <template v-else>0 pkgs</template>
+                  </span>
+                  <span class="course-row__mini-track" aria-hidden="true">
+                    <span
+                      class="course-row__mini-fill"
+                      :class="{ 'course-row__mini-fill--done': item.pct === 100 && item.total > 0 }"
+                      :style="{ width: `${item.pct}%` }"
+                    />
+                  </span>
+                  <ChevronRight class="course-row__chev" :size="16" :stroke-width="2" aria-hidden="true" />
                 </span>
-                <ChevronRight :size="18" :stroke-width="1.75" aria-hidden="true" />
               </RouterLink>
             </li>
           </ul>
@@ -646,7 +741,150 @@ async function confirmResetContinue() {
   align-items: flex-start;
   gap: var(--space-3);
 }
-.countdown-list,
+.exam-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
+  border-top: 1px solid var(--divider);
+}
+.exam-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.exam-row:last-child {
+  padding-bottom: 0;
+}
+.exam-date {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.exam-date__month {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+}
+.exam-date__day {
+  font-size: 18px;
+  font-weight: 700;
+}
+.exam-date--urgent {
+  background: var(--error-subtle);
+  color: var(--error);
+}
+.exam-date--soon {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+.exam-date--upcoming {
+  background: var(--action-primary-subtle);
+  color: var(--action-primary);
+}
+.exam-date--past {
+  background: var(--bg-sunken);
+  color: var(--text-tertiary);
+}
+.exam-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.exam-row__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.exam-row__title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.exam-row__course {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.exam-row__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.exam-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.exam-meta-item svg {
+  flex: none;
+  color: var(--text-tertiary);
+}
+.exam-countdown {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.exam-countdown__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+.exam-countdown--urgent {
+  background: var(--error-subtle);
+  color: var(--error);
+}
+.exam-countdown--soon {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+.exam-countdown--upcoming {
+  background: var(--info-subtle);
+  color: var(--info);
+}
+.exam-countdown--past {
+  background: var(--bg-sunken);
+  color: var(--text-tertiary);
+}
 .weak-list {
   display: flex;
   flex-direction: column;
@@ -654,29 +892,6 @@ async function confirmResetContinue() {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.countdown-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-md);
-  background: var(--bg-page);
-}
-.countdown-item__main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.countdown-item__top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  font-size: 14px;
 }
 .weak-item {
   display: flex;
@@ -750,66 +965,168 @@ async function confirmResetContinue() {
 }
 .courses {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+  align-items: start;
 }
-.course {
+.course-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+}
+.course-card__head {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider);
 }
-.course__code {
-  font-size: 18px;
-  line-height: 26px;
+.course-card__head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.course-card__title-wrap {
+  min-width: 0;
+}
+.course-card__code {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
-.course__name {
+.course-card__name {
+  margin: 2px 0 0;
   font-size: 13px;
   line-height: 18px;
   color: var(--text-secondary);
 }
-.course__sections {
+.course-card__stat {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.course-card__pct {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+.course-card__pct--active {
+  color: var(--action-primary);
+}
+.course-card__pct--done {
+  color: var(--success);
+}
+.course-card__ratio {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+}
+.course-card__bar {
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.course-card__bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
+  transition: width 220ms ease;
+}
+.course-card__bar-fill--done {
+  background: var(--success);
+}
+.course-card__list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
-.course__link {
+.course-card__item + .course-card__item {
+  border-top: 1px solid var(--divider);
+}
+.course-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-default);
+  margin: 2px calc(var(--space-3) * -1);
+  padding: 9px var(--space-3);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.course__link:hover {
-  border-color: var(--action-primary);
+.course-row:hover {
   background: var(--action-primary-subtle);
-  color: var(--text-primary);
+  color: var(--action-primary);
 }
-.course__label {
-  flex: none;
-  width: 112px;
-  font-weight: 600;
+.course-row:hover .course-row__chev {
+  color: var(--action-primary);
+  transform: translateX(2px);
 }
-.course__value {
-  display: flex;
-  flex-direction: column;
+.course-row__name {
   flex: 1 1 auto;
   min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.course-row__right {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.course-row__best {
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--success-subtle);
+  color: var(--success);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.course-row__count {
+  min-width: 68px;
+  text-align: right;
   font-size: 13px;
   line-height: 18px;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
-.course__value strong {
-  font-size: 14px;
-  color: var(--text-primary);
+.course-row__done {
+  color: var(--action-primary);
+}
+.course-row__mini-track {
+  display: inline-flex;
+  width: 44px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.course-row__mini-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
+}
+.course-row__mini-fill--done {
+  background: var(--success);
+}
+.course-row__chev {
+  flex: none;
+  color: var(--text-disabled);
+  transition: transform 140ms ease, color 140ms ease;
 }
 .scores {
   padding: var(--space-4) var(--space-6);
@@ -919,13 +1236,15 @@ async function confirmResetContinue() {
   margin-top: var(--space-3);
 }
 @media (max-width: 960px) {
-  .insight-grid {
+  .insight-grid,
+  .courses {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
   .continue-card,
   .insight-card,
+  .course-card,
   .scores {
     padding: var(--space-4);
   }
@@ -933,9 +1252,11 @@ async function confirmResetContinue() {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
-  .courses,
   .exam-form__row {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .course-row__mini-track {
+    display: none;
   }
   .score-row__right {
     width: 100%;
