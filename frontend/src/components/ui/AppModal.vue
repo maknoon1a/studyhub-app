@@ -6,9 +6,10 @@ const props = withDefaults(
     title: string
     description?: string
     busy?: boolean
+    persistent?: boolean
     size?: 'sm' | 'md' | 'lg'
   }>(),
-  { size: 'md' },
+  { size: 'md', persistent: false },
 )
 const open = defineModel<boolean>('open', { required: true })
 
@@ -42,11 +43,11 @@ onBeforeUnmount(hide)
 
 function onCancel(event: Event) {
   event.preventDefault()
-  if (!props.busy) open.value = false
+  if (!props.busy && !props.persistent) open.value = false
 }
 
 function onBackdrop(event: MouseEvent) {
-  if (event.target === dialogRef.value && !props.busy) open.value = false
+  if (event.target === dialogRef.value && !props.busy && !props.persistent) open.value = false
 }
 </script>
 

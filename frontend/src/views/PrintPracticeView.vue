@@ -389,7 +389,8 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             </div>
 
             <div class="pq-right">
-              <template v-if="mode === 'result' && scoreById.get(q.id)">
+              <strong v-if="q.type === 'essay'" class="pq-pts">Optional · Self-grade</strong>
+              <template v-else-if="mode === 'result' && scoreById.get(q.id)">
                 <span class="pq-status" :class="`pq-status--${scoreById.get(q.id)!.status}`">
                   {{ resultStatusLabel(scoreById.get(q.id)!.status) }}
                 </span>
@@ -507,7 +508,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                 <span>☐ <strong>False</strong></span>
               </div>
               <div class="pq-tf-lines">
-                <p class="pq-tf-lines__label">Reason (required if selecting False):</p>
+                <p class="pq-tf-lines__label">Reason (optional — self-graded after practice):</p>
                 <div class="ruled-line" />
                 <div class="ruled-line" />
                 <div class="ruled-line" />
@@ -543,7 +544,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                   Key: <strong>{{ q.correctAnswer ? 'True' : 'False' }}</strong>
                 </span>
                 <span
-                  v-if="q.correctAnswer === false && asTfAnswer(attempt.answers[q.id]).value === false"
+                  v-if="q.correctAnswer === false || asTfAnswer(attempt.answers[q.id]).reason.trim()"
                   class="pq-badge"
                   :class="
                     attempt.selfGrades[q.id] === true
@@ -556,10 +557,10 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                   Reason self-grade:
                   {{
                     attempt.selfGrades[q.id] === true
-                      ? 'Matches (+50%)'
+                      ? 'Matches'
                       : attempt.selfGrades[q.id] === false
-                        ? 'Does not match (0%)'
-                        : 'Not graded'
+                        ? 'Needs review'
+                        : 'Not self-graded'
                   }}
                 </span>
               </div>

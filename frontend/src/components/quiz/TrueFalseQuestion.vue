@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { Info } from 'lucide-vue-next'
 import type { TrueFalse } from '@/schemas/question.schema'
 import type { TfAnswer } from '@/schemas/attempt.schema'
 import TextareaField from '@/components/ui/TextareaField.vue'
@@ -12,12 +12,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ update: [value: TfAnswer] }>()
-
-const reasonError = computed(() => {
-  if (props.answer.value !== false) return ''
-  if (props.answer.reason.trim()) return ''
-  return 'A reason is required when selecting False.'
-})
 
 function choose(val: boolean) {
   if (props.disabled) return
@@ -38,6 +32,13 @@ defineExpose({ selectByNumber })
 
 <template>
   <div class="tf">
+    <p class="tf__notice" role="note">
+      <Info :size="15" :stroke-width="2" aria-hidden="true" />
+      <span>
+        Scoring note: Only your <strong>True / False</strong> choice counts toward your total score. Written reasons are not auto-graded — you can self-grade your reason at the end on the Results page.
+      </span>
+    </p>
+
     <div class="tf__choices" role="radiogroup" aria-label="Select True or False">
       <label class="tf__card" :class="{ 'tf__card--selected': answer.value === true }">
         <input
@@ -69,12 +70,10 @@ defineExpose({ selectByNumber })
     <div v-if="answer.value === false" class="tf__reason">
       <TextareaField
         :model-value="answer.reason"
-        label="Reason"
-        placeholder="Explain why this statement is false…"
+        label="Reason (optional — self-grade after submitting)"
+        placeholder="Jot down why this statement is false so you can self-grade it on the Results page…"
         :rows="3"
-        :required="true"
         :disabled="disabled"
-        :error="showValidation && !answer.reason.trim() ? reasonError : undefined"
         @update:model-value="onReasonInput"
       />
     </div>
@@ -86,6 +85,24 @@ defineExpose({ selectByNumber })
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.tf__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+.tf__notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--info);
 }
 .tf__choices {
   display: grid;

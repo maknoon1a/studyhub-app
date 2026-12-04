@@ -60,6 +60,7 @@ export const useCoursesStore = defineStore('courses', () => {
     if (sectionId === 'worksheet') return 'Worksheet'
     if (sectionId === 'performance') return 'Performance'
     if (sectionId === 'grammar') return 'Grammar'
+    if (sectionId === 'tenses') return 'Tenses'
     if (sectionId === 'structure-written') return 'Structure & Written Expression'
     if (sectionId === 'reading') return 'Reading'
     if (sectionId === 'vocabulary') return 'Academic Vocabulary'

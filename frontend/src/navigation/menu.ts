@@ -6,6 +6,7 @@ import {
   BookOpenText,
   CalendarCheck2,
   ClipboardCheck,
+  Clock,
   FileCheck2,
   FileSpreadsheet,
   FileUp,
@@ -40,6 +41,7 @@ function sectionIcon(section: CourseSection): Component {
   if (id === 'performance') return BarChart3
   if (id.includes('tryout')) return Trophy
   if (id.includes('grammar')) return Languages
+  if (id.includes('tenses')) return Clock
   if (id.includes('structure')) return FileCheck2
   if (id.includes('reading')) return BookOpenText
   if (id.includes('vocab')) return Sparkles

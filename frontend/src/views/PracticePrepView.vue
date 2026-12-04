@@ -145,7 +145,16 @@ const typeCounts = computed(() => {
   return order.filter((t) => counts[t] > 0).map((t) => ({ type: t, count: counts[t] }))
 })
 
-const totalPoints = computed(() => props.pkg.questions.reduce((s, q) => s + q.points, 0))
+const hasAutoGraded = computed(() => props.pkg.questions.some((q) => q.type !== 'essay'))
+const optionalEssayCount = computed(() =>
+  hasAutoGraded.value ? props.pkg.questions.filter((q) => q.type === 'essay').length : 0,
+)
+const totalPoints = computed(() =>
+  props.pkg.questions.reduce((s, q) => {
+    if (hasAutoGraded.value && q.type === 'essay') return s
+    return s + q.points
+  }, 0),
+)
 const inProgressAttempt = computed(() => attempts.value.find((a) => a.status === 'IN_PROGRESS') ?? null)
 const submittedAttempts = computed(() => attempts.value.filter((a) => a.status === 'SUBMITTED'))
 
@@ -302,7 +311,12 @@ function scorePct(a: Attempt): string {
         </div>
         <div>
           <dt>Points</dt>
-          <dd>{{ angka(totalPoints) }}</dd>
+          <dd>
+            {{ angka(totalPoints) }}
+            <span v-if="optionalEssayCount > 0" class="t-body-sm t-secondary">
+              (+{{ optionalEssayCount }} optional essay{{ optionalEssayCount > 1 ? 's' : '' }})
+            </span>
+          </dd>
         </div>
         <div>
           <dt>Suggested Time</dt>
@@ -334,7 +348,8 @@ function scorePct(a: Attempt): string {
         <ul>
           <li><strong>Fill in the Blank:</strong> partial credit per blank; commas and minus signs are auto-normalized.</li>
           <li><strong>Multiple Choice:</strong> multi-select questions are graded proportionally with penalties for wrong choices (min. 0).</li>
-          <li><strong>True / False:</strong> choosing <em>False</em> requires a brief justification (50% choice + 50% self-grade).</li>
+          <li><strong>True / False:</strong> scored 100% on your True or False choice; optional justification can be self-graded on the results page.</li>
+          <li><strong>Essay:</strong> optional in mixed packages and excluded from the total score; self-grade against the reference answer at the end.</li>
         </ul>
       </details>
     </section>

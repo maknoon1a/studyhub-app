@@ -54,7 +54,6 @@ export function getQuestionAnswerState(q: Question, raw: AnswerValue | undefined
   if (q.type === 'true_false') {
     const a = asTfAnswer(raw)
     if (a.value === null) return 'unanswered'
-    if (a.value === false && !a.reason.trim()) return 'missing_reason'
     return 'answered'
   }
   if (q.type === 'essay') {
@@ -164,50 +163,21 @@ export function gradeMultipleChoice(q: MultipleChoice, raw: AnswerValue | undefi
 export function gradeTrueFalse(
   q: TrueFalse,
   raw: AnswerValue | undefined,
-  selfGrade?: SelfGradeValue,
 ): QuestionScore {
   const a = asTfAnswer(raw)
   if (a.value === null) {
     return { questionId: q.id, type: q.type, topic: q.topic ?? null, earned: 0, max: q.points, status: 'unanswered' }
   }
 
+  // Only the True/False choice counts toward total points; reasons are self-graded for review only.
   const choiceCorrect = a.value === q.correctAnswer
-
-  if (q.correctAnswer === true) {
-    return {
-      questionId: q.id,
-      type: q.type,
-      topic: q.topic ?? null,
-      earned: choiceCorrect ? q.points : 0,
-      max: q.points,
-      status: choiceCorrect ? 'correct' : 'wrong',
-    }
-  }
-
-  const choiceEarned = choiceCorrect ? q.points * 0.5 : 0
-  if (!choiceCorrect) {
-    return { questionId: q.id, type: q.type, topic: q.topic ?? null, earned: 0, max: q.points, status: 'wrong' }
-  }
-  if (selfGrade === undefined) {
-    return {
-      questionId: q.id,
-      type: q.type,
-      topic: q.topic ?? null,
-      earned: round2(choiceEarned),
-      max: q.points,
-      status: 'pending',
-    }
-  }
-  const accepted = typeof selfGrade === 'boolean' ? selfGrade : selfGrade >= 0.5
-  const reasonEarned = accepted ? q.points * 0.5 : 0
-  const earned = round2(choiceEarned + reasonEarned)
   return {
     questionId: q.id,
     type: q.type,
     topic: q.topic ?? null,
-    earned,
+    earned: choiceCorrect ? q.points : 0,
     max: q.points,
-    status: accepted ? 'correct' : 'partial',
+    status: choiceCorrect ? 'correct' : 'wrong',
   }
 }
 
@@ -268,7 +238,7 @@ export function gradeQuestion(
     q.type === 'multiple_choice'
       ? gradeMultipleChoice(q, raw)
       : q.type === 'true_false'
-        ? gradeTrueFalse(q, raw, selfGrade)
+        ? gradeTrueFalse(q, raw)
         : q.type === 'essay'
           ? gradeEssay(q, raw, selfGrade)
           : gradeFillInGroup(q, raw)
@@ -283,6 +253,7 @@ export function gradeAttempt(
   const perQuestion: QuestionScore[] = []
   const perType: Record<string, { earned: number; max: number }> = {}
   const perTopic: Record<string, { earned: number; max: number }> = {}
+  const hasAutoGraded = questions.some((q) => q.type !== 'essay')
 
   let scoreEarned = 0
   let scoreMax = 0
@@ -290,6 +261,12 @@ export function gradeAttempt(
   for (const q of questions) {
     const qs = gradeQuestion(q, answers[q.id], selfGrades[q.id])
     perQuestion.push(qs)
+
+    // Essays are optional and self-graded only — exclude them from total score whenever auto-graded questions exist.
+    if (q.type === 'essay' && hasAutoGraded) {
+      continue
+    }
+
     scoreEarned += qs.earned
     scoreMax += qs.max
 

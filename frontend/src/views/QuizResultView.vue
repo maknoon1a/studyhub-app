@@ -159,19 +159,64 @@ const prepRoute = computed(() => {
     : { name: 'dashboard' }
 })
 
+const hasAutoGraded = computed(() => orderedQuestions.value.some((q) => q.type !== 'essay'))
+
+const scoredQuestions = computed(() =>
+  hasAutoGraded.value
+    ? orderedQuestions.value.filter((q) => q.type !== 'essay')
+    : orderedQuestions.value,
+)
+
+const optionalEssayCount = computed(() =>
+  hasAutoGraded.value ? orderedQuestions.value.filter((q) => q.type === 'essay').length : 0,
+)
+
+const hasTrueFalse = computed(() => orderedQuestions.value.some((q) => q.type === 'true_false'))
+
 const statusCounts = computed(() => {
   const counts = { correct: 0, partial: 0, wrong: 0, unanswered: 0, pending: 0 }
   for (const qs of liveGraded.value?.breakdown.perQuestion ?? []) {
+    if (hasAutoGraded.value && qs.type === 'essay') continue
     counts[qs.status]++
   }
   return counts
 })
 
+function isSelfGradeItem(q: Question): boolean {
+  if (q.type === 'essay') return true
+  if (q.type === 'true_false') {
+    const ans = asTfAnswer(attempt.value?.answers?.[q.id])
+    return q.correctAnswer === false || ans.value === false || ans.reason.trim().length > 0
+  }
+  return false
+}
+
+function isSelfGradeUnreviewed(q: Question): boolean {
+  if (!isSelfGradeItem(q)) return false
+  if (q.type === 'essay') {
+    const ans = asEssayAnswer(attempt.value?.answers?.[q.id])
+    return ans.text.trim().length > 0 && selfGrades.value[q.id] === undefined
+  }
+  if (q.type === 'true_false') {
+    const ans = asTfAnswer(attempt.value?.answers?.[q.id])
+    return (ans.value === false || ans.reason.trim().length > 0) && selfGrades.value[q.id] === undefined
+  }
+  return false
+}
+
+const selfGradeItemsCount = computed(
+  () => orderedQuestions.value.filter((q) => isSelfGradeItem(q)).length,
+)
+
+const selfGradeUnreviewedCount = computed(
+  () => orderedQuestions.value.filter((q) => isSelfGradeUnreviewed(q)).length,
+)
+
 const flaggedSet = computed(() => new Set(attempt.value?.flags ?? []))
 
 const incorrectQuestionIds = computed(() =>
   (liveGraded.value?.breakdown.perQuestion ?? [])
-    .filter((qs) => qs.status !== 'correct')
+    .filter((qs) => !(hasAutoGraded.value && qs.type === 'essay') && qs.status !== 'correct')
     .map((qs) => qs.questionId),
 )
 
@@ -222,13 +267,13 @@ const filteredItems = computed(() =>
   reviewItems.value.filter((item) => {
     if (typeFilter.value && item.question.type !== typeFilter.value) return false
     if (statusFilter.value === 'incorrect') {
-      return item.score?.status !== 'correct'
+      return !(hasAutoGraded.value && item.question.type === 'essay') && item.score?.status !== 'correct'
     }
     if (statusFilter.value === 'flagged') {
       return item.flagged
     }
     if (statusFilter.value === 'pending') {
-      return item.score?.status === 'pending'
+      return isSelfGradeItem(item.question)
     }
     return true
   }),
@@ -281,9 +326,15 @@ async function setSelfGrade(questionId: string, value: SelfGradeValue) {
     attempt.value = updated
     selfGrades.value = { ...(updated.selfGrades ?? next) }
     if (typeof value === 'boolean') {
-      toast.success(value ? 'Reason marked correct (+50%).' : 'Reason marked incorrect (0%).')
+      toast.success(
+        value
+          ? 'Reason self-grade saved (Matches — does not affect total score).'
+          : 'Reason self-grade saved (Needs review — does not affect total score).',
+      )
     } else {
-      toast.success(`Essay self-grade saved (${Math.round(value * 100)}%).`)
+      toast.success(
+        `Essay self-grade saved (${Math.round(value * 100)}% — optional, excluded from total score).`,
+      )
     }
   } catch (e) {
     selfGrades.value = prev
@@ -360,13 +411,29 @@ function resetFilters() {
     </PageHeader>
 
     <AppAlert
-      v-if="statusCounts.pending > 0"
-      tone="warning"
-      :title="`${statusCounts.pending} questions need self-grading`"
+      v-if="selfGradeItemsCount > 0"
+      :tone="selfGradeUnreviewedCount > 0 ? 'warning' : 'info'"
+      :title="
+        selfGradeUnreviewedCount > 0
+          ? `${selfGradeUnreviewedCount} item(s) ready for self-grade`
+          : 'Self-grade review notes'
+      "
     >
+      <p>
+        <template v-if="hasTrueFalse && optionalEssayCount > 0">
+          True/False scoring counts your <strong>True/False choice only</strong> (written reasons are not auto-graded), and
+          <strong>{{ optionalEssayCount }} essay question{{ optionalEssayCount === 1 ? '' : 's' }}</strong> are optional and excluded from your total score. Review and self-grade both below.
+        </template>
+        <template v-else-if="hasTrueFalse">
+          True/False scoring counts your <strong>True/False choice only</strong> (written reasons are not auto-graded). Compare and self-grade your reasons against the reference answers below.
+        </template>
+        <template v-else>
+          <strong>{{ optionalEssayCount }} essay question{{ optionalEssayCount === 1 ? '' : 's' }}</strong> are optional and excluded from your total score. You can still self-grade your responses against the rubric below.
+        </template>
+      </p>
       <div class="alert-action">
         <AppButton size="sm" variant="secondary" @click="statusFilter = 'pending'">
-          Show questions needing review
+          Show self-grade items ({{ selfGradeItemsCount }})
         </AppButton>
       </div>
     </AppAlert>
@@ -406,7 +473,7 @@ function resetFilters() {
       <StatCard
         label="Score"
         :value="`${angka(liveGraded.scoreEarned)} / ${angka(liveGraded.scoreMax)}`"
-        :caption="statusCounts.pending > 0 ? 'provisional' : 'points'"
+        :caption="optionalEssayCount > 0 ? 'auto-graded points (essays excluded)' : 'points'"
       />
       <StatCard
         label="Percentage"
@@ -420,8 +487,8 @@ function resetFilters() {
       />
       <StatCard
         label="Correct"
-        :value="`${statusCounts.correct} / ${orderedQuestions.length}`"
-        :caption="`${statusCounts.partial} partial · ${statusCounts.wrong + statusCounts.unanswered} incorrect`"
+        :value="`${statusCounts.correct} / ${scoredQuestions.length}`"
+        :caption="`${statusCounts.partial} partial · ${statusCounts.wrong + statusCounts.unanswered} incorrect${optionalEssayCount > 0 ? ` · ${optionalEssayCount} optional essay${optionalEssayCount === 1 ? '' : 's'}` : ''}`"
       />
     </section>
 
@@ -493,13 +560,13 @@ function resetFilters() {
           Flagged ({{ attempt.flags.length }})
         </button>
         <button
-          v-if="statusCounts.pending > 0"
+          v-if="selfGradeItemsCount > 0"
           type="button"
           class="chip chip--warn"
           :class="{ 'chip--active': statusFilter === 'pending' }"
           @click="statusFilter = 'pending'"
         >
-          Needs Self-Grade ({{ statusCounts.pending }})
+          Self-Grade ({{ selfGradeItemsCount }})
         </button>
       </div>
 
@@ -532,7 +599,16 @@ function resetFilters() {
         <header class="rev-card__head">
           <div class="rev-card__tags">
             <span class="rev-num">Question {{ item.index + 1 }}</span>
-            <AppBadge :tone="statusMeta(item.score?.status).tone" :label="statusMeta(item.score?.status).label" />
+            <AppBadge
+              v-if="item.question.type === 'essay' && hasAutoGraded"
+              tone="neutral"
+              label="Optional · Not in total score"
+            />
+            <AppBadge
+              v-else
+              :tone="statusMeta(item.score?.status).tone"
+              :label="statusMeta(item.score?.status).label"
+            />
             <AppBadge tone="info" :label="QUESTION_TYPE_LABEL[item.question.type]" />
             <AppBadge v-if="item.question.topic" tone="outline" :label="item.question.topic" />
             <AppBadge
@@ -544,7 +620,10 @@ function resetFilters() {
               <Flag :size="13" :stroke-width="2" aria-hidden="true" /> Flagged
             </span>
           </div>
-          <strong class="rev-points">
+          <strong v-if="item.question.type === 'essay' && hasAutoGraded" class="rev-points rev-points--opt">
+            Self-grade only
+          </strong>
+          <strong v-else class="rev-points">
             {{ angka(item.score?.earned ?? 0) }} / {{ angka(item.question.points) }} pts
           </strong>
         </header>
@@ -663,16 +742,21 @@ function resetFilters() {
             </div>
           </div>
 
+          <p class="t-caption t-secondary">
+            Scored on True/False choice only — written reasons are not auto-graded. Self-grade your reason below for personal review.
+          </p>
+
           <div
             v-if="
-              item.question.correctAnswer === false &&
-              asTfAnswer(attempt.answers[item.question.id]).value === false
+              item.question.correctAnswer === false ||
+              asTfAnswer(attempt.answers[item.question.id]).value === false ||
+              asTfAnswer(attempt.answers[item.question.id]).reason.trim()
             "
             class="self-grade"
           >
             <div class="self-grade__info">
               <HelpCircle :size="18" :stroke-width="2" aria-hidden="true" />
-              <p class="t-label">Self-grade reason (50% = {{ angka(item.question.points * 0.5) }} pts)</p>
+              <p class="t-label">Self-grade reason (review only — does not change total score)</p>
             </div>
             <div class="self-grade__btns">
               <button
@@ -683,7 +767,7 @@ function resetFilters() {
                 @click="setSelfGrade(item.question.id, true)"
               >
                 <ThumbsUp :size="15" :stroke-width="2" aria-hidden="true" />
-                Matches (+50%)
+                Matches
               </button>
               <button
                 type="button"
@@ -693,7 +777,7 @@ function resetFilters() {
                 @click="setSelfGrade(item.question.id, false)"
               >
                 <ThumbsDown :size="15" :stroke-width="2" aria-hidden="true" />
-                Does not match (0%)
+                Needs review
               </button>
             </div>
           </div>
@@ -707,7 +791,7 @@ function resetFilters() {
               <p v-if="asEssayAnswer(attempt.answers[item.question.id]).text.trim()" class="tf-box__text essay-pre">
                 {{ asEssayAnswer(attempt.answers[item.question.id]).text }}
               </p>
-              <p v-else class="tf-box__empty">Unanswered.</p>
+              <p v-else class="tf-box__empty">Skipped (optional essay).</p>
             </div>
             <div class="tf-box tf-box--ref">
               <p class="tf-box__label">Reference Answer / Rubric</p>
@@ -726,7 +810,7 @@ function resetFilters() {
           >
             <div class="self-grade__info">
               <HelpCircle :size="18" :stroke-width="2" aria-hidden="true" />
-              <p class="t-label">Self-grade essay ({{ angka(item.question.points) }} pts)</p>
+              <p class="t-label">Self-grade essay (optional — excluded from total score)</p>
             </div>
             <div class="self-grade__btns">
               <button

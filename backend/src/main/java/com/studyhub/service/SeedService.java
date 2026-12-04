@@ -7,11 +7,13 @@ import com.studyhub.dto.CourseDtos.BuiltinCourseCatalogDto;
 import com.studyhub.dto.CourseDtos.CourseDto;
 import com.studyhub.dto.CourseDtos.CourseSectionDto;
 import com.studyhub.dto.CourseDtos.InstallBuiltinsResult;
+import com.studyhub.model.AppPreferenceEntity;
 import com.studyhub.model.BuiltinCourseEntity;
 import com.studyhub.model.BuiltinPackageEntity;
 import com.studyhub.model.MediaAssetEntity;
 import com.studyhub.model.PracticePackageEntity;
 import com.studyhub.model.UserCourseEntity;
+import com.studyhub.model.UserEntity;
 import com.studyhub.repository.AppPreferenceRepository;
 import com.studyhub.repository.BuiltinCourseRepository;
 import com.studyhub.repository.BuiltinPackageRepository;
@@ -19,9 +21,11 @@ import com.studyhub.repository.MediaAssetRepository;
 import com.studyhub.repository.PracticePackageRepository;
 import com.studyhub.repository.QuizAttemptRepository;
 import com.studyhub.repository.UserCourseRepository;
+import com.studyhub.repository.UserRepository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -86,6 +90,7 @@ public class SeedService {
 					List.of(
 							new CourseSectionDto("performance", "Performance"),
 							new CourseSectionDto("grammar", "Grammar"),
+							new CourseSectionDto("tenses", "Tenses"),
 							new CourseSectionDto("structure-written", "Structure & Written Expression"),
 							new CourseSectionDto("reading", "Reading"),
 							new CourseSectionDto("vocabulary", "Academic Vocabulary"),
@@ -105,6 +110,10 @@ public class SeedService {
 			)
 	);
 
+	private static final String SYSTEM_USER_ID = "__system__";
+	private static final String SCORING_V2_NOTICE_KEY = "announcement-scoring-v2";
+	private static final String SCORING_V2_SEEDED_KEY = "release-notice-scoring-v2-seeded";
+
 	private final BuiltinCourseRepository builtinCourseRepository;
 	private final BuiltinPackageRepository builtinPackageRepository;
 	private final PracticePackageRepository packageRepository;
@@ -112,10 +121,11 @@ public class SeedService {
 	private final MediaAssetRepository assetRepository;
 	private final AppPreferenceRepository preferenceRepository;
 	private final UserCourseRepository courseRepository;
+	private final UserRepository userRepository;
 	private final OwnerPolicy ownerPolicy;
 	private final JsonCodec jsonCodec;
 
-	/** Called on startup: seeds DB-backed built-in courses & missing seed packages from classpath. */
+	/** Called on startup: seeds & safely upgrades DB-backed built-in courses and packages from classpath. */
 	@Transactional
 	public void seedBuiltinCatalogIfMissing() {
 		int coursesAdded = 0;
@@ -131,7 +141,7 @@ public class SeedService {
 				coursesAdded++;
 			} else if ("ENGLISH".equals(spec.code())) {
 				builtinCourseRepository.findById("ENGLISH").ifPresent(ec -> {
-					String ensured = ensureLeadingSection(ec.getSectionsJson(), new CourseSectionDto("performance", "Performance"));
+					String ensured = ensureEnglishSections(ec.getSectionsJson());
 					if (!ensured.equals(ec.getSectionsJson())) {
 						ec.setSectionsJson(ensured);
 						builtinCourseRepository.save(ec);
@@ -145,44 +155,90 @@ public class SeedService {
 			activeBuiltinCourses.add(bc.getCode().toUpperCase(Locale.ROOT));
 		}
 
-		Set<String> existingPkgIds = new HashSet<>();
+		Map<String, BuiltinPackageEntity> existingById = new HashMap<>();
 		for (BuiltinPackageEntity bp : builtinPackageRepository.findAll()) {
-			existingPkgIds.add(bp.getId());
+			existingById.put(bp.getId(), bp);
 		}
 
 		int pkgsAdded = 0;
+		int pkgsUpgraded = 0;
+		Set<String> addedIds = new HashSet<>();
+		Map<String, BuiltinPackageEntity> upgradedById = new HashMap<>();
+
 		JsonNode packagesNode = readClasspathJson("seed/packages.json");
 		List<BuiltinPackageEntity> batch = new ArrayList<>();
 		if (packagesNode.isArray()) {
 			for (JsonNode node : packagesNode) {
 				String id = node.path("id").asString("").trim();
 				String course = node.path("course").asString("").trim().toUpperCase(Locale.ROOT);
-				if (id.isEmpty() || existingPkgIds.contains(id) || !activeBuiltinCourses.contains(course)) continue;
-				existingPkgIds.add(id);
-				batch.add(BuiltinPackageEntity.builder()
-						.id(id)
-						.course(course)
-						.section(node.path("section").asString("").toLowerCase(Locale.ROOT))
-						.title(node.path("title").asString(""))
-						.description(node.path("description").asString(""))
-						.suggestedMinutes(Math.max(1, node.path("suggestedMinutes").asInt(30)))
-						.topicsJson(jsonCodec.write(node.path("topics")))
-						.difficulty(node.path("difficulty").asString("medium"))
-						.allowOpenBook(node.path("allowOpenBook").asBoolean(false))
-						.cheatSheet(node.hasNonNull("cheatSheet") ? node.path("cheatSheet").asString() : null)
-						.questionsJson(jsonCodec.write(node.path("questions")))
-						.build());
+				if (id.isEmpty() || !activeBuiltinCourses.contains(course)) continue;
+
+				String section = node.path("section").asString("").toLowerCase(Locale.ROOT);
+				String title = node.path("title").asString("");
+				String desc = node.path("description").asString("");
+				int minutes = Math.max(1, node.path("suggestedMinutes").asInt(30));
+				String topicsJson = jsonCodec.write(node.path("topics"));
+				String difficulty = node.path("difficulty").asString("medium");
+				boolean openBook = node.path("allowOpenBook").asBoolean(false);
+				String cheatSheet = node.hasNonNull("cheatSheet") ? node.path("cheatSheet").asString() : null;
+				JsonNode qNode = node.path("questions");
+				String questionsJson = jsonCodec.write(qNode);
+				int seedQCount = qNode.isArray() ? qNode.size() : 0;
+
+				BuiltinPackageEntity existing = existingById.get(id);
+				if (existing == null) {
+					BuiltinPackageEntity created = BuiltinPackageEntity.builder()
+							.id(id)
+							.course(course)
+							.section(section)
+							.title(title)
+							.description(desc)
+							.suggestedMinutes(minutes)
+							.topicsJson(topicsJson)
+							.difficulty(difficulty)
+							.allowOpenBook(openBook)
+							.cheatSheet(cheatSheet)
+							.questionsJson(questionsJson)
+							.build();
+					batch.add(created);
+					existingById.put(id, created);
+					addedIds.add(id);
+					pkgsAdded++;
+				} else {
+					JsonNode existingQ = jsonCodec.readTree(existing.getQuestionsJson());
+					int existingQCount = existingQ.isArray() ? existingQ.size() : 0;
+					boolean titleRenameFix =
+							existing.getTitle().startsWith("Latihan SCELE ") && title.startsWith("Latihan Generated ");
+					boolean tensesContentUpgrade =
+							"tenses".equals(section) && !qNode.equals(existingQ);
+					if (seedQCount > existingQCount || titleRenameFix || tensesContentUpgrade) {
+						existing.setTitle(title);
+						existing.setDescription(desc);
+						existing.setSuggestedMinutes(minutes);
+						existing.setTopicsJson(topicsJson);
+						existing.setDifficulty(difficulty);
+						existing.setAllowOpenBook(openBook);
+						existing.setCheatSheet(cheatSheet);
+						existing.setQuestionsJson(questionsJson);
+						batch.add(existing);
+						upgradedById.put(id, existing);
+						pkgsUpgraded++;
+					}
+				}
 			}
 		}
 		if (!batch.isEmpty()) {
 			builtinPackageRepository.saveAll(batch);
-			pkgsAdded = batch.size();
 		}
 
-		// Ensure any existing user's ENGLISH course has 'performance' as its top subsidebar
+		// Ensure existing users' ENGLISH courses have 'performance' & 'tenses' and sync new/upgraded built-in packages
+		Map<String, Set<String>> enrolledCoursesByUser = new HashMap<>();
 		for (UserCourseEntity uc : courseRepository.findAll()) {
+			enrolledCoursesByUser
+					.computeIfAbsent(uc.getOwnerUserId(), k -> new HashSet<>())
+					.add(uc.getCode().toUpperCase(Locale.ROOT));
 			if ("ENGLISH".equalsIgnoreCase(uc.getCode())) {
-				String ensured = ensureLeadingSection(uc.getSectionsJson(), new CourseSectionDto("performance", "Performance"));
+				String ensured = ensureEnglishSections(uc.getSectionsJson());
 				if (!ensured.equals(uc.getSectionsJson())) {
 					uc.setSectionsJson(ensured);
 					courseRepository.save(uc);
@@ -190,9 +246,82 @@ public class SeedService {
 			}
 		}
 
-		if (coursesAdded > 0 || pkgsAdded > 0) {
-			log.info("Initialized DB built-in catalog: +{} courses, +{} packages.", coursesAdded, pkgsAdded);
+		if (!addedIds.isEmpty() || !upgradedById.isEmpty()) {
+			for (Map.Entry<String, Set<String>> entry : enrolledCoursesByUser.entrySet()) {
+				String userId = entry.getKey();
+				Set<String> userCourses = entry.getValue();
+				String userPrefix = userId.length() > 12 ? userId.substring(4, 12) : userId;
+
+				if (!addedIds.isEmpty()) {
+					insertPackagesForUserAndCourses(userId, userCourses);
+				}
+				if (!upgradedById.isEmpty()) {
+					List<PracticePackageEntity> userUpgrades = new ArrayList<>();
+					for (Map.Entry<String, BuiltinPackageEntity> up : upgradedById.entrySet()) {
+						BuiltinPackageEntity bp = up.getValue();
+						if (!userCourses.contains(bp.getCourse().toUpperCase(Locale.ROOT))) continue;
+						String scopedId = userPrefix + "--" + bp.getId();
+						if (scopedId.length() > 128) scopedId = scopedId.substring(0, 128);
+						packageRepository.findByIdAndOwnerUserId(scopedId, userId).ifPresent(pp -> {
+							if (pp.isSeed()) {
+								pp.setTitle(bp.getTitle());
+								pp.setDescription(bp.getDescription());
+								pp.setSuggestedMinutes(bp.getSuggestedMinutes());
+								pp.setTopicsJson(bp.getTopicsJson());
+								pp.setDifficulty(bp.getDifficulty());
+								pp.setAllowOpenBook(bp.isAllowOpenBook());
+								pp.setCheatSheet(bp.getCheatSheet());
+								pp.setQuestionsJson(bp.getQuestionsJson());
+								userUpgrades.add(pp);
+							}
+						});
+					}
+					if (!userUpgrades.isEmpty()) {
+						packageRepository.saveAll(userUpgrades);
+					}
+				}
+			}
 		}
+
+		if (coursesAdded > 0 || pkgsAdded > 0 || pkgsUpgraded > 0) {
+			log.info("Synced DB built-in catalog: +{} courses, +{} new packages, {} upgraded packages.",
+					coursesAdded, pkgsAdded, pkgsUpgraded);
+		}
+
+		seedScoringV2ReleaseNoticeForExistingUsers();
+	}
+
+	/**
+	 * Marks every user already registered at the time this release boots so they see
+	 * a one-time persistent update modal explaining the new practice scoring rules.
+	 * New users who register after this deploy never receive this notice.
+	 */
+	private void seedScoringV2ReleaseNoticeForExistingUsers() {
+		if (preferenceRepository.findByOwnerUserIdAndPrefKey(SYSTEM_USER_ID, SCORING_V2_SEEDED_KEY).isPresent()) {
+			return;
+		}
+		List<UserEntity> existingUsers = userRepository.findAll();
+		List<AppPreferenceEntity> toSave = new ArrayList<>();
+		for (UserEntity user : existingUsers) {
+			if (preferenceRepository.findByOwnerUserIdAndPrefKey(user.getId(), SCORING_V2_NOTICE_KEY).isEmpty()) {
+				toSave.add(AppPreferenceEntity.builder()
+						.id(user.getId() + "::" + SCORING_V2_NOTICE_KEY)
+						.ownerUserId(user.getId())
+						.prefKey(SCORING_V2_NOTICE_KEY)
+						.prefValueJson("{\"dismissed\":false}")
+						.build());
+			}
+		}
+		toSave.add(AppPreferenceEntity.builder()
+				.id(SYSTEM_USER_ID + "::" + SCORING_V2_SEEDED_KEY)
+				.ownerUserId(SYSTEM_USER_ID)
+				.prefKey(SCORING_V2_SEEDED_KEY)
+				.prefValueJson(jsonCodec.write(Map.of(
+						"seededAt", Instant.now().toString(),
+						"notifiedUsers", existingUsers.size())))
+				.build());
+		preferenceRepository.saveAll(toSave);
+		log.info("Queued one-time scoring-v2 update notice for {} existing user(s).", existingUsers.size());
 	}
 
 	/** Called on startup: guarantees all shared protected seed diagram assets exist in DB. */
@@ -379,19 +508,31 @@ public class SeedService {
 		insertSharedSeedAssets();
 	}
 
-	private String ensureLeadingSection(String existingJson, CourseSectionDto leading) {
+	private String ensureEnglishSections(String existingJson) {
 		List<CourseSectionDto> current = parseSections(existingJson);
-		if (!current.isEmpty() && current.get(0).id().equalsIgnoreCase(leading.id())) {
-			return existingJson;
-		}
 		List<CourseSectionDto> updated = new ArrayList<>();
-		updated.add(leading);
+		boolean hasPerformance = false;
+		boolean hasTenses = false;
 		for (CourseSectionDto s : current) {
-			if (!s.id().equalsIgnoreCase(leading.id())) {
-				updated.add(s);
+			if ("performance".equalsIgnoreCase(s.id())) hasPerformance = true;
+			if ("tenses".equalsIgnoreCase(s.id())) hasTenses = true;
+		}
+		if (!hasPerformance) {
+			updated.add(new CourseSectionDto("performance", "Performance"));
+		}
+		for (CourseSectionDto s : current) {
+			if ("performance".equalsIgnoreCase(s.id()) && !updated.isEmpty()) continue;
+			updated.add(s);
+			if (!hasTenses && "grammar".equalsIgnoreCase(s.id())) {
+				updated.add(new CourseSectionDto("tenses", "Tenses"));
+				hasTenses = true;
 			}
 		}
-		return jsonCodec.write(updated);
+		if (!hasTenses) {
+			updated.add(new CourseSectionDto("tenses", "Tenses"));
+		}
+		String result = jsonCodec.write(updated);
+		return result.equals(existingJson) ? existingJson : result;
 	}
 
 	private String mergeSectionsJson(String existingJson, List<CourseSectionDto> builtinSections) {

@@ -242,12 +242,13 @@ const DIFFICULTY_WEIGHT: Record<Difficulty, number> = {
 const RECENCY_WEIGHTS = [1.0, 0.82, 0.68, 0.56, 0.48, 0.42, 0.36, 0.32, 0.28, 0.25] as const
 
 export const ENGLISH_SKILL_SECTIONS = [
-  { id: 'grammar', label: 'Grammar', overallWeight: 0.1 },
-  { id: 'structure-written', label: 'Structure & Written Expression', overallWeight: 0.22 },
+  { id: 'grammar', label: 'Grammar', overallWeight: 0.08 },
+  { id: 'tenses', label: 'Tenses', overallWeight: 0.08 },
+  { id: 'structure-written', label: 'Structure & Written Expression', overallWeight: 0.2 },
   { id: 'reading', label: 'Reading', overallWeight: 0.22 },
-  { id: 'vocabulary', label: 'Academic Vocabulary', overallWeight: 0.08 },
-  { id: 'writing', label: 'Academic Writing', overallWeight: 0.08 },
-  { id: 'tryout', label: 'Tryout TOEFL', overallWeight: 0.3 },
+  { id: 'vocabulary', label: 'Academic Vocabulary', overallWeight: 0.07 },
+  { id: 'writing', label: 'Academic Writing', overallWeight: 0.07 },
+  { id: 'tryout', label: 'Tryout TOEFL', overallWeight: 0.28 },
 ] as const
 
 export interface EvaluatedAttemptRecord {
@@ -365,25 +366,26 @@ export function evaluateEnglishPerformance(
       }
       const pkg = pkgById.get(att.packageId)
       const perQ = att.scoreBreakdown?.perQuestion ?? []
+      const scoredPerQ = perQ.filter((q) => q.type !== 'essay')
       const expectedTotal = pkg?.questionCount ?? att.questionOrder.length
-      if (!perQ.length || expectedTotal === 0 || perQ.length < expectedTotal) {
+      if (!perQ.length || !scoredPerQ.length || expectedTotal === 0 || perQ.length < expectedTotal) {
         excludedIncomplete++
         continue
       }
-      const hasUnanswered = perQ.some((q) => q.status === 'unanswered')
+      const hasUnanswered = scoredPerQ.some((q) => q.status === 'unanswered')
       if (hasUnanswered) {
         excludedIncomplete++
         continue
       }
-      const hasPending = perQ.some((q) => q.status === 'pending')
+      const hasPending = scoredPerQ.some((q) => q.status === 'pending')
       if (hasPending) {
         excludedPending++
         continue
       }
 
-      const metrics = computeAttemptWeightedIndex(perQ, pkg?.difficulty ?? 'hard')
+      const metrics = computeAttemptWeightedIndex(scoredPerQ, pkg?.difficulty ?? 'hard')
       const tryoutToefl =
-        sec.id === 'tryout' ? computeTryoutToeflScore(perQ, expectedTotal) : null
+        sec.id === 'tryout' ? computeTryoutToeflScore(scoredPerQ, scoredPerQ.length) : null
 
       eligible.push({
         attemptId: att.id,
@@ -395,7 +397,7 @@ export function evaluateEnglishPerformance(
         weightedIndex: metrics.weightedIndex,
         correctCount: metrics.correctCount,
         wrongOrPartialCount: metrics.wrongOrPartialCount,
-        totalQuestions: expectedTotal,
+        totalQuestions: scoredPerQ.length,
         tryoutToefl,
       })
     }

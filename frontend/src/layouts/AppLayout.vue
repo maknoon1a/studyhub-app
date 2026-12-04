@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
+import ReleaseUpdateModal from '@/components/layout/ReleaseUpdateModal.vue'
 
 const route = useRoute()
 
@@ -52,6 +53,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         <slot />
       </main>
     </div>
+    <ReleaseUpdateModal />
   </div>
 </template>
 

@@ -118,7 +118,15 @@ const navSlots = computed<NavSlot[]>(() =>
 
 const currentSlot = computed(() => navSlots.value[currentIndex.value] ?? null)
 
-const unansweredSlots = computed(() => navSlots.value.filter((s) => s.state === 'unanswered'))
+const unansweredRequiredSlots = computed(() =>
+  navSlots.value.filter((s) => s.state === 'unanswered' && orderedQuestions.value[s.index]?.type !== 'essay'),
+)
+const optionalEssayCount = computed(
+  () => orderedQuestions.value.filter((q) => q.type === 'essay').length,
+)
+const hasSelfGradeItems = computed(
+  () => orderedQuestions.value.some((q) => q.type === 'essay' || q.type === 'true_false'),
+)
 const partialSlots = computed(() => navSlots.value.filter((s) => s.state === 'partial'))
 const missingReasonSlots = computed(() => navSlots.value.filter((s) => s.state === 'missing_reason'))
 const flaggedSlots = computed(() => navSlots.value.filter((s) => s.flagged))
@@ -552,7 +560,10 @@ watch(attemptId, () => {
             </div>
             <div class="info-card__meta">
               <AppBadge :tone="statusBadgeInfo.tone" :label="statusBadgeInfo.label" />
-              <p class="t-body-sm">
+              <p v-if="currentQuestion.type === 'essay'" class="t-caption t-secondary">
+                <strong>Optional · Not scored</strong>
+              </p>
+              <p v-else class="t-body-sm">
                 <strong>{{ currentQuestion.points }} pts</strong>
               </p>
             </div>
@@ -714,8 +725,8 @@ watch(attemptId, () => {
               <dd>{{ answeredSlots.length }}</dd>
             </div>
             <div>
-              <dt>Remaining</dt>
-              <dd>{{ unansweredSlots.length + partialSlots.length + missingReasonSlots.length }}</dd>
+              <dt>Remaining (scored)</dt>
+              <dd>{{ unansweredRequiredSlots.length + partialSlots.length }}</dd>
             </div>
             <div>
               <dt>Flagged</dt>
@@ -724,37 +735,26 @@ watch(attemptId, () => {
           </dl>
 
           <AppAlert
-            v-if="missingReasonSlots.length > 0"
-            tone="error"
-            title="True/False reason required"
-          >
-            <p>{{ missingReasonSlots.length }} question(s) marked False without a reason.</p>
-            <div class="jump-chips">
-              <AppButton
-                v-for="slot in missingReasonSlots"
-                :key="slot.id"
-                size="sm"
-                variant="secondary"
-                @click="
-                  () => {
-                    submitModalOpen = false
-                    goTo(slot.index)
-                  }
-                "
-              >
-                Question {{ slot.index + 1 }}
-              </AppButton>
-            </div>
-          </AppAlert>
-
-          <AppAlert
-            v-else-if="unansweredSlots.length > 0 || partialSlots.length > 0 || flaggedSlots.length > 0"
+            v-if="unansweredRequiredSlots.length > 0 || partialSlots.length > 0 || flaggedSlots.length > 0"
             tone="warning"
             title="Incomplete attempt"
           >
             <p>
-              {{ unansweredSlots.length }} unanswered · {{ partialSlots.length }} partial ·
+              {{ unansweredRequiredSlots.length }} unanswered · {{ partialSlots.length }} partial ·
               {{ flaggedSlots.length }} flagged
+              <span v-if="optionalEssayCount > 0">
+                · {{ optionalEssayCount }} optional essay{{ optionalEssayCount === 1 ? '' : 's' }} excluded from total score
+              </span>
+            </p>
+          </AppAlert>
+
+          <AppAlert
+            v-if="hasSelfGradeItems"
+            tone="info"
+            title="Self-grade after submitting"
+          >
+            <p>
+              True/False points count your <strong>True/False choice only</strong> (not your reason), and essays are <strong>optional</strong> (excluded from your total score). Review and self-grade both on the Results page.
             </p>
           </AppAlert>
 
@@ -766,7 +766,6 @@ watch(attemptId, () => {
               :icon="Send"
               :loading="submitting"
               loading-text="Submitting…"
-              :disabled="missingReasonSlots.length > 0"
               @click="finalizeSubmit(false)"
             >
               Submit

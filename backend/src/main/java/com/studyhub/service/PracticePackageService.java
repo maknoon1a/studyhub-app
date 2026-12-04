@@ -217,10 +217,21 @@ public class PracticePackageService {
 
 		if (questions.isArray()) {
 			questionCount = questions.size();
+			double nonEssayPoints = 0;
+			int nonEssayCount = 0;
 			for (JsonNode q : questions) {
 				String type = q.path("type").asString("");
 				typeCounts.merge(type, 1, Integer::sum);
-				totalPoints += q.path("points").asDouble(0);
+				double pts = q.path("points").asDouble(0);
+				totalPoints += pts;
+				if (!"essay".equals(type)) {
+					nonEssayPoints += pts;
+					nonEssayCount++;
+				}
+			}
+			// Optional essays do not count toward total package score when auto-graded questions exist
+			if (nonEssayCount > 0) {
+				totalPoints = nonEssayPoints;
 			}
 		}
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Info } from 'lucide-vue-next'
 import type { EssayQuestion } from '@/schemas/question.schema'
 import type { EssayAnswer } from '@/schemas/attempt.schema'
 
@@ -25,15 +26,21 @@ function onInput(event: Event) {
 
 <template>
   <div class="essay">
+    <p class="essay__notice" role="note">
+      <Info :size="15" :stroke-width="2" aria-hidden="true" />
+      <span>
+        <strong>Optional essay</strong> — excluded from your total score. Write a response if you'd like to practice, then self-grade it against the reference rubric on the Results page.
+      </span>
+    </p>
     <div class="essay__meta">
-      <span class="t-caption t-secondary">Essay response</span>
+      <span class="t-caption t-secondary">Optional essay response (self-graded at the end)</span>
       <span class="t-caption t-secondary">{{ wordCount }} words</span>
     </div>
     <textarea
       :value="answer.text"
       :rows="question.minRows ?? 7"
       :disabled="disabled"
-      :placeholder="question.placeholder ?? 'Write your answer and explanation here…'"
+      :placeholder="question.placeholder ?? 'Write your optional answer and explanation here…'"
       aria-label="Essay response"
       class="essay__area"
       @input="onInput"
@@ -46,6 +53,24 @@ function onInput(event: Event) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+.essay__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+.essay__notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--info);
 }
 .essay__meta {
   display: flex;

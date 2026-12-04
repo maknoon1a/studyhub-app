@@ -70,15 +70,28 @@ function matchesSearch(...fields: (string | null | undefined)[]) {
   return fields.some((f) => f?.toLowerCase().includes(q))
 }
 
+const naturalCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+function naturalPackageCompare(a: PackageSummary, b: PackageSummary): number {
+  const aGen = /\bgenerated\b/i.test(a.title) ? 1 : 0
+  const bGen = /\bgenerated\b/i.test(b.title) ? 1 : 0
+  if (aGen !== bGen) return aGen - bGen
+  const titleCmp = naturalCollator.compare(a.title, b.title)
+  if (titleCmp !== 0) return titleCmp
+  return naturalCollator.compare(a.id, b.id)
+}
+
 const filteredPackages = computed(() =>
-  packages.value.filter((p) => {
-    if (!matchesSearch(p.title, p.description, ...p.topics)) return false
-    if (difficulty.value && p.difficulty !== difficulty.value) return false
-    if (status.value === 'new' && (p.attemptCount > 0 || p.inProgressAttemptId)) return false
-    if (status.value === 'in-progress' && !p.inProgressAttemptId) return false
-    if (status.value === 'done' && p.attemptCount === 0) return false
-    return true
-  }),
+  packages.value
+    .filter((p) => {
+      if (!matchesSearch(p.title, p.description, ...p.topics)) return false
+      if (difficulty.value && p.difficulty !== difficulty.value) return false
+      if (status.value === 'new' && (p.attemptCount > 0 || p.inProgressAttemptId)) return false
+      if (status.value === 'in-progress' && !p.inProgressAttemptId) return false
+      if (status.value === 'done' && p.attemptCount === 0) return false
+      return true
+    })
+    .sort(naturalPackageCompare),
 )
 
 const hasFilter = computed(() => !!(search.value || difficulty.value || status.value))
@@ -87,6 +100,102 @@ function resetFilter() {
   difficulty.value = ''
   status.value = ''
 }
+
+interface PackageGroup {
+  key: string
+  title: string
+  items: PackageSummary[]
+}
+
+const TENSE_ORDER: Record<string, number> = {
+  'simple-present': 1,
+  'present-continuous': 2,
+  'present-perfect': 3,
+  'present-perfect-continuous': 4,
+  'simple-past': 5,
+  'past-continuous': 6,
+  'past-perfect': 7,
+  'past-perfect-continuous': 8,
+  'simple-future': 9,
+  'future-continuous': 10,
+  'future-perfect': 11,
+  'future-perfect-continuous': 12,
+}
+
+function canonicalPkgId(id: string): string {
+  const sep = id.indexOf('--')
+  return sep >= 0 ? id.slice(sep + 2) : id
+}
+
+function tenseSortKey(pkg: PackageSummary): number {
+  const cid = canonicalPkgId(pkg.id).toLowerCase()
+  const m = cid.match(/^english-tenses-(.+)-(\d+)$/)
+  if (!m) return 999
+  const baseOrder = TENSE_ORDER[m[1]!] ?? 99
+  return baseOrder * 10 + Number(m[2] ?? 0)
+}
+
+function grammarSortKey(pkg: PackageSummary): number {
+  const cid = canonicalPkgId(pkg.id).toLowerCase()
+  const m = cid.match(/^english-grammar-t(\d+)-p(\d+)$/)
+  if (!m) return 9999
+  return Number(m[1]) * 100 + Number(m[2])
+}
+
+const groupedPackages = computed<PackageGroup[] | null>(() => {
+  const cCode = course.value?.code.toUpperCase()
+  const secId = section.value?.id.toLowerCase()
+  if (cCode !== 'ENGLISH') return null
+
+  if (secId === 'tenses') {
+    const buckets: Record<'present' | 'past' | 'future' | 'other', PackageSummary[]> = {
+      present: [],
+      past: [],
+      future: [],
+      other: [],
+    }
+    for (const pkg of filteredPackages.value) {
+      const hay = `${canonicalPkgId(pkg.id)} ${pkg.title}`.toLowerCase()
+      if (hay.includes('present')) buckets.present.push(pkg)
+      else if (hay.includes('past')) buckets.past.push(pkg)
+      else if (hay.includes('future')) buckets.future.push(pkg)
+      else buckets.other.push(pkg)
+    }
+    const groups: PackageGroup[] = []
+    const specs: { key: keyof typeof buckets; title: string }[] = [
+      { key: 'present', title: 'Present Tenses' },
+      { key: 'past', title: 'Past Tenses' },
+      { key: 'future', title: 'Future Tenses' },
+      { key: 'other', title: 'Other Tenses' },
+    ]
+    for (const s of specs) {
+      const list = buckets[s.key]
+      if (list.length > 0) {
+        groups.push({
+          key: s.key,
+          title: s.title,
+          items: [...list].sort((a, b) => tenseSortKey(a) - tenseSortKey(b)),
+        })
+      }
+    }
+    return groups
+  }
+
+  if (secId === 'grammar') {
+    const sorted = [...filteredPackages.value].sort((a, b) => grammarSortKey(a) - grammarSortKey(b))
+    const map = new Map<string, PackageGroup>()
+    for (const pkg of sorted) {
+      const m = pkg.title.match(/^Grammar:\s*(.+?)\s*[—–-]\s*(?:Paket|Set)\s*\d+/i)
+      const label = m?.[1]?.trim() || 'Other Grammar Topics'
+      const existing = map.get(label)
+      if (existing) existing.items.push(pkg)
+      else map.set(label, { key: label, title: label, items: [pkg] })
+    }
+    return Array.from(map.values())
+  }
+
+  return null
+})
 
 const subtitle = computed(() => course.value?.name ?? '')
 
@@ -155,7 +264,20 @@ const STATUS_OPTIONS = [
         {{ filteredPackages.length }}/{{ packages.length }} packages
         <button v-if="hasFilter" type="button" class="link-btn" @click="resetFilter">Reset</button>
       </p>
-      <div class="pkg-grid">
+      <div v-if="groupedPackages" class="pkg-groups">
+        <section v-for="grp in groupedPackages" :key="grp.key" class="pkg-group">
+          <header class="pkg-group__head">
+            <h2 class="pkg-group__title">{{ grp.title }}</h2>
+            <span class="pkg-group__count">
+              {{ grp.items.length }} {{ grp.items.length === 1 ? 'package' : 'packages' }}
+            </span>
+          </header>
+          <div class="pkg-grid">
+            <PackageCard v-for="pkg in grp.items" :key="pkg.id" :pkg="pkg" :course-slug="course.slug" />
+          </div>
+        </section>
+      </div>
+      <div v-else class="pkg-grid">
         <PackageCard v-for="pkg in filteredPackages" :key="pkg.id" :pkg="pkg" :course-slug="course.slug" />
       </div>
     </template>
@@ -163,6 +285,42 @@ const STATUS_OPTIONS = [
 </template>
 
 <style scoped>
+.pkg-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+.pkg-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.pkg-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+}
+.pkg-group__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pkg-group__count {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 .pkg-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
