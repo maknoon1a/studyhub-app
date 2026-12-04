@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ImageOff, Maximize2 } from 'lucide-vue-next'
 import type { Media } from '@/schemas/media.schema'
 import { sanitizeSvg } from '@/domain/markdown'
@@ -8,6 +8,25 @@ import MediaLightbox from './MediaLightbox.vue'
 
 let mermaidReady = false
 let mermaidCounter = 0
+let mermaidQueue: Promise<void> = Promise.resolve()
+
+function enqueueMermaid<T>(task: () => Promise<T>): Promise<T> {
+  const next = mermaidQueue.then(task, task)
+  mermaidQueue = next.then(
+    () => undefined,
+    () => undefined,
+  )
+  return next
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image blob'))
+    reader.readAsDataURL(blob)
+  })
+}
 
 const auth = useAuthStore()
 
@@ -16,7 +35,10 @@ const props = withDefaults(defineProps<{ media: Media; printable?: boolean }>(),
 })
 const emit = defineEmits<{ ready: [] }>()
 
+const imgRef = ref<HTMLImageElement | null>(null)
 const imageFailed = ref(false)
+const printImageLoading = ref(false)
+const inlinedImageSrc = ref('')
 const mermaidSvg = ref('')
 const mermaidError = ref('')
 const lightboxOpen = ref(false)
@@ -41,6 +63,11 @@ const resolvedImageSrc = computed(() => {
   return raw
 })
 
+const displayImageSrc = computed(() => {
+  if (props.printable && inlinedImageSrc.value) return inlinedImageSrc.value
+  return resolvedImageSrc.value
+})
+
 const inlineSvg = computed(() => {
   if (props.media.kind !== 'svg' || !props.media.code) return ''
   return sanitizeSvg(props.media.code)
@@ -52,34 +79,78 @@ const canZoom = computed(() => {
   return !!activeSvg.value
 })
 
-async function renderMermaid() {
-  if (props.media.kind !== 'mermaid' || !props.media.code) return
+async function renderMermaid(code: string, isCancelled: () => boolean) {
   mermaidError.value = ''
   mermaidSvg.value = ''
   try {
-    const { default: mermaid } = await import('mermaid')
-    if (!mermaidReady) {
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: 'strict',
-        theme: 'neutral',
-        htmlLabels: false,
-        flowchart: { htmlLabels: false },
-        fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
-      })
-      mermaidReady = true
-    }
-    const id = `studyhub-mmd-${++mermaidCounter}`
-    const { svg } = await mermaid.render(id, props.media.code)
-    mermaidSvg.value = sanitizeSvg(svg)
+    const rendered = await enqueueMermaid(async () => {
+      const { default: mermaid } = await import('mermaid')
+      if (!mermaidReady) {
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'strict',
+          theme: 'neutral',
+          htmlLabels: false,
+          flowchart: { htmlLabels: false },
+          fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
+        })
+        mermaidReady = true
+      }
+      const id = `studyhub-mmd-${++mermaidCounter}`
+      const { svg } = await mermaid.render(id, code)
+      return sanitizeSvg(svg)
+    })
+    if (isCancelled()) return
+    mermaidSvg.value = rendered
   } catch (e) {
+    if (isCancelled()) return
     mermaidError.value = e instanceof Error ? e.message : 'Failed to render Mermaid diagram.'
   } finally {
-    markReady()
+    if (!isCancelled()) markReady()
   }
 }
 
-function onImageLoad() {
+async function preparePrintableImage(src: string, isCancelled: () => boolean) {
+  inlinedImageSrc.value = ''
+  if (!src || src.startsWith('data:') || src.startsWith('blob:')) {
+    printImageLoading.value = false
+    await checkIfImageAlreadyComplete(isCancelled)
+    return
+  }
+
+  printImageLoading.value = true
+  try {
+    const res = await fetch(src, { credentials: 'same-origin' })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const blob = await res.blob()
+    const dataUrl = await blobToDataUrl(blob)
+    if (isCancelled()) return
+    if (dataUrl) inlinedImageSrc.value = dataUrl
+  } catch {
+    // Fall back to direct URL rendering if fetch/CORS fails
+  } finally {
+    if (!isCancelled()) {
+      printImageLoading.value = false
+      await checkIfImageAlreadyComplete(isCancelled)
+    }
+  }
+}
+
+async function checkIfImageAlreadyComplete(isCancelled: () => boolean) {
+  await nextTick()
+  if (isCancelled()) return
+  const el = imgRef.value
+  if (el && el.complete && el.naturalWidth > 0) {
+    await el.decode().catch(() => undefined)
+    if (!isCancelled()) markReady()
+  }
+}
+
+async function onImageLoad() {
+  const el = imgRef.value
+  if (el) {
+    await el.decode().catch(() => undefined)
+  }
   markReady()
 }
 
@@ -89,14 +160,33 @@ function onImageError() {
 }
 
 watch(
-  () => [props.media.kind, props.media.src, props.media.code],
-  () => {
+  () => [props.media.kind, props.media.src, props.media.code, props.printable, resolvedImageSrc.value] as const,
+  ([kind, , code, printable, imgSrc], _prev, onCleanup) => {
+    let cancelled = false
+    onCleanup(() => {
+      cancelled = true
+    })
+    const isCancelled = () => cancelled
+
     readyEmitted = false
     imageFailed.value = false
-    if (props.media.kind === 'mermaid') {
-      void renderMermaid()
-    } else if (props.media.kind === 'svg' || !resolvedImageSrc.value) {
+    inlinedImageSrc.value = ''
+    printImageLoading.value = false
+
+    if (kind === 'mermaid') {
+      if (code) {
+        void renderMermaid(code, isCancelled)
+      } else {
+        markReady()
+      }
+    } else if (kind === 'svg') {
       markReady()
+    } else if (!imgSrc) {
+      markReady()
+    } else if (printable) {
+      void preparePrintableImage(imgSrc, isCancelled)
+    } else {
+      void checkIfImageAlreadyComplete(isCancelled)
     }
   },
   { immediate: true },
@@ -104,7 +194,7 @@ watch(
 </script>
 
 <template>
-  <figure class="media">
+  <figure class="media" :class="{ 'media--printable': printable }">
     <div v-if="media.kind === 'image'" class="media__frame">
       <div v-if="imageFailed || !resolvedImageSrc" class="media__fallback" role="img" :aria-label="media.alt">
         <ImageOff :size="28" :stroke-width="1.75" aria-hidden="true" />
@@ -112,11 +202,15 @@ watch(
         <p class="media__fallback-alt">{{ media.alt }}</p>
       </div>
       <div v-else-if="printable" class="media__print-box">
+        <div v-if="printImageLoading" class="media__loading">Loading image…</div>
         <img
-          :src="resolvedImageSrc"
+          v-else
+          ref="imgRef"
+          :src="displayImageSrc"
           :alt="media.alt"
           class="media__img"
           loading="eager"
+          decoding="sync"
           @load="onImageLoad"
           @error="onImageError"
         />
@@ -129,7 +223,8 @@ watch(
         @click="lightboxOpen = true"
       >
         <img
-          :src="resolvedImageSrc"
+          ref="imgRef"
+          :src="displayImageSrc"
           :alt="media.alt"
           class="media__img"
           loading="lazy"
@@ -208,11 +303,20 @@ watch(
   flex-direction: column;
   gap: var(--space-2);
 }
+.media--printable {
+  display: block;
+}
+.media--printable .media__caption {
+  margin-top: var(--space-2);
+}
 .media__frame {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   overflow: hidden;
+}
+.media--printable .media__frame {
+  overflow: visible;
 }
 .media__trigger {
   position: relative;
@@ -231,6 +335,9 @@ watch(
   opacity: 1;
 }
 .media__img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
   max-height: 360px;
   margin: 0 auto;
   object-fit: contain;
@@ -241,9 +348,15 @@ watch(
   display: flex;
   justify-content: center;
 }
+.media--printable .media__svg {
+  display: block;
+  overflow: visible;
+  text-align: center;
+}
 .media__svg :deep(svg) {
   max-width: 100%;
   height: auto;
+  margin: 0 auto;
 }
 .media__zoom-hint {
   position: absolute;

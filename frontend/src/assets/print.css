@@ -4,13 +4,13 @@
   size: A4 portrait;
   margin: 16mm 14mm 18mm 14mm;
   @bottom-left {
-    content: 'Study Hub — Dokumen Cetak A4';
+    content: 'Study Hub — A4 Printable Document';
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 8.5pt;
     color: #6b7385;
   }
   @bottom-right {
-    content: 'Halaman ' counter(page) ' / ' counter(pages);
+    content: 'Page ' counter(page) ' / ' counter(pages);
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 8.5pt;
     color: #6b7385;
@@ -59,9 +59,20 @@
     page-break-after: avoid;
   }
 
+  /* Block flow in print avoids Chromium flexbox fragmentation bugs that drop or clip images/SVGs. */
+  .doc-questions {
+    display: block !important;
+  }
+
   .print-question {
+    display: block !important;
+    margin-bottom: 16px !important;
     break-inside: avoid-page;
     page-break-inside: avoid;
+  }
+
+  .print-question > * + * {
+    margin-top: 10px !important;
   }
 
   .print-question--long {
@@ -80,6 +91,31 @@
   .print-tf-compare {
     break-inside: avoid-page;
     page-break-inside: avoid;
+  }
+
+  .media,
+  .media__frame,
+  .media__print-box,
+  .media__svg {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .media__img {
+    display: block !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: 150mm !important;
+    margin: 0 auto !important;
+  }
+
+  .media__svg svg {
+    display: block !important;
+    max-width: 100% !important;
+    max-height: 180mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
   }
 
   a {

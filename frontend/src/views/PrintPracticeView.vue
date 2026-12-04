@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Check, Flag, Printer, X } from 'lucide-vue-next'
 import { studyHubApi } from '@/api/studyHub'
@@ -49,8 +49,20 @@ const mode = ref<PrintMode>('blank')
 const includeScratchpad = ref(true)
 const includeCheatSheet = ref(true)
 
+const sheetRef = ref<HTMLElement | null>(null)
 const readyMediaCount = ref(0)
+const printing = ref(false)
 let autoPrintFired = false
+let autoPrintTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearAutoPrintTimer() {
+  if (autoPrintTimer !== null) {
+    clearTimeout(autoPrintTimer)
+    autoPrintTimer = null
+  }
+}
+
+onBeforeUnmount(clearAutoPrintTimer)
 
 const isAttemptRoute = computed(() => route.name === 'print-attempt')
 
@@ -94,7 +106,16 @@ const scoreById = computed(() => {
   return map
 })
 
-const totalPoints = computed(() => orderedQuestions.value.reduce((s, q) => s + q.points, 0))
+const hasAutoGraded = computed(() => orderedQuestions.value.some((q) => q.type !== 'essay'))
+const optionalEssayCount = computed(() =>
+  hasAutoGraded.value ? orderedQuestions.value.filter((q) => q.type === 'essay').length : 0,
+)
+const totalPoints = computed(() =>
+  orderedQuestions.value.reduce((s, q) => {
+    if (hasAutoGraded.value && q.type === 'essay') return s
+    return s + q.points
+  }, 0),
+)
 const resultPct = computed(() => {
   if (!graded.value || !graded.value.scoreMax) return 0
   return (graded.value.scoreEarned / graded.value.scoreMax) * 100
@@ -122,12 +143,53 @@ const backRoute = computed(() => {
 
 const printedDate = computed(() => tanggal(new Date().toISOString()))
 
+async function waitForAllImagesDecoded(timeoutMs = 12000) {
+  await nextTick()
+  const root = sheetRef.value
+  if (!root) return
+
+  const deadline = Date.now() + timeoutMs
+  while (!mediaReady.value && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  await nextTick()
+
+  const imgs = Array.from(root.querySelectorAll('img'))
+  await Promise.all(
+    imgs.map(async (img) => {
+      if (!img.complete) {
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, Math.max(500, deadline - Date.now()))
+          const done = () => {
+            clearTimeout(timer)
+            resolve()
+          }
+          img.addEventListener('load', done, { once: true })
+          img.addEventListener('error', done, { once: true })
+        })
+      }
+      if (img.naturalWidth > 0 && typeof img.decode === 'function') {
+        await img.decode().catch(() => undefined)
+      }
+    }),
+  )
+
+  if ('fonts' in document && document.fonts?.ready) {
+    await document.fonts.ready.catch(() => undefined)
+  }
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  )
+}
+
 async function load() {
+  clearAutoPrintTimer()
   loading.value = true
   error.value = ''
   readyMediaCount.value = 0
   autoPrintFired = false
 
+  let loadedOk = false
   try {
     if (isAttemptRoute.value) {
       const attId = String(route.params.attemptId)
@@ -147,38 +209,55 @@ async function load() {
       includeScratchpad.value = route.query.scratchpad !== '0'
       document.title = `${mode.value === 'key' ? 'Answer Key' : 'Worksheet'} PDF — ${p.title} · Study Hub`
     }
-
-    await nextTick()
-    if (route.query.autoprint === '1') {
-      if (totalMediaCount.value === 0) {
-        triggerAutoPrint()
-      } else {
-        // Fallback so broken remote media never blocks print dialog
-        setTimeout(triggerAutoPrint, 2500)
-      }
-    }
+    loadedOk = true
   } catch (e) {
     error.value = parseApiError(e, 'Failed to load printable document.').message
   } finally {
     loading.value = false
   }
+
+  if (!loadedOk) return
+  await nextTick()
+
+  if (route.query.autoprint === '1') {
+    if (totalMediaCount.value === 0 || mediaReady.value) {
+      void triggerAutoPrint()
+    } else {
+      // Generous fallback so slow/large images finish downloading before print dialog opens
+      autoPrintTimer = setTimeout(() => {
+        void triggerAutoPrint()
+      }, 15000)
+    }
+  }
 }
 
-function triggerAutoPrint() {
+async function triggerAutoPrint() {
   if (autoPrintFired) return
   autoPrintFired = true
+  clearAutoPrintTimer()
+  await waitForAllImagesDecoded(8000)
   window.print()
 }
 
 function onMediaReady() {
   readyMediaCount.value++
   if (route.query.autoprint === '1' && mediaReady.value && !autoPrintFired) {
-    setTimeout(triggerAutoPrint, 180)
+    clearAutoPrintTimer()
+    autoPrintTimer = setTimeout(() => {
+      void triggerAutoPrint()
+    }, 150)
   }
 }
 
-function triggerPrint() {
-  window.print()
+async function triggerPrint() {
+  if (printing.value) return
+  printing.value = true
+  try {
+    await waitForAllImagesDecoded(12000)
+    window.print()
+  } finally {
+    printing.value = false
+  }
 }
 
 function goBack() {
@@ -272,10 +351,16 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             <input v-model="includeCheatSheet" type="checkbox" class="selection-checkbox" />
             <span>Formula sheet</span>
           </label>
-          <span class="tb-ready">
-            {{ mediaReady ? 'Ready to print (A4)' : `Rendering media (${readyMediaCount}/${totalMediaCount})…` }}
+          <span class="tb-ready" :class="{ 'tb-ready--pending': !mediaReady }">
+            {{ mediaReady ? 'Ready to print (A4)' : `Loading media (${readyMediaCount}/${totalMediaCount})…` }}
           </span>
-          <AppButton size="sm" :icon="Printer" @click="triggerPrint">
+          <AppButton
+            size="sm"
+            :icon="Printer"
+            :loading="printing || !mediaReady"
+            :loading-text="!mediaReady ? 'Loading media…' : 'Preparing PDF…'"
+            @click="triggerPrint"
+          >
             Print / Save PDF
           </AppButton>
         </div>
@@ -294,7 +379,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
     </div>
 
     <!-- A4 Printable Sheet -->
-    <article v-else-if="pkg" class="print-sheet">
+    <article v-else-if="pkg" ref="sheetRef" class="print-sheet">
       <header class="print-doc-header">
         <div class="doc-top">
           <div class="doc-brand">
@@ -315,7 +400,9 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             </div>
             <div>
               <dt>Total points</dt>
-              <dd>{{ angka(totalPoints) }} pts</dd>
+              <dd>
+                {{ angka(totalPoints) }} pts<template v-if="optionalEssayCount > 0"> (+{{ optionalEssayCount }} optional essay{{ optionalEssayCount > 1 ? 's' : '' }})</template>
+              </dd>
             </div>
             <div>
               <dt>Suggested time</dt>
@@ -895,6 +982,10 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: var(--success-subtle);
+}
+.tb-ready--pending {
+  color: var(--warning);
+  background: var(--warning-subtle);
 }
 .print-state {
   max-width: 720px;
