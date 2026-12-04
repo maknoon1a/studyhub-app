@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import {
   ArrowRight,
   CalendarClock,
@@ -39,32 +39,27 @@ const examModalOpen = ref(false)
 const savingDates = ref(false)
 const resetContinueModalOpen = ref(false)
 const resettingContinue = ref(false)
+const EXAM_TYPE_OPTIONS = [
+  { value: 'Final Exam', label: 'Final Exam (UAS)' },
+  { value: 'Midterm', label: 'Midterm (UTS)' },
+  { value: 'Quiz', label: 'Quiz' },
+  { value: 'Lab Exam', label: 'Lab / Practical' },
+  { value: 'Presentation', label: 'Presentation / Demo' },
+  { value: 'Exam', label: 'Other Exam' },
+]
+
 const draftDates = ref<ExamDateItem[]>([])
 const newExam = reactive({
   course: '',
-  section: '',
+  examType: 'Final Exam',
   label: '',
   date: '',
+  time: '',
+  note: '',
 })
 
 const COURSE_OPTIONS = computed(() =>
-  coursesStore.activeCourses.map((c) => ({ value: c.code, label: c.code })),
-)
-const selectedExamCourse = computed(
-  () => coursesStore.findCourse(newExam.course) ?? coursesStore.activeCourses[0],
-)
-const SECTION_OPTIONS = computed(() =>
-  (selectedExamCourse.value?.sections ?? []).map((s) => ({ value: s.id, label: s.label })),
-)
-
-watch(
-  () => newExam.course,
-  () => {
-    const secs = selectedExamCourse.value?.sections ?? []
-    if (secs.length && !secs.some((s) => s.id === newExam.section)) {
-      newExam.section = secs[0]!.id
-    }
-  },
+  coursesStore.activeCourses.map((c) => ({ value: c.code, label: `${c.code} — ${c.name}` })),
 )
 
 async function load() {
@@ -79,7 +74,7 @@ async function load() {
     dashboard.value = dash
     packages.value = pkgList
   } catch (e) {
-    error.value = parseApiError(e, 'Ringkasan dashboard gagal dimuat.').message
+    error.value = parseApiError(e, 'Failed to load dashboard overview.').message
   } finally {
     loading.value = false
   }
@@ -100,11 +95,11 @@ function daysUntil(isoDate: string): number {
 
 function countdownMeta(isoDate: string) {
   const diff = daysUntil(isoDate)
-  if (diff < 0) return { label: `Lewat ${Math.abs(diff)} hari`, tone: 'neutral' as const }
-  if (diff === 0) return { label: 'Hari ini!', tone: 'error' as const }
-  if (diff <= 3) return { label: `H-${diff}`, tone: 'error' as const }
-  if (diff <= 7) return { label: `H-${diff}`, tone: 'warning' as const }
-  return { label: `H-${diff}`, tone: 'info' as const }
+  if (diff < 0) return { label: `${Math.abs(diff)}d ago`, tone: 'neutral' as const }
+  if (diff === 0) return { label: 'Today!', tone: 'error' as const }
+  if (diff <= 3) return { label: `D-${diff}`, tone: 'error' as const }
+  if (diff <= 7) return { label: `D-${diff}`, tone: 'warning' as const }
+  return { label: `D-${diff}`, tone: 'info' as const }
 }
 
 const examCountdowns = computed(() =>
@@ -117,23 +112,25 @@ const examCountdowns = computed(() =>
 const courseRows = computed(() =>
   coursesStore.activeCourses.map((course) => ({
     course,
-    sections: course.sections.map((section) => {
-      const list = packages.value.filter((p) => p.course === course.code && p.section === section.id)
-      const done = list.filter((p) => p.attemptCount > 0).length
-      const scored = list.filter((p) => p.bestScorePercent !== null)
-      const avgBest =
-        scored.length > 0
-          ? scored.reduce((s, p) => s + (p.bestScorePercent ?? 0), 0) / scored.length
-          : null
-      return {
-        section,
-        primary: `${list.length} paket`,
-        secondary: list.length
-          ? `${done}/${list.length} dikerjakan${avgBest !== null ? ` · terbaik rata-rata ${persen(avgBest)}` : ''}`
-          : 'Belum ada paket',
-        pct: list.length ? Math.round((done / list.length) * 100) : 0,
-      }
-    }),
+    sections: course.sections
+      .filter((section) => !(course.code.toUpperCase() === 'ENGLISH' && section.id.toLowerCase() === 'performance'))
+      .map((section) => {
+        const list = packages.value.filter((p) => p.course === course.code && p.section === section.id)
+        const done = list.filter((p) => p.attemptCount > 0).length
+        const scored = list.filter((p) => p.bestScorePercent !== null)
+        const avgBest =
+          scored.length > 0
+            ? scored.reduce((s, p) => s + (p.bestScorePercent ?? 0), 0) / scored.length
+            : null
+        return {
+          section,
+          primary: `${list.length} ${list.length === 1 ? 'package' : 'packages'}`,
+          secondary: list.length
+            ? `${done}/${list.length} attempted${avgBest !== null ? ` · avg best ${persen(avgBest)}` : ''}`
+            : 'No packages yet',
+          pct: list.length ? Math.round((done / list.length) * 100) : 0,
+        }
+      }),
   })),
 )
 
@@ -141,28 +138,34 @@ function openExamModal() {
   draftDates.value = (dashboard.value?.examDates ?? []).map((d) => ({ ...d }))
   const firstCourse = coursesStore.activeCourses[0] ?? coursesStore.allCourses[0]
   newExam.course = firstCourse?.code ?? ''
-  newExam.section = firstCourse?.sections[0]?.id ?? 'latihan-scele'
+  newExam.examType = 'Final Exam'
   newExam.label = ''
   newExam.date = ''
+  newExam.time = ''
+  newExam.note = ''
   examModalOpen.value = true
 }
 
 function addDraftExam() {
   if (!newExam.date || !newExam.course) return
-  const label =
-    newExam.label.trim() || `${coursesStore.sectionLabel(newExam.course, newExam.section)} ${newExam.course}`
+  const examType = newExam.examType || 'Final Exam'
+  const label = newExam.label.trim() || `${examType} ${newExam.course}`
   draftDates.value = [
     ...draftDates.value,
     {
       id: `exam-${Date.now().toString(36)}`,
       course: newExam.course,
-      section: newExam.section || 'latihan-scele',
+      examType,
       label,
       date: newExam.date,
+      time: newExam.time.trim() || undefined,
+      note: newExam.note.trim() || undefined,
     },
-  ].sort((a, b) => a.date.localeCompare(b.date))
+  ].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
   newExam.label = ''
   newExam.date = ''
+  newExam.time = ''
+  newExam.note = ''
 }
 
 function removeDraftExam(id: string) {
@@ -177,9 +180,9 @@ async function saveExamDates() {
       dashboard.value = { ...dashboard.value, examDates: [...draftDates.value] }
     }
     examModalOpen.value = false
-    toast.success('Jadwal hitung mundur ujian disimpan.')
+    toast.success('Exam schedule saved.')
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal menyimpan tanggal ujian.').message)
+    toast.error(parseApiError(e, 'Failed to save exam dates.').message)
   } finally {
     savingDates.value = false
   }
@@ -206,10 +209,10 @@ async function confirmResetContinue() {
       // ignore storage errors
     }
     resetContinueModalOpen.value = false
-    toast.success('Sesi yang berjalan berhasil direset.')
+    toast.success('In-progress session reset.')
     await load()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mereset sesi.').message)
+    toast.error(parseApiError(e, 'Failed to reset session.').message)
   } finally {
     resettingContinue.value = false
   }
@@ -220,15 +223,15 @@ async function confirmResetContinue() {
   <PageHeader title="Dashboard">
     <template #actions>
       <AppButton variant="secondary" :icon="CalendarClock" @click="openExamModal">
-        Tanggal Ujian
+        Exam Schedule
       </AppButton>
     </template>
   </PageHeader>
 
-  <LoadingState v-if="loading" label="Memuat dashboard…" />
-  <AppAlert v-else-if="error" tone="error" title="Dashboard belum bisa ditampilkan">
+  <LoadingState v-if="loading" label="Loading dashboard…" />
+  <AppAlert v-else-if="error" tone="error" title="Could not load dashboard">
     <p>{{ error }}</p>
-    <AppButton class="retry" variant="secondary" size="sm" @click="load">Coba lagi</AppButton>
+    <AppButton class="retry" variant="secondary" size="sm" @click="load">Try again</AppButton>
   </AppAlert>
 
   <template v-else-if="dashboard">
@@ -236,11 +239,11 @@ async function confirmResetContinue() {
     <section
       v-if="dashboard.continueItem"
       class="panel continue-card continue-card--active"
-      aria-label="Lanjutkan terakhir"
+      aria-label="Resume last session"
     >
       <div class="continue-card__info">
         <div class="continue-card__tags">
-          <AppBadge tone="warning" label="Sedang dikerjakan" />
+          <AppBadge tone="warning" label="In Progress" />
           <AppBadge
             tone="info"
             :label="`${dashboard.continueItem.course} · ${coursesStore.sectionLabel(dashboard.continueItem.course, dashboard.continueItem.section)}`"
@@ -248,19 +251,19 @@ async function confirmResetContinue() {
         </div>
         <h2 class="t-h4">{{ dashboard.continueItem.packageTitle }}</h2>
         <p class="t-body-sm t-secondary">
-          {{ dashboard.continueItem.answeredCount }} dari {{ dashboard.continueItem.totalQuestions }} soal
-          terisi · terakhir disimpan {{ tanggalJam(dashboard.continueItem.updatedAt) }}
+          {{ dashboard.continueItem.answeredCount }} of {{ dashboard.continueItem.totalQuestions }} answered
+          · saved {{ tanggalJam(dashboard.continueItem.updatedAt) }}
         </p>
       </div>
       <div class="continue-card__actions">
         <AppButton variant="secondary" :icon="Trash2" @click="resetContinueModalOpen = true">
-          Reset Sesi
+          Reset Session
         </AppButton>
         <AppButton
           :icon="RotateCcw"
           :to="{ name: 'take', params: { attemptId: dashboard.continueItem.attemptId } }"
         >
-          Lanjutkan Terakhir
+          Resume Session
         </AppButton>
       </div>
     </section>
@@ -268,22 +271,25 @@ async function confirmResetContinue() {
     <section
       v-else-if="latestCompleted"
       class="panel continue-card"
-      aria-label="Latihan terakhir selesai"
+      aria-label="Last completed session"
     >
       <div class="continue-card__info">
         <div class="continue-card__tags">
-          <AppBadge tone="success" label="Terakhir diselesaikan" />
-          <AppBadge tone="info" :label="`${latestCompleted.course} · ${latestCompleted.section.toUpperCase()}`" />
+          <AppBadge tone="success" label="Last Completed" />
+          <AppBadge
+            tone="info"
+            :label="`${latestCompleted.course} · ${coursesStore.sectionLabel(latestCompleted.course, latestCompleted.section)}`"
+          />
           <AppBadge
             v-if="latestCompleted.pendingSelfGradeCount > 0"
             tone="warning"
-            :label="`${latestCompleted.pendingSelfGradeCount} perlu self-grade`"
+            :label="`${latestCompleted.pendingSelfGradeCount} pending self-grade`"
           />
         </div>
         <h2 class="t-h4">{{ latestCompleted.packageTitle }}</h2>
         <p class="t-body-sm t-secondary">
-          Skor <strong>{{ angka(latestCompleted.scoreEarned) }}/{{ angka(latestCompleted.scoreMax) }}</strong>
-          ({{ persen(latestCompleted.scorePercent) }}) · durasi {{ durasi(latestCompleted.elapsedSeconds) }} ·
+          Score <strong>{{ angka(latestCompleted.scoreEarned) }}/{{ angka(latestCompleted.scoreMax) }}</strong>
+          ({{ persen(latestCompleted.scorePercent) }}) · duration {{ durasi(latestCompleted.elapsedSeconds) }} ·
           {{ tanggalJam(latestCompleted.submittedAt) }}
         </p>
       </div>
@@ -292,30 +298,30 @@ async function confirmResetContinue() {
         :right-icon="ArrowRight"
         :to="{ name: 'result', params: { attemptId: latestCompleted.attemptId } }"
       >
-        Buka Review Hasil
+        Review Results
       </AppButton>
     </section>
 
     <!-- Summary Stats -->
-    <section class="cards" aria-label="Ringkasan">
+    <section class="cards" aria-label="Overview stats">
       <StatCard
-        label="Paket latihan"
+        label="Practice Packages"
         :value="String(dashboard.summary.totalPackages)"
-        :caption="`${dashboard.summary.totalQuestions} soal`"
+        :caption="`${dashboard.summary.totalQuestions} questions`"
       />
       <StatCard
-        label="Attempt selesai"
+        label="Completed Attempts"
         :value="String(dashboard.summary.completedAttempts)"
         :caption="
           dashboard.summary.inProgressAttempts > 0
-            ? `${dashboard.summary.inProgressAttempts} berjalan`
-            : 'semua tuntas'
+            ? `${dashboard.summary.inProgressAttempts} in progress`
+            : 'all finished'
         "
       />
       <StatCard
-        label="Rata-rata skor"
+        label="Average Score"
         :value="persen(dashboard.summary.averageScorePercent)"
-        :caption="dashboard.summary.completedAttempts > 0 ? 'skor rata-rata' : '—'"
+        :caption="dashboard.summary.completedAttempts > 0 ? 'across completed sets' : '—'"
       />
     </section>
 
@@ -325,15 +331,15 @@ async function confirmResetContinue() {
         <header class="insight-card__head">
           <h2 id="countdown-title" class="t-h4">
             <Clock :size="18" :stroke-width="1.75" aria-hidden="true" />
-            Hitung Mundur
+            Upcoming Exams
           </h2>
-          <AppButton size="sm" variant="tertiary" :icon="Plus" @click="openExamModal">Atur</AppButton>
+          <AppButton size="sm" variant="tertiary" :icon="Plus" @click="openExamModal">Edit</AppButton>
         </header>
 
         <div v-if="examCountdowns.length === 0" class="empty-inline">
-          <p class="t-body-sm t-secondary">Belum ada jadwal ujian.</p>
+          <p class="t-body-sm t-secondary">No upcoming exams scheduled yet.</p>
           <AppButton size="sm" variant="secondary" :icon="CalendarClock" @click="openExamModal">
-            Tambah Jadwal
+            Add Exam Date
           </AppButton>
         </div>
 
@@ -341,10 +347,12 @@ async function confirmResetContinue() {
           <li v-for="item in examCountdowns" :key="item.id" class="countdown-item">
             <div class="countdown-item__main">
               <div class="countdown-item__top">
-                <AppBadge tone="outline" :label="`${item.course} · ${item.section.toUpperCase()}`" />
+                <AppBadge tone="outline" :label="`${item.course} · ${item.examType || 'Exam'}`" />
                 <strong>{{ item.label }}</strong>
               </div>
-              <span class="t-caption t-secondary">{{ tanggal(`${item.date}T00:00:00`) }}</span>
+              <span class="t-caption t-secondary">
+                {{ tanggal(`${item.date}T00:00:00`) }}<template v-if="item.time"> · {{ item.time }}</template><template v-if="item.note"> · {{ item.note }}</template>
+              </span>
             </div>
             <AppBadge :tone="item.meta.tone" :label="item.meta.label" />
           </li>
@@ -355,12 +363,12 @@ async function confirmResetContinue() {
         <header class="insight-card__head">
           <h2 id="weak-title" class="t-h4">
             <TrendingDown :size="18" :stroke-width="1.75" aria-hidden="true" />
-            Topik Lemah
+            Focus Areas
           </h2>
         </header>
 
         <div v-if="dashboard.weakTopics.length === 0" class="empty-inline">
-          <p class="t-body-sm t-secondary">Belum ada data topik.</p>
+          <p class="t-body-sm t-secondary">Complete a practice package to reveal topics that need review.</p>
         </div>
 
         <ul v-else class="weak-list">
@@ -394,7 +402,7 @@ async function confirmResetContinue() {
                 }"
               >
                 <Target :size="13" :stroke-width="2" aria-hidden="true" />
-                Latih
+                Practice
               </RouterLink>
             </div>
           </li>
@@ -404,7 +412,7 @@ async function confirmResetContinue() {
 
     <!-- Course Progress -->
     <section class="section" aria-labelledby="matkul-title">
-      <h2 id="matkul-title" class="t-h4">Progres per mata kuliah</h2>
+      <h2 id="matkul-title" class="t-h4">Course Progress</h2>
       <div class="courses">
         <article v-for="row in courseRows" :key="row.course.slug" class="panel course">
           <header>
@@ -432,16 +440,19 @@ async function confirmResetContinue() {
 
     <!-- Recent Scores per Package -->
     <section class="section" aria-labelledby="skor-title">
-      <h2 id="skor-title" class="t-h4">Skor terakhir</h2>
+      <h2 id="skor-title" class="t-h4">Recent Scores</h2>
       <div class="panel scores">
         <p v-if="dashboard.recentScores.length === 0" class="t-body-sm t-secondary">
-          Belum ada riwayat.
+          No completed attempts yet.
         </p>
         <ul v-else>
           <li v-for="row in dashboard.recentScores" :key="row.packageId" class="score-row">
             <div class="score-row__main">
               <div class="score-row__head">
-                <AppBadge tone="outline" :label="`${row.course} ${row.section.toUpperCase()}`" />
+                <AppBadge
+                  tone="outline"
+                  :label="`${row.course} · ${coursesStore.sectionLabel(row.course, row.section)}`"
+                />
                 <RouterLink
                   class="score-row__title"
                   :to="{
@@ -453,13 +464,13 @@ async function confirmResetContinue() {
                 </RouterLink>
               </div>
               <span class="t-caption t-secondary">
-                {{ row.attemptCount }}× dikerjakan · terakhir {{ tanggalJam(row.lastSubmittedAt) }}
+                {{ row.attemptCount }}× attempted · last {{ tanggalJam(row.lastSubmittedAt) }}
               </span>
             </div>
             <div class="score-row__right">
               <div class="score-nums">
-                <span>Terakhir: <strong>{{ persen(row.lastScorePercent) }}</strong></span>
-                <span class="t-secondary">Terbaik: <strong>{{ persen(row.bestScorePercent) }}</strong></span>
+                <span>Latest: <strong>{{ persen(row.lastScorePercent) }}</strong></span>
+                <span class="t-secondary">Best: <strong>{{ persen(row.bestScorePercent) }}</strong></span>
               </div>
               <AppButton
                 size="sm"
@@ -477,21 +488,21 @@ async function confirmResetContinue() {
     <!-- Reset In-Progress Session Modal -->
     <AppModal
       v-model:open="resetContinueModalOpen"
-      title="Reset sesi ini?"
-      description="Seluruh jawaban sementara di sesi yang belum dikumpulkan akan dihapus sehingga kamu bisa mulai dari awal."
+      title="Reset this session?"
+      description="All unsaved answers in this in-progress attempt will be discarded so you can start fresh."
       :busy="resettingContinue"
     >
       <template #footer>
         <AppButton variant="secondary" :disabled="resettingContinue" @click="resetContinueModalOpen = false">
-          Batal
+          Cancel
         </AppButton>
         <AppButton
           variant="destructive"
           :loading="resettingContinue"
-          loading-text="Mereset…"
+          loading-text="Resetting…"
           @click="confirmResetContinue"
         >
-          Reset Sesi
+          Reset Session
         </AppButton>
       </template>
     </AppModal>
@@ -499,30 +510,40 @@ async function confirmResetContinue() {
     <!-- Exam Countdown Editor Modal -->
     <AppModal
       v-model:open="examModalOpen"
-      title="Tanggal Ujian"
+      size="lg"
+      title="Upcoming Exam Schedule"
+      description="Track your upcoming finals, midterms, quizzes, and lab exams on your Dashboard."
       :busy="savingDates"
     >
       <div class="exam-form">
         <div class="exam-form__row">
-          <SelectField v-model="newExam.course" label="Mata kuliah" :options="COURSE_OPTIONS" />
-          <SelectField v-model="newExam.section" label="Jenis" :options="SECTION_OPTIONS" />
+          <SelectField v-model="newExam.course" label="Course" :options="COURSE_OPTIONS" />
+          <SelectField v-model="newExam.examType" label="Exam type" :options="EXAM_TYPE_OPTIONS" />
+        </div>
+        <div class="exam-form__row">
+          <TextField v-model="newExam.date" label="Exam date" type="date" required />
+          <TextField v-model="newExam.time" label="Start time (optional)" type="time" />
         </div>
         <div class="exam-form__row">
           <TextField
             v-model="newExam.label"
-            label="Label (opsional)"
-            placeholder="cth. UAS KASDAD Sesi Pagi"
+            label="Exam title (optional)"
+            placeholder="e.g., KASDAD Final Exam"
           />
-          <TextField v-model="newExam.date" label="Tanggal" type="date" required />
+          <TextField
+            v-model="newExam.note"
+            label="Room / notes (optional)"
+            placeholder="e.g., Room 2301 · Open Book"
+          />
         </div>
         <AppButton
           size="sm"
           variant="secondary"
           :icon="Plus"
-          :disabled="!newExam.date"
+          :disabled="!newExam.date || !newExam.course"
           @click="addDraftExam"
         >
-          Tambahkan ke daftar
+          Add to List
         </AppButton>
       </div>
 
@@ -531,27 +552,27 @@ async function confirmResetContinue() {
           <div>
             <strong>{{ d.label }}</strong>
             <p class="t-caption t-secondary">
-              {{ d.course }} · {{ d.section.toUpperCase() }} · {{ tanggal(`${d.date}T00:00:00`) }}
+              {{ d.course }} · {{ d.examType || 'Exam' }} · {{ tanggal(`${d.date}T00:00:00`) }}<template v-if="d.time"> · {{ d.time }}</template><template v-if="d.note"> · {{ d.note }}</template>
             </p>
           </div>
           <button
             type="button"
             class="del-btn"
-            :aria-label="`Hapus ${d.label}`"
+            :aria-label="`Remove ${d.label}`"
             @click="removeDraftExam(d.id)"
           >
             <Trash2 :size="16" :stroke-width="1.75" />
           </button>
         </li>
       </ul>
-      <p v-else class="t-body-sm t-secondary">Daftar jadwal masih kosong.</p>
+      <p v-else class="t-body-sm t-secondary">No exam dates added yet.</p>
 
       <template #footer>
         <AppButton variant="secondary" :disabled="savingDates" @click="examModalOpen = false">
-          Batal
+          Cancel
         </AppButton>
-        <AppButton :loading="savingDates" loading-text="Menyimpan…" @click="saveExamDates">
-          Simpan Jadwal
+        <AppButton :loading="savingDates" loading-text="Saving…" @click="saveExamDates">
+          Save Schedule
         </AppButton>
       </template>
     </AppModal>

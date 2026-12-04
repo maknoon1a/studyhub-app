@@ -3,6 +3,7 @@ package com.studyhub.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -13,7 +14,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "media_assets")
+@Table(
+		name = "media_assets",
+		indexes = {
+			@Index(name = "idx_media_owner_name", columnList = "owner_user_id, name")
+		}
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,11 +31,11 @@ public class MediaAssetEntity {
 	@Column(length = 128)
 	private String id;
 
-	/** Null for shared read-only seed assets; user ID for user-uploaded assets. */
+	/** Null for shared protected built-in assets; user ID for user-uploaded assets. */
 	@Column(name = "owner_user_id", length = 64)
 	private String ownerUserId;
 
-	@Column(nullable = false, unique = true, length = 255)
+	@Column(nullable = false, length = 255)
 	private String name;
 
 	@Column(name = "mime_type", nullable = false, length = 128)

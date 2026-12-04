@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
-const props = defineProps<{ title: string; description?: string; busy?: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    title: string
+    description?: string
+    busy?: boolean
+    size?: 'sm' | 'md' | 'lg'
+  }>(),
+  { size: 'md' },
+)
 const open = defineModel<boolean>('open', { required: true })
 
 const dialogRef = ref<HTMLDialogElement | null>(null)
@@ -46,6 +54,7 @@ function onBackdrop(event: MouseEvent) {
   <dialog
     ref="dialogRef"
     class="modal"
+    :class="`modal--${props.size}`"
     :aria-labelledby="titleId"
     :aria-describedby="description ? descId : undefined"
     @cancel="onCancel"
@@ -62,7 +71,7 @@ function onBackdrop(event: MouseEvent) {
 
 <style scoped>
 .modal {
-  width: min(480px, calc(100vw - 32px));
+  width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
@@ -70,6 +79,15 @@ function onBackdrop(event: MouseEvent) {
   background: var(--bg-surface-raised);
   color: var(--text-primary);
   box-shadow: var(--shadow-3);
+}
+.modal--sm {
+  width: min(460px, calc(100vw - 32px));
+}
+.modal--md {
+  width: min(580px, calc(100vw - 32px));
+}
+.modal--lg {
+  width: min(740px, calc(100vw - 32px));
 }
 .modal::backdrop {
   background: rgba(26, 31, 43, 0.48);

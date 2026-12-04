@@ -1,14 +1,23 @@
 import type { Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import {
+  BarChart3,
   BookOpen,
+  BookOpenText,
+  CalendarCheck2,
   ClipboardCheck,
+  FileCheck2,
   FileSpreadsheet,
   FileUp,
   GraduationCap,
   House,
+  Languages,
   ListChecks,
+  PenTool,
   Settings,
+  Sparkles,
+  Trophy,
+  Users,
 } from 'lucide-vue-next'
 import type { CourseConfig, CourseSection } from '@/config/courses.config'
 
@@ -28,6 +37,13 @@ export interface NavGroup {
 
 function sectionIcon(section: CourseSection): Component {
   const id = section.id.toLowerCase()
+  if (id === 'performance') return BarChart3
+  if (id.includes('tryout')) return Trophy
+  if (id.includes('grammar')) return Languages
+  if (id.includes('structure')) return FileCheck2
+  if (id.includes('reading')) return BookOpenText
+  if (id.includes('vocab')) return Sparkles
+  if (id.includes('writing')) return PenTool
   if (id.includes('uas')) return GraduationCap
   if (id.includes('kuis')) return ListChecks
   if (id.includes('worksheet')) return FileSpreadsheet
@@ -36,13 +52,32 @@ function sectionIcon(section: CourseSection): Component {
   return ClipboardCheck
 }
 
-export function buildNavigation(courses: CourseConfig[]): {
+export function buildNavigation(
+  courses: CourseConfig[],
+  isOwner = false,
+): {
   top: NavItem[]
   courses: NavGroup[]
   bottom: NavItem[]
 } {
+  const bottom: NavItem[] = [
+    { key: 'import', label: 'Import', icon: FileUp, to: { name: 'import' } },
+  ]
+  if (isOwner) {
+    bottom.push({
+      key: 'admin-users',
+      label: 'Users',
+      icon: Users,
+      to: { name: 'admin-users' },
+    })
+  }
+  bottom.push({ key: 'settings', label: 'Settings', icon: Settings, to: { name: 'settings' } })
+
   return {
-    top: [{ key: 'dashboard', label: 'Dashboard', icon: House, to: { name: 'dashboard' } }],
+    top: [
+      { key: 'dashboard', label: 'Dashboard', icon: House, to: { name: 'dashboard' } },
+      { key: 'study-plan', label: 'Study Plan', icon: CalendarCheck2, to: { name: 'study-plan' } },
+    ],
     courses: courses
       .filter((c) => c.active)
       .map((course) => ({
@@ -56,9 +91,6 @@ export function buildNavigation(courses: CourseConfig[]): {
           to: { name: 'section', params: { course: course.slug, section: section.id } },
         })),
       })),
-    bottom: [
-      { key: 'import', label: 'Import Soal', icon: FileUp, to: { name: 'import' } },
-      { key: 'settings', label: 'Pengaturan', icon: Settings, to: { name: 'settings' } },
-    ],
+    bottom,
   }
 }

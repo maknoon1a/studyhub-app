@@ -101,9 +101,9 @@ const resultPct = computed(() => {
 })
 
 const modeLabel = computed(() => {
-  if (mode.value === 'blank') return 'Mode 1 · Lembar Soal Kosong'
-  if (mode.value === 'key') return 'Mode 2 · Soal, Kunci Jawaban & Pembahasan'
-  return 'Mode 3 · Laporan Hasil Attempt'
+  if (mode.value === 'blank') return 'Mode 1 · Blank Worksheet'
+  if (mode.value === 'key') return 'Mode 2 · Questions, Answer Key & Explanations'
+  return 'Mode 3 · Attempt Result Report'
 })
 
 const backRoute = computed(() => {
@@ -137,7 +137,7 @@ async function load() {
       pkg.value = p
       mode.value = (route.query.mode as PrintMode) || 'result'
       includeScratchpad.value = route.query.scratchpad === '1'
-      document.title = `PDF Hasil — ${p.title} · Study Hub`
+      document.title = `Results PDF — ${p.title} · Study Hub`
     } else {
       const pkgId = String(route.params.packageId)
       const p = await studyHubApi.getPackage(pkgId)
@@ -145,7 +145,7 @@ async function load() {
       pkg.value = p
       mode.value = route.query.mode === 'key' ? 'key' : 'blank'
       includeScratchpad.value = route.query.scratchpad !== '0'
-      document.title = `PDF ${mode.value === 'key' ? 'Kunci' : 'Soal'} — ${p.title} · Study Hub`
+      document.title = `${mode.value === 'key' ? 'Answer Key' : 'Worksheet'} PDF — ${p.title} · Study Hub`
     }
 
     await nextTick()
@@ -158,7 +158,7 @@ async function load() {
       }
     }
   } catch (e) {
-    error.value = parseApiError(e, 'Dokumen cetak gagal dimuat.').message
+    error.value = parseApiError(e, 'Failed to load printable document.').message
   } finally {
     loading.value = false
   }
@@ -208,15 +208,15 @@ function findBlank(q: FillInGroup, blankId: string): Blank | undefined {
 function resultStatusLabel(status: QuestionScore['status'] | undefined): string {
   switch (status) {
     case 'correct':
-      return 'Benar'
+      return 'Correct'
     case 'partial':
-      return 'Sebagian benar'
+      return 'Partial'
     case 'pending':
-      return 'Menunggu self-grade'
+      return 'Needs self-grade'
     case 'unanswered':
-      return 'Belum dijawab'
+      return 'Unanswered'
     default:
-      return 'Salah'
+      return 'Incorrect'
   }
 }
 
@@ -231,17 +231,17 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
       <div class="print-toolbar__inner">
         <div class="print-toolbar__left">
           <AppButton size="sm" variant="secondary" :icon="ArrowLeft" @click="goBack">
-            Kembali
+            Back
           </AppButton>
 
-          <div class="mode-switch" role="group" aria-label="Pilih mode cetak">
+          <div class="mode-switch" role="group" aria-label="Select print mode">
             <button
               type="button"
               class="ms-btn"
               :class="{ 'ms-btn--active': mode === 'blank' }"
               @click="mode = 'blank'"
             >
-              Mode 1: Soal Kosong
+              Mode 1: Blank Worksheet
             </button>
             <button
               type="button"
@@ -249,7 +249,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
               :class="{ 'ms-btn--active': mode === 'key' }"
               @click="mode = 'key'"
             >
-              Mode 2: Kunci &amp; Pembahasan
+              Mode 2: Key &amp; Explanations
             </button>
             <button
               v-if="attempt"
@@ -258,7 +258,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
               :class="{ 'ms-btn--active': mode === 'result' }"
               @click="mode = 'result'"
             >
-              Mode 3: Hasil Attempt
+              Mode 3: Attempt Results
             </button>
           </div>
         </div>
@@ -266,30 +266,30 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
         <div class="print-toolbar__right">
           <label v-if="mode === 'blank'" class="tb-check">
             <input v-model="includeScratchpad" type="checkbox" class="selection-checkbox" />
-            <span>Ruang coretan</span>
+            <span>Scratchpad space</span>
           </label>
           <label v-if="pkg?.cheatSheet && mode !== 'result'" class="tb-check">
             <input v-model="includeCheatSheet" type="checkbox" class="selection-checkbox" />
-            <span>Lampiran rumus</span>
+            <span>Formula sheet</span>
           </label>
           <span class="tb-ready">
-            {{ mediaReady ? 'Siap dicetak A4' : `Merender media (${readyMediaCount}/${totalMediaCount})…` }}
+            {{ mediaReady ? 'Ready to print (A4)' : `Rendering media (${readyMediaCount}/${totalMediaCount})…` }}
           </span>
           <AppButton size="sm" :icon="Printer" @click="triggerPrint">
-            Cetak / Simpan PDF
+            Print / Save PDF
           </AppButton>
         </div>
       </div>
     </header>
 
     <div v-if="loading" class="print-state">
-      <LoadingState label="Menyiapkan dokumen cetak A4…" />
+      <LoadingState label="Preparing A4 printable document…" />
     </div>
 
     <div v-else-if="error" class="print-state">
-      <AppAlert tone="error" title="Dokumen cetak gagal dimuat">
+      <AppAlert tone="error" title="Could not load printable document">
         <p>{{ error }}</p>
-        <AppButton size="sm" variant="secondary" :to="backRoute">Kembali</AppButton>
+        <AppButton size="sm" variant="secondary" :to="backRoute">Back</AppButton>
       </AppAlert>
     </div>
 
@@ -306,20 +306,20 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
           </div>
           <dl class="doc-meta">
             <div>
-              <dt>Tanggal cetak</dt>
+              <dt>Print date</dt>
               <dd>{{ printedDate }}</dd>
             </div>
             <div>
-              <dt>Jumlah soal</dt>
-              <dd>{{ orderedQuestions.length }} soal</dd>
+              <dt>Questions</dt>
+              <dd>{{ orderedQuestions.length }} questions</dd>
             </div>
             <div>
-              <dt>Total poin</dt>
-              <dd>{{ angka(totalPoints) }} poin</dd>
+              <dt>Total points</dt>
+              <dd>{{ angka(totalPoints) }} pts</dd>
             </div>
             <div>
-              <dt>Durasi saran</dt>
-              <dd>{{ pkg.suggestedMinutes }} menit</dd>
+              <dt>Suggested time</dt>
+              <dd>{{ pkg.suggestedMinutes }} min</dd>
             </div>
           </dl>
         </div>
@@ -329,26 +329,26 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
 
         <!-- Mode 1 Student Identity Strip -->
         <div v-if="mode === 'blank'" class="doc-student-strip">
-          <span>Nama / Catatan: <span class="write-line write-line--lg" /></span>
-          <span>Mulai / Selesai: <span class="write-line write-line--sm" /></span>
+          <span>Name / Notes: <span class="write-line write-line--lg" /></span>
+          <span>Start / End: <span class="write-line write-line--sm" /></span>
         </div>
 
         <!-- Mode 3 Attempt Score Summary Strip -->
         <div v-if="mode === 'result' && attempt && graded" class="doc-result-strip">
           <div>
-            <span>Skor Total</span>
+            <span>Total Score</span>
             <strong>{{ angka(graded.scoreEarned) }} / {{ angka(graded.scoreMax) }}</strong>
           </div>
           <div>
-            <span>Persentase</span>
+            <span>Percentage</span>
             <strong>{{ persen(resultPct) }}</strong>
           </div>
           <div>
-            <span>Waktu Pengerjaan</span>
+            <span>Duration</span>
             <strong>{{ durasi(attempt.elapsedSeconds) }}</strong>
           </div>
           <div>
-            <span>Dikumpulkan</span>
+            <span>Submitted</span>
             <strong>{{ tanggalJam(attempt.submittedAt ?? attempt.updatedAt) }}</strong>
           </div>
         </div>
@@ -358,14 +358,14 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
       <section
         v-if="pkg.cheatSheet && includeCheatSheet && mode !== 'result'"
         class="doc-cheatsheet"
-        aria-label="Lampiran Rumus"
+        aria-label="Formula Sheet"
       >
-        <p class="doc-cheatsheet__title">Lampiran Rumus / Cheat Sheet (Open Book)</p>
+        <p class="doc-cheatsheet__title">Formula Reference / Cheat Sheet (Open Book)</p>
         <RichContent :content="pkg.cheatSheet" />
       </section>
 
       <!-- Questions -->
-      <section class="doc-questions" aria-label="Daftar Soal">
+      <section class="doc-questions" aria-label="Question List">
         <div
           v-for="(q, idx) in orderedQuestions"
           :key="q.id"
@@ -374,7 +374,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
         >
           <header class="print-question__head">
             <div class="pq-left">
-              <span class="pq-num">Soal {{ idx + 1 }}</span>
+              <span class="pq-num">Question {{ idx + 1 }}</span>
               <span class="pq-tag">{{ QUESTION_TYPE_LABEL[q.type] }}</span>
               <span v-if="q.topic" class="pq-tag pq-tag--muted">{{ q.topic }}</span>
               <span v-if="q.difficulty" class="pq-tag pq-tag--muted">
@@ -384,7 +384,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                 v-if="mode === 'result' && attempt?.flags.includes(q.id)"
                 class="pq-tag pq-tag--flag"
               >
-                <Flag :size="11" :stroke-width="2" /> Ditandai
+                <Flag :size="11" :stroke-width="2" /> Flagged
               </span>
             </div>
 
@@ -394,10 +394,10 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                   {{ resultStatusLabel(scoreById.get(q.id)!.status) }}
                 </span>
                 <strong class="pq-pts">
-                  {{ angka(scoreById.get(q.id)!.earned) }} / {{ angka(q.points) }} poin
+                  {{ angka(scoreById.get(q.id)!.earned) }} / {{ angka(q.points) }} pts
                 </strong>
               </template>
-              <strong v-else class="pq-pts">{{ angka(q.points) }} poin</strong>
+              <strong v-else class="pq-pts">{{ angka(q.points) }} pts</strong>
             </div>
           </header>
 
@@ -411,7 +411,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
           <!-- MULTIPLE CHOICE -->
           <div v-if="q.type === 'multiple_choice'" class="pq-body">
             <p v-if="q.correctOptionIds.length > 1" class="pq-hint">
-              Pilih semua jawaban yang benar ({{ q.correctOptionIds.length }} jawaban).
+              Select all correct answers ({{ q.correctOptionIds.length }} answers).
             </p>
             <ul class="pq-mc-list">
               <li
@@ -470,7 +470,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                   v-if="mode === 'key' && q.correctOptionIds.includes(opt.id)"
                   class="pq-badge pq-badge--ok"
                 >
-                  Kunci
+                  Key
                 </span>
                 <template v-else-if="mode === 'result' && attempt">
                   <span
@@ -480,19 +480,19 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                     "
                     class="pq-badge pq-badge--ok"
                   >
-                    Pilihanmu · Benar
+                    Your choice · Correct
                   </span>
                   <span
                     v-else-if="asMcAnswer(attempt.answers[q.id]).optionIds.includes(opt.id)"
                     class="pq-badge pq-badge--bad"
                   >
-                    Pilihanmu · Salah
+                    Your choice · Incorrect
                   </span>
                   <span
                     v-else-if="q.correctOptionIds.includes(opt.id)"
                     class="pq-badge pq-badge--key"
                   >
-                    Kunci
+                    Key
                   </span>
                 </template>
               </li>
@@ -503,11 +503,11 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
           <div v-else-if="q.type === 'true_false'" class="pq-body">
             <template v-if="mode === 'blank'">
               <div class="pq-tf-blank">
-                <span>☐ <strong>Benar</strong></span>
-                <span>☐ <strong>Salah</strong></span>
+                <span>☐ <strong>True</strong></span>
+                <span>☐ <strong>False</strong></span>
               </div>
               <div class="pq-tf-lines">
-                <p class="pq-tf-lines__label">Alasan (wajib diisi jika memilih Salah):</p>
+                <p class="pq-tf-lines__label">Reason (required if selecting False):</p>
                 <div class="ruled-line" />
                 <div class="ruled-line" />
                 <div class="ruled-line" />
@@ -516,11 +516,11 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
 
             <template v-else-if="mode === 'key'">
               <p class="pq-tf-key">
-                Kunci jawaban:
-                <strong class="pq-badge pq-badge--ok">{{ q.correctAnswer ? 'Benar' : 'Salah' }}</strong>
+                Answer key:
+                <strong class="pq-badge pq-badge--ok">{{ q.correctAnswer ? 'True' : 'False' }}</strong>
               </p>
               <div class="pq-ref-box">
-                <p class="pq-ref-box__label">Kunci alasan referensi</p>
+                <p class="pq-ref-box__label">Reference reason</p>
                 <RichContent :content="q.referenceReason" />
               </div>
             </template>
@@ -528,19 +528,19 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             <template v-else-if="attempt">
               <div class="pq-tf-res-row">
                 <span>
-                  Jawabanmu:
+                  Your answer:
                   <strong>
                     {{
                       asTfAnswer(attempt.answers[q.id]).value === null
-                        ? 'Tidak dijawab'
+                        ? 'Unanswered'
                         : asTfAnswer(attempt.answers[q.id]).value
-                          ? 'Benar'
-                          : 'Salah'
+                          ? 'True'
+                          : 'False'
                     }}
                   </strong>
                 </span>
                 <span>
-                  Kunci: <strong>{{ q.correctAnswer ? 'Benar' : 'Salah' }}</strong>
+                  Key: <strong>{{ q.correctAnswer ? 'True' : 'False' }}</strong>
                 </span>
                 <span
                   v-if="q.correctAnswer === false && asTfAnswer(attempt.answers[q.id]).value === false"
@@ -553,26 +553,26 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
                         : 'pq-badge--warn'
                   "
                 >
-                  Self-grade alasan:
+                  Reason self-grade:
                   {{
                     attempt.selfGrades[q.id] === true
-                      ? 'Sesuai (+50%)'
+                      ? 'Matches (+50%)'
                       : attempt.selfGrades[q.id] === false
-                        ? 'Belum sesuai (0%)'
-                        : 'Belum dinilai'
+                        ? 'Does not match (0%)'
+                        : 'Not graded'
                   }}
                 </span>
               </div>
               <div class="print-tf-compare">
                 <div class="pq-ref-box">
-                  <p class="pq-ref-box__label">Alasan kamu</p>
+                  <p class="pq-ref-box__label">Your reason</p>
                   <p v-if="asTfAnswer(attempt.answers[q.id]).reason.trim()">
                     {{ asTfAnswer(attempt.answers[q.id]).reason }}
                   </p>
                   <p v-else class="t-muted">—</p>
                 </div>
                 <div class="pq-ref-box pq-ref-box--tinted">
-                  <p class="pq-ref-box__label">Kunci alasan referensi</p>
+                  <p class="pq-ref-box__label">Reference reason</p>
                   <RichContent :content="q.referenceReason" />
                 </div>
               </div>
@@ -583,7 +583,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
           <div v-else-if="q.type === 'essay'" class="pq-body">
             <template v-if="mode === 'blank'">
               <div class="pq-tf-lines">
-                <p class="pq-tf-lines__label">Jawaban:</p>
+                <p class="pq-tf-lines__label">Answer:</p>
                 <div class="ruled-line" />
                 <div class="ruled-line" />
                 <div class="ruled-line" />
@@ -594,7 +594,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
 
             <template v-else-if="mode === 'key'">
               <div class="pq-ref-box pq-ref-box--tinted">
-                <p class="pq-ref-box__label">Kunci / Rubrik Referensi</p>
+                <p class="pq-ref-box__label">Reference Answer / Rubric</p>
                 <RichContent :content="q.referenceAnswer" />
                 <ul v-if="q.rubricPoints?.length" class="print-steps">
                   <li v-for="(rp, rIdx) in q.rubricPoints" :key="rIdx">
@@ -607,14 +607,14 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             <template v-else-if="attempt">
               <div class="print-tf-compare">
                 <div class="pq-ref-box">
-                  <p class="pq-ref-box__label">Jawaban kamu</p>
+                  <p class="pq-ref-box__label">Your response</p>
                   <p v-if="asEssayAnswer(attempt.answers[q.id]).text.trim()" class="pq-essay-text">
                     {{ asEssayAnswer(attempt.answers[q.id]).text }}
                   </p>
                   <p v-else class="t-muted">—</p>
                 </div>
                 <div class="pq-ref-box pq-ref-box--tinted">
-                  <p class="pq-ref-box__label">Kunci / Rubrik Referensi</p>
+                  <p class="pq-ref-box__label">Reference Answer / Rubric</p>
                   <RichContent :content="q.referenceAnswer" />
                 </div>
               </div>
@@ -785,7 +785,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
 
           <!-- Mode 1: Optional Scratchpad Box -->
           <div v-if="mode === 'blank' && includeScratchpad" class="print-scratchbox">
-            <span>Ruang coretan — Soal {{ idx + 1 }}</span>
+            <span>Scratchpad — Question {{ idx + 1 }}</span>
           </div>
 
           <!-- Mode 2 & 3: Explanation & Worked Steps -->
@@ -797,11 +797,11 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             class="print-explain"
           >
             <div v-if="q.explanation" class="print-explain__sec">
-              <p class="print-explain__label">Pembahasan</p>
+              <p class="print-explain__label">Explanation</p>
               <RichContent :content="q.explanation" />
             </div>
             <div v-if="q.workedSteps && q.workedSteps.length" class="print-explain__sec">
-              <p class="print-explain__label">Langkah Pengerjaan</p>
+              <p class="print-explain__label">Worked Steps</p>
               <ol class="print-steps">
                 <li v-for="(step, sIdx) in q.workedSteps" :key="sIdx">
                   <RichContent :content="step" inline />
@@ -815,7 +815,7 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             v-if="mode === 'result' && attempt?.scratchpad?.[q.id]?.trim()"
             class="print-user-note"
           >
-            <p class="print-explain__label">Catatan coretanmu</p>
+            <p class="print-explain__label">Your scratchpad notes</p>
             <pre>{{ attempt.scratchpad[q.id] }}</pre>
           </div>
         </div>

@@ -107,6 +107,9 @@ Frontend berjalan di `http://localhost:5173` dengan proxy otomatis `/api` ke `ht
 | `DB_PASSWORD` | `postgres` | Password database |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` | Mode DDL Hibernate (`update` / `validate`) |
 | `ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Daftar origin frontend yang diizinkan CORS (pisahkan koma) |
+| `RESERVED_USERNAMES` | `omarmaknoon` | Username yang dicadangkan agar tidak bisa didaftarkan publik |
+| `OWNER_USERNAME` | `omarmaknoon` | Username pemilik yang otomatis dibuat saat startup jika `OWNER_PASSWORD` diisi |
+| `OWNER_PASSWORD` | *(kosong)* | Password awal akun pemilik untuk bootstrap otomatis di DB baru (opsional) |
 | `JWT_SECRET` | *(wajib diganti di produksi)* | Secret HMAC-SHA256 minimal 32 karakter acak |
 | `JWT_EXPIRATION_DAYS` | `30` | Masa berlaku token JWT (hari) |
 
@@ -125,11 +128,23 @@ Frontend berjalan di `http://localhost:5173` dengan proxy otomatis `/api` ke `ht
 | `POSTGRES_DB` | `studyhub_db` | Nama database |
 | `STUDYHUB_DB_PORT` | `5440` | Port host yang dipetakan ke port `5432` container |
 
-## Panduan Singkat Deploy ke Azure
+## Panduan Deploy ke Azure VM (Docker Compose + Caddy HTTPS)
 
-1. **Database**: Buat **Azure Database for PostgreSQL Flexible Server**, buat database `studyhub_db`, dan aktifkan SSL (`?sslmode=require` pada `DB_URL`).
-2. **Backend**: Build JAR dengan `./gradlew bootJar` (output: `backend/build/libs/study-hub.jar`) lalu deploy ke **Azure App Service (Java 25)** atau **Azure Container Apps**. Set seluruh environment variable backend (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` acak ≥ 32 karakter, serta `ALLOWED_ORIGINS` ke domain frontend).
-3. **Frontend**: Set `VITE_API_URL=https://<backend-anda>.azurewebsites.net`, jalankan `npm run build`, dan deploy folder `frontend/dist` ke **Azure Static Web Apps** (dengan fallback route ke `/index.html` untuk Vue Router history mode).
+Repositori ini sudah dilengkapi stack produksi siap-deploy untuk **Azure Ubuntu 24.04 VM** (mengikuti pola Azure for Students `malaysiawest` + `Standard_B2s_v2`):
+
+- `backend/Dockerfile` — Multi-stage build Java 25 / Spring Boot 4 (`study-hub.jar`, non-root, healthcheck).
+- `deploy/Dockerfile.web` + `deploy/Caddyfile` — Build Vue 3 SPA di dalam Docker dan serve lewat **Caddy 2** dengan automatic Let's Encrypt HTTPS + reverse proxy `/api/*` ke backend internal.
+- `docker-compose.prod.yml` — Menjalankan `postgres` 18 (internal), `backend` (internal), dan `caddy` (port 80/443 saja) lengkap dengan batas memori dan log rotation.
+- `.env.prod.example` — Template environment produksi (`SITE_ADDRESS`, `DB_PASSWORD`, `JWT_SECRET`, `OWNER_USERNAME=omarmaknoon`, `OWNER_PASSWORD`).
+- `scripts/backup.sh` — Script backup otomatis harian PostgreSQL terkompresi (retensi 7 hari).
+- `deploy/panduan-deploy-azure.html` — Panduan interaktif lengkap dengan tombol copy dari pembuatan SSH key, Azure Cloud Shell VM provisioning, sampai cron backup & update zero-reset.
+
+Ringkasnya di VM Ubuntu:
+
+```bash
+cp .env.prod.example .env && chmod 600 .env   # isi SITE_ADDRESS, DB_PASSWORD, OWNER_PASSWORD, JWT_SECRET
+docker compose -f docker-compose.prod.yml up -d --build
+```
 
 ## Perintah Bermanfaat
 

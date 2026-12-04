@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const props = withDefaults(defineProps<{ total: number; pageSize?: number; noun?: string }>(), {
   pageSize: 10,
-  noun: 'data',
+  noun: 'items',
 })
 const page = defineModel<number>('page', { default: 1 })
 
@@ -12,7 +12,6 @@ const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageS
 const from = computed(() => (props.total === 0 ? 0 : (page.value - 1) * props.pageSize + 1))
 const to = computed(() => Math.min(props.total, page.value * props.pageSize))
 
-// Halaman pertama, terakhir, dan dua tetangga halaman aktif; sisanya diganti elipsis.
 const items = computed<(number | 'gap')[]>(() => {
   const count = pageCount.value
   const current = page.value
@@ -34,14 +33,14 @@ function go(n: number) {
 </script>
 
 <template>
-  <nav class="pager" :aria-label="`Halaman ${noun}`">
+  <nav class="pager" :aria-label="`${noun} pagination`">
     <p class="pager__info" aria-live="polite">
-      Menampilkan {{ from }}–{{ to }} dari {{ total }} {{ noun }}
+      Showing {{ from }}–{{ to }} of {{ total }} {{ noun }}
     </p>
     <div v-if="pageCount > 1" class="pager__buttons">
       <button type="button" class="pager__btn" :disabled="page === 1" @click="go(page - 1)">
         <ChevronLeft :size="16" :stroke-width="1.75" aria-hidden="true" />
-        <span>Sebelumnya</span>
+        <span>Previous</span>
       </button>
       <template v-for="(item, i) in items" :key="i">
         <span v-if="item === 'gap'" class="pager__gap" aria-hidden="true">…</span>
@@ -51,14 +50,14 @@ function go(n: number) {
           class="pager__btn pager__num"
           :class="{ 'is-current': item === page }"
           :aria-current="item === page ? 'page' : undefined"
-          :aria-label="`Halaman ${item}`"
+          :aria-label="`Page ${item}`"
           @click="go(item)"
         >
           {{ item }}
         </button>
       </template>
       <button type="button" class="pager__btn" :disabled="page === pageCount" @click="go(page + 1)">
-        <span>Berikutnya</span>
+        <span>Next</span>
         <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
     </div>

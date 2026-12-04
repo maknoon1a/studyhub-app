@@ -27,6 +27,7 @@ import {
   type QuestionType,
 } from '@/schemas/question.schema'
 import { asEssayAnswer, asFigAnswer, asMcAnswer, asTfAnswer, gradeAttempt } from '@/domain/grading'
+import { computeTryoutToeflScore, isEnglishTryout } from '@/domain/toeflScoring'
 import { useCoursesStore } from '@/stores/courses'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import { useToast } from '@/composables/useToast'
@@ -93,7 +94,7 @@ async function load() {
       ? { name: 'section-detail', params: { course: course.slug, section: att.section, packageId: att.packageId } }
       : { name: 'dashboard' }
 
-    document.title = `Hasil: ${p.title} · Study Hub`
+    document.title = `Results: ${p.title} · Study Hub`
     breadcrumb.set([
       { label: att.course },
       {
@@ -101,10 +102,10 @@ async function load() {
         to: course ? { name: 'section', params: { course: course.slug, section: att.section } } : undefined,
       },
       { label: p.title, to: prepTo },
-      { label: 'Hasil & Review' },
+      { label: 'Results & Review' },
     ])
   } catch (e) {
-    error.value = parseApiError(e, 'Hasil attempt gagal dimuat.').message
+    error.value = parseApiError(e, 'Failed to load attempt results.').message
   } finally {
     loading.value = false
   }
@@ -139,6 +140,12 @@ const pct = computed(() => {
   const g = liveGraded.value
   if (!g || !g.scoreMax) return 0
   return (g.scoreEarned / g.scoreMax) * 100
+})
+
+const tryoutToefl = computed(() => {
+  if (!attempt.value || !pkg.value || !liveGraded.value) return null
+  if (!isEnglishTryout(attempt.value.course, attempt.value.section)) return null
+  return computeTryoutToeflScore(liveGraded.value.breakdown.perQuestion, pkg.value.questions.length)
 })
 
 const prepRoute = computed(() => {
@@ -230,15 +237,15 @@ const filteredItems = computed(() =>
 function statusMeta(status: QuestionScore['status'] | undefined) {
   switch (status) {
     case 'correct':
-      return { tone: 'success' as const, label: 'Benar' }
+      return { tone: 'success' as const, label: 'Correct' }
     case 'partial':
-      return { tone: 'warning' as const, label: 'Sebagian benar' }
+      return { tone: 'warning' as const, label: 'Partial' }
     case 'pending':
-      return { tone: 'warning' as const, label: 'Menunggu self-grade' }
+      return { tone: 'warning' as const, label: 'Needs self-grade' }
     case 'unanswered':
-      return { tone: 'neutral' as const, label: 'Belum dijawab' }
+      return { tone: 'neutral' as const, label: 'Unanswered' }
     default:
-      return { tone: 'error' as const, label: 'Salah' }
+      return { tone: 'error' as const, label: 'Incorrect' }
   }
 }
 
@@ -274,13 +281,13 @@ async function setSelfGrade(questionId: string, value: SelfGradeValue) {
     attempt.value = updated
     selfGrades.value = { ...(updated.selfGrades ?? next) }
     if (typeof value === 'boolean') {
-      toast.success(value ? 'Alasan ditandai sesuai (+50%).' : 'Alasan ditandai belum sesuai (0%).')
+      toast.success(value ? 'Reason marked correct (+50%).' : 'Reason marked incorrect (0%).')
     } else {
-      toast.success(`Penilaian mandiri esai disimpan (${Math.round(value * 100)}%).`)
+      toast.success(`Essay self-grade saved (${Math.round(value * 100)}%).`)
     }
   } catch (e) {
     selfGrades.value = prev
-    toast.error(parseApiError(e, 'Gagal menyimpan penilaian mandiri.').message)
+    toast.error(parseApiError(e, 'Failed to save self-grade.').message)
   } finally {
     savingSelfGradeId.value = null
   }
@@ -307,10 +314,10 @@ async function retryWrongOnly() {
       config: attempt.value.config,
       timerMinutes: attempt.value.config.timerMinutes,
     })
-    toast.success(`Memulai latihan ulang untuk ${incorrectQuestionIds.value.length} soal yang belum sempurna.`)
+    toast.success(`Starting retry session for ${incorrectQuestionIds.value.length} missed questions.`)
     await router.push({ name: 'take', params: { attemptId: created.id } })
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal membuat sesi ulangi soal salah.').message)
+    toast.error(parseApiError(e, 'Failed to start retry session.').message)
   } finally {
     retryingWrong.value = false
   }
@@ -323,31 +330,31 @@ function resetFilters() {
 </script>
 
 <template>
-  <LoadingState v-if="loading" label="Memuat hasil & pembahasan…" />
+  <LoadingState v-if="loading" label="Loading results and review…" />
 
-  <AppAlert v-else-if="error" tone="error" title="Hasil belum bisa ditampilkan">
+  <AppAlert v-else-if="error" tone="error" title="Could not display results">
     <p>{{ error }}</p>
-    <AppButton class="retry" variant="secondary" size="sm" @click="load">Coba lagi</AppButton>
+    <AppButton class="retry" variant="secondary" size="sm" @click="load">Try again</AppButton>
   </AppAlert>
 
   <template v-else-if="attempt && pkg && liveGraded">
     <PageHeader
-      :title="`Hasil — ${pkg.title}`"
-      :subtitle="`${tanggalJam(attempt.submittedAt ?? attempt.updatedAt)}${attempt.sourceAttemptId ? ' · Ulangi soal salah' : ''}`"
+      :title="`Results — ${pkg.title}`"
+      :subtitle="`${tanggalJam(attempt.submittedAt ?? attempt.updatedAt)}${attempt.sourceAttemptId ? ' · Retry missed questions' : ''}`"
     >
       <template #actions>
         <AppButton variant="secondary" :icon="Download" @click="pdfModalOpen = true">
           PDF
         </AppButton>
-        <AppButton variant="secondary" :to="prepRoute">Ulangi Penuh</AppButton>
+        <AppButton variant="secondary" :to="prepRoute">Retake Full</AppButton>
         <AppButton
           v-if="incorrectQuestionIds.length > 0"
           :icon="RotateCcw"
           :loading="retryingWrong"
-          loading-text="Menyiapkan…"
+          loading-text="Preparing…"
           @click="retryWrongOnly"
         >
-          Ulangi Salah ({{ incorrectQuestionIds.length }})
+          Retry Missed ({{ incorrectQuestionIds.length }})
         </AppButton>
       </template>
     </PageHeader>
@@ -355,43 +362,74 @@ function resetFilters() {
     <AppAlert
       v-if="statusCounts.pending > 0"
       tone="warning"
-      :title="`${statusCounts.pending} soal perlu self-grade alasan`"
+      :title="`${statusCounts.pending} questions need self-grading`"
     >
       <div class="alert-action">
         <AppButton size="sm" variant="secondary" @click="statusFilter = 'pending'">
-          Tampilkan soal perlu dinilai
+          Show questions needing review
         </AppButton>
       </div>
     </AppAlert>
 
-    <section class="stats-row" aria-label="Ringkasan hasil">
+    <!-- Official TOEFL ITP Projected Score Card (ENGLISH Tryouts) -->
+    <section v-if="tryoutToefl" class="panel toefl-card" aria-label="Projected TOEFL ITP score">
+      <div class="toefl-card__hero">
+        <div>
+          <p class="toefl-card__eyebrow">Projected TOEFL ITP Score (Excluding Listening)</p>
+          <div class="toefl-card__score-row">
+            <strong class="toefl-card__score">{{ tryoutToefl.projectedTotal }}</strong>
+            <span class="t-body-sm t-secondary">/ 677</span>
+            <AppBadge :tone="tryoutToefl.cefr.tone" :label="tryoutToefl.cefr.shortLabel" />
+            <AppBadge v-if="!tryoutToefl.isComplete" tone="warning" :label="`${tryoutToefl.unansweredCount} unanswered (excluded from level)`" />
+          </div>
+          <p class="t-caption t-secondary">
+            ETS Level 1 Scale (310–677) · Projection formula without Listening:
+            <code>round((({{ tryoutToefl.sweScaled }} + {{ tryoutToefl.readingScaled }}) / 2) × 10)</code>
+          </p>
+        </div>
+        <div class="toefl-card__sections">
+          <div class="toefl-sec">
+            <span class="t-caption t-secondary">Sec. 2 · Structure &amp; Written Exp.</span>
+            <strong>Scaled {{ tryoutToefl.sweScaled }} <span class="t-caption t-secondary">(20–68)</span></strong>
+            <span class="t-caption t-secondary">{{ tryoutToefl.sweCorrect }}/{{ tryoutToefl.sweTotal }} correct</span>
+          </div>
+          <div class="toefl-sec">
+            <span class="t-caption t-secondary">Sec. 3 · Reading Comprehension</span>
+            <strong>Scaled {{ tryoutToefl.readingScaled }} <span class="t-caption t-secondary">(21–67)</span></strong>
+            <span class="t-caption t-secondary">{{ tryoutToefl.readingCorrect }}/{{ tryoutToefl.readingTotal }} correct</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-row" aria-label="Result summary">
       <StatCard
-        label="Skor"
+        label="Score"
         :value="`${angka(liveGraded.scoreEarned)} / ${angka(liveGraded.scoreMax)}`"
-        :caption="statusCounts.pending > 0 ? 'sementara' : 'poin'"
+        :caption="statusCounts.pending > 0 ? 'provisional' : 'points'"
       />
       <StatCard
-        label="Persentase"
+        label="Percentage"
         :value="persen(pct)"
-        :caption="pct >= 80 ? 'Baik sekali' : pct >= 60 ? 'Cukup' : 'Perlu latihan'"
+        :caption="pct >= 80 ? 'Excellent' : pct >= 60 ? 'Good' : 'Needs practice'"
       />
       <StatCard
-        label="Durasi"
+        label="Duration"
         :value="durasi(attempt.elapsedSeconds)"
-        :caption="attempt.config.timerMinutes ? `batas ${attempt.config.timerMinutes} mnt` : 'tanpa timer'"
+        :caption="attempt.config.timerMinutes ? `limit ${attempt.config.timerMinutes} min` : 'untimed'"
       />
       <StatCard
-        label="Tuntas"
+        label="Correct"
         :value="`${statusCounts.correct} / ${orderedQuestions.length}`"
-        :caption="`${statusCounts.partial} sebagian · ${statusCounts.wrong + statusCounts.unanswered} salah`"
+        :caption="`${statusCounts.partial} partial · ${statusCounts.wrong + statusCounts.unanswered} incorrect`"
       />
     </section>
 
-    <section class="breakdown-grid" aria-label="Rincian skor">
+    <section class="breakdown-grid" aria-label="Score breakdown">
       <article class="panel breakdown">
         <h2 class="t-h4">
           <CheckCircle2 :size="18" :stroke-width="1.75" aria-hidden="true" />
-          Rincian per tipe soal
+          Breakdown by question type
         </h2>
         <ul class="bars">
           <li v-for="row in typeBreakdownList" :key="row.key" class="bar-item">
@@ -409,10 +447,10 @@ function resetFilters() {
       <article class="panel breakdown">
         <h2 class="t-h4">
           <ListChecks :size="18" :stroke-width="1.75" aria-hidden="true" />
-          Rincian per topik
+          Breakdown by topic
         </h2>
         <p v-if="topicBreakdownList.length === 0" class="t-body-sm t-secondary">
-          Paket ini belum memiliki metadata topik per soal.
+          This package does not include per-question topic metadata.
         </p>
         <ul v-else class="bars">
           <li v-for="row in topicBreakdownList" :key="row.topic" class="bar-item">
@@ -428,15 +466,15 @@ function resetFilters() {
       </article>
     </section>
 
-    <section class="panel review-filter" aria-label="Filter review soal">
-      <div class="filter-chips" role="group" aria-label="Filter status soal">
+    <section class="panel review-filter" aria-label="Question review filters">
+      <div class="filter-chips" role="group" aria-label="Filter by question status">
         <button
           type="button"
           class="chip"
           :class="{ 'chip--active': statusFilter === 'all' }"
           @click="statusFilter = 'all'"
         >
-          Semua ({{ reviewItems.length }})
+          All ({{ reviewItems.length }})
         </button>
         <button
           type="button"
@@ -444,7 +482,7 @@ function resetFilters() {
           :class="{ 'chip--active': statusFilter === 'incorrect' }"
           @click="statusFilter = 'incorrect'"
         >
-          Salah / Sebagian ({{ incorrectQuestionIds.length }})
+          Incorrect / Partial ({{ incorrectQuestionIds.length }})
         </button>
         <button
           type="button"
@@ -452,7 +490,7 @@ function resetFilters() {
           :class="{ 'chip--active': statusFilter === 'flagged' }"
           @click="statusFilter = 'flagged'"
         >
-          Ditandai ({{ attempt.flags.length }})
+          Flagged ({{ attempt.flags.length }})
         </button>
         <button
           v-if="statusCounts.pending > 0"
@@ -461,25 +499,25 @@ function resetFilters() {
           :class="{ 'chip--active': statusFilter === 'pending' }"
           @click="statusFilter = 'pending'"
         >
-          Perlu Self-Grade ({{ statusCounts.pending }})
+          Needs Self-Grade ({{ statusCounts.pending }})
         </button>
       </div>
 
       <div class="filter-type">
         <SelectField
           v-model="typeFilter"
-          label="Tipe soal"
-          placeholder="Semua tipe"
+          label="Question type"
+          placeholder="All types"
           :options="TYPE_OPTIONS"
         />
       </div>
     </section>
 
     <section v-if="filteredItems.length === 0" class="panel">
-      <EmptyState :icon="SearchX" title="Tidak ada soal pada filter ini">
-        Ubah filter status atau tipe soal untuk melihat soal lainnya.
+      <EmptyState :icon="SearchX" title="No questions match this filter">
+        Adjust the status or question type filter to view other questions.
         <template #action>
-          <AppButton variant="secondary" @click="resetFilters">Tampilkan semua soal</AppButton>
+          <AppButton variant="secondary" @click="resetFilters">Show all questions</AppButton>
         </template>
       </EmptyState>
     </section>
@@ -493,7 +531,7 @@ function resetFilters() {
       >
         <header class="rev-card__head">
           <div class="rev-card__tags">
-            <span class="rev-num">Soal {{ item.index + 1 }}</span>
+            <span class="rev-num">Question {{ item.index + 1 }}</span>
             <AppBadge :tone="statusMeta(item.score?.status).tone" :label="statusMeta(item.score?.status).label" />
             <AppBadge tone="info" :label="QUESTION_TYPE_LABEL[item.question.type]" />
             <AppBadge v-if="item.question.topic" tone="outline" :label="item.question.topic" />
@@ -503,11 +541,11 @@ function resetFilters() {
               :label="DIFFICULTY_LABEL[item.question.difficulty]"
             />
             <span v-if="item.flagged" class="flag-pill">
-              <Flag :size="13" :stroke-width="2" aria-hidden="true" /> Ditandai
+              <Flag :size="13" :stroke-width="2" aria-hidden="true" /> Flagged
             </span>
           </div>
           <strong class="rev-points">
-            {{ angka(item.score?.earned ?? 0) }} / {{ angka(item.question.points) }} poin
+            {{ angka(item.score?.earned ?? 0) }} / {{ angka(item.question.points) }} pts
           </strong>
         </header>
 
@@ -523,7 +561,7 @@ function resetFilters() {
         <!-- Multiple Choice Review -->
         <div v-if="item.question.type === 'multiple_choice'" class="mc-rev">
           <p v-if="item.question.correctOptionIds.length > 1" class="t-caption t-secondary">
-            {{ item.question.correctOptionIds.length }} jawaban benar
+            {{ item.question.correctOptionIds.length }} correct answers
           </p>
           <ul class="mc-rev__list">
             <li
@@ -566,19 +604,19 @@ function resetFilters() {
                 "
                 class="mc-opt__tag mc-opt__tag--ok"
               >
-                Pilihanmu · Benar
+                Your choice · Correct
               </span>
               <span
                 v-else-if="asMcAnswer(attempt.answers[item.question.id]).optionIds.includes(opt.id)"
                 class="mc-opt__tag mc-opt__tag--bad"
               >
-                Pilihanmu · Salah
+                Your choice · Incorrect
               </span>
               <span
                 v-else-if="item.question.correctOptionIds.includes(opt.id)"
                 class="mc-opt__tag mc-opt__tag--key"
               >
-                Kunci jawaban
+                Answer key
               </span>
             </li>
           </ul>
@@ -588,39 +626,39 @@ function resetFilters() {
         <div v-else-if="item.question.type === 'true_false'" class="tf-rev">
           <div class="tf-rev__choices">
             <div class="tf-chip">
-              <span class="t-caption t-secondary">Jawaban kamu</span>
+              <span class="t-caption t-secondary">Your answer</span>
               <strong>
                 {{
                   asTfAnswer(attempt.answers[item.question.id]).value === null
-                    ? 'Tidak dijawab'
+                    ? 'Unanswered'
                     : asTfAnswer(attempt.answers[item.question.id]).value
-                      ? 'Benar'
-                      : 'Salah'
+                      ? 'True'
+                      : 'False'
                 }}
               </strong>
             </div>
             <div class="tf-chip tf-chip--key">
-              <span class="t-caption t-secondary">Kunci jawaban</span>
-              <strong>{{ item.question.correctAnswer ? 'Benar' : 'Salah' }}</strong>
+              <span class="t-caption t-secondary">Answer key</span>
+              <strong>{{ item.question.correctAnswer ? 'True' : 'False' }}</strong>
             </div>
           </div>
 
           <div class="tf-compare">
             <div class="tf-box">
-              <p class="tf-box__label">Alasan kamu</p>
+              <p class="tf-box__label">Your reason</p>
               <p v-if="asTfAnswer(attempt.answers[item.question.id]).reason.trim()" class="tf-box__text">
                 {{ asTfAnswer(attempt.answers[item.question.id]).reason }}
               </p>
               <p v-else class="tf-box__empty">
                 {{
                   asTfAnswer(attempt.answers[item.question.id]).value === true
-                    ? 'Tidak diperlukan alasan saat memilih Benar.'
-                    : 'Tidak ada alasan yang diisi.'
+                    ? 'No reason required when selecting True.'
+                    : 'No reason provided.'
                 }}
               </p>
             </div>
             <div class="tf-box tf-box--ref">
-              <p class="tf-box__label">Kunci alasan referensi</p>
+              <p class="tf-box__label">Reference reason</p>
               <RichContent :content="item.question.referenceReason" />
             </div>
           </div>
@@ -634,7 +672,7 @@ function resetFilters() {
           >
             <div class="self-grade__info">
               <HelpCircle :size="18" :stroke-width="2" aria-hidden="true" />
-              <p class="t-label">Self-grade alasan (50% = {{ angka(item.question.points * 0.5) }} poin)</p>
+              <p class="t-label">Self-grade reason (50% = {{ angka(item.question.points * 0.5) }} pts)</p>
             </div>
             <div class="self-grade__btns">
               <button
@@ -645,7 +683,7 @@ function resetFilters() {
                 @click="setSelfGrade(item.question.id, true)"
               >
                 <ThumbsUp :size="15" :stroke-width="2" aria-hidden="true" />
-                Sesuai (+50%)
+                Matches (+50%)
               </button>
               <button
                 type="button"
@@ -655,7 +693,7 @@ function resetFilters() {
                 @click="setSelfGrade(item.question.id, false)"
               >
                 <ThumbsDown :size="15" :stroke-width="2" aria-hidden="true" />
-                Belum sesuai (0%)
+                Does not match (0%)
               </button>
             </div>
           </div>
@@ -665,14 +703,14 @@ function resetFilters() {
         <div v-else-if="item.question.type === 'essay'" class="tf-rev">
           <div class="tf-compare">
             <div class="tf-box">
-              <p class="tf-box__label">Jawaban kamu</p>
+              <p class="tf-box__label">Your response</p>
               <p v-if="asEssayAnswer(attempt.answers[item.question.id]).text.trim()" class="tf-box__text essay-pre">
                 {{ asEssayAnswer(attempt.answers[item.question.id]).text }}
               </p>
-              <p v-else class="tf-box__empty">Tidak dijawab.</p>
+              <p v-else class="tf-box__empty">Unanswered.</p>
             </div>
             <div class="tf-box tf-box--ref">
-              <p class="tf-box__label">Kunci / Rubrik Referensi</p>
+              <p class="tf-box__label">Reference Answer / Rubric</p>
               <RichContent :content="item.question.referenceAnswer" />
               <ul v-if="item.question.rubricPoints?.length" class="rubric-list">
                 <li v-for="(rp, rIdx) in item.question.rubricPoints" :key="rIdx">
@@ -688,7 +726,7 @@ function resetFilters() {
           >
             <div class="self-grade__info">
               <HelpCircle :size="18" :stroke-width="2" aria-hidden="true" />
-              <p class="t-label">Self-grade esai ({{ angka(item.question.points) }} poin)</p>
+              <p class="t-label">Self-grade essay ({{ angka(item.question.points) }} pts)</p>
             </div>
             <div class="self-grade__btns">
               <button
@@ -698,7 +736,7 @@ function resetFilters() {
                 :disabled="savingSelfGradeId === item.question.id"
                 @click="setSelfGrade(item.question.id, 1)"
               >
-                Sesuai (100%)
+                Full (100%)
               </button>
               <button
                 type="button"
@@ -707,7 +745,7 @@ function resetFilters() {
                 :disabled="savingSelfGradeId === item.question.id"
                 @click="setSelfGrade(item.question.id, 0.75)"
               >
-                Cukup (75%)
+                Strong (75%)
               </button>
               <button
                 type="button"
@@ -716,7 +754,7 @@ function resetFilters() {
                 :disabled="savingSelfGradeId === item.question.id"
                 @click="setSelfGrade(item.question.id, 0.5)"
               >
-                Sebagian (50%)
+                Partial (50%)
               </button>
               <button
                 type="button"
@@ -725,7 +763,7 @@ function resetFilters() {
                 :disabled="savingSelfGradeId === item.question.id"
                 @click="setSelfGrade(item.question.id, 0)"
               >
-                Belum (0%)
+                None (0%)
               </button>
             </div>
           </div>
@@ -746,7 +784,7 @@ function resetFilters() {
           <div v-if="item.question.explanation" class="explain-block">
             <p class="explain-block__title">
               <BookOpen :size="16" :stroke-width="1.75" aria-hidden="true" />
-              Pembahasan
+              Explanation
             </p>
             <RichContent :content="item.question.explanation" />
           </div>
@@ -755,7 +793,7 @@ function resetFilters() {
             v-if="item.question.workedSteps && item.question.workedSteps.length"
             class="explain-block"
           >
-            <p class="explain-block__title">Langkah pengerjaan</p>
+            <p class="explain-block__title">Worked steps</p>
             <ol class="steps-list">
               <li v-for="(step, sIdx) in item.question.workedSteps" :key="sIdx">
                 <RichContent :content="step" inline />
@@ -768,7 +806,7 @@ function resetFilters() {
         <details v-if="item.scratchpad" class="scratch-rev">
           <summary>
             <NotebookPen :size="15" :stroke-width="1.75" aria-hidden="true" />
-            Coretan
+            Scratchpad
           </summary>
           <pre>{{ item.scratchpad }}</pre>
         </details>
@@ -788,6 +826,63 @@ function resetFilters() {
 <style scoped>
 .alert-action {
   margin-top: var(--space-3);
+}
+.toefl-card {
+  padding: var(--space-5) var(--space-6);
+  border-left: 4px solid #d97706;
+}
+.toefl-card__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+.toefl-card__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.toefl-card__score-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: 6px;
+}
+.toefl-card__score {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.toefl-card__hero code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+}
+.toefl-card__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+.toefl-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+}
+.toefl-sec strong {
+  font-size: 16px;
+  color: var(--text-primary);
 }
 .stats-row {
   display: grid;
@@ -1238,6 +1333,13 @@ function resetFilters() {
   }
 }
 @media (max-width: 640px) {
+  .toefl-card {
+    padding: var(--space-4);
+  }
+  .toefl-card__sections {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
   .stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);

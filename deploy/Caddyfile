@@ -1,0 +1,42 @@
+# ==============================================================================
+# Study Hub — Caddy Production Reverse Proxy & Static SPA Configuration
+# Automatically provisions & renews Let's Encrypt TLS certificates for SITE_ADDRESS.
+# ==============================================================================
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Security headers
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Reverse proxy all backend REST API & image asset endpoints to Spring Boot
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Health check endpoint (optional external uptime probe)
+	handle /actuator/health {
+		reverse_proxy backend:8080
+	}
+
+	# Serve built Vue 3 SPA with history-mode fallback & aggressive immutable asset caching
+	handle {
+		root * /srv
+		@static path /assets/* *.js *.css *.woff2 *.svg *.png *.jpg *.webp *.ico
+		header @static Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

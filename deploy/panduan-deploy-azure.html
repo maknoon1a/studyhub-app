@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panduan Deploy Azure VM — Study Hub</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f6;
+      --border: #dfe4ec;
+      --border-strong: #c8d0dc;
+      --text: #151b26;
+      --muted: #526075;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Cascadia Code", monospace;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 22px 84px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 34px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+    .hero .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      max-width: 720px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+    }
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+    .toc h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .toc a:hover { text-decoration: underline; }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+    }
+    section.card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 10px 0 16px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #475569; }
+    .copy-btn.copied { background: #15803d; border-color: #16a34a; }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--code-fg);
+    }
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+    .callout {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 12px 0 16px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+    }
+    .callout--info { background: var(--accent-soft); border-color: #bfdbfe; color: #1e3a8a; }
+    .callout--ok { background: var(--ok-soft); border-color: #bbf7d0; color: #14532d; }
+    .callout--warn { background: var(--warn-soft); border-color: #fde68a; color: #78350f; }
+    .callout--danger { background: var(--danger-soft); border-color: #fecaca; color: #7f1d1d; }
+    .callout strong { display: inline-block; margin-right: 4px; }
+    .arch-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow">Production Deployment Playbook · Azure for Students</span>
+      <h1>Deploy Study Hub di Azure Ubuntu VM</h1>
+      <p>
+        Panduan lengkap satu-VM untuk men-deploy <strong>Study Hub</strong> (Vue 3 SPA + Spring Boot 4 / Java 25 + PostgreSQL 18)
+        menggunakan Docker Compose dan <strong>Caddy</strong> (HTTPS otomatis Let's Encrypt) pada VM Azure baru yang terpisah
+        dari project lain.
+      </p>
+      <div class="hero-meta">
+        <span class="pill">Region: malaysiawest</span>
+        <span class="pill">VM: Standard_B2s_v2 (2 vCPU · 8 GiB RAM)</span>
+        <span class="pill">OS: Ubuntu 24.04 LTS</span>
+        <span class="pill">Stack: Caddy + Spring Boot 4 + PostgreSQL 18</span>
+        <span class="pill">Owner: omarmaknoon</span>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Daftar Isi">
+      <h2>Daftar Isi</h2>
+      <ul class="toc-grid">
+        <li><a href="#arsitektur">0. Arsitektur &amp; Estimasi Biaya</a></li>
+        <li><a href="#step-1">1. Generate SSH Key (PowerShell)</a></li>
+        <li><a href="#step-2">2. Buat Resource Group &amp; VM (Azure Cloud Shell)</a></li>
+        <li><a href="#step-3">3. Install Docker &amp; Time Sync di VM</a></li>
+        <li><a href="#step-4">4. Clone Repo &amp; Siapkan .env Rahasia</a></li>
+        <li><a href="#step-5">5. Build, Jalankan Stack &amp; Verifikasi HTTPS</a></li>
+        <li><a href="#step-6">6. Backup Otomatis Harian (Cron)</a></li>
+        <li><a href="#step-7">7. Operasional, Update &amp; Teardown</a></li>
+      </ul>
+    </nav>
+
+    <section id="arsitektur" class="card">
+      <h2><span class="step-badge">0</span> Arsitektur Produksi &amp; Estimasi Biaya</h2>
+      <p>
+        Seluruh layanan berjalan di dalam satu jaringan Docker internal (<code>studyhub-net</code>). Hanya <strong>Caddy</strong>
+        yang terbuka ke internet (port <code>80</code> dan <code>443</code>). Spring Boot (<code>:8080</code>) dan PostgreSQL 18
+        (<code>:5432</code>) tidak pernah diekspos ke publik.
+      </p>
+      <div class="arch-box">Internet (HTTPS :443 / HTTP :80)
+  └── Azure NSG (Hanya izinkan TCP 22, 80, 443)
+        └── [Container: studyhub-caddy]  (Caddy 2 + Auto Let's Encrypt TLS)
+              ├── /*            ──▶ Static Vue 3 SPA (/srv, try_files -> /index.html)
+              └── /api/*        ──▶ [Container: studyhub-backend] (Spring Boot 4 / Java 25 :8080, internal)
+                                      └── JDBC ──▶ [Container: studyhub-postgres] (PostgreSQL 18 :5432, internal)
+                                                     └── Volume: studyhub-pgdata (/var/lib/postgresql)</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Komponen</th>
+            <th>Spesifikasi Rekomendasi</th>
+            <th>Alasan &amp; Estimasi (Azure for Students $100)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Resource Group</strong></td>
+            <td><code>studyhub-rg</code></td>
+            <td>Terpisah dari VM project lain (misal Binance Monitor), mudah dihapus bersih kapan saja.</td>
+          </tr>
+          <tr>
+            <td><strong>Region</strong></td>
+            <td><code>malaysiawest</code></td>
+            <td>Whitelist Azure for Students dengan latensi terendah ke Indonesia (~25–40 ms). Alternatif: <code>eastasia</code>, <code>japaneast</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>VM Size</strong></td>
+            <td><code>Standard_B2s_v2</code> (2 vCPU, 8 GiB RAM)</td>
+            <td>Nyaman untuk build Gradle Java 25 + Node 24 di Docker &amp; runtime Spring Boot + Postgres (~$1.25/hari, ~75 hari dari kredit $100). Jika ingin lebih hemat, gunakan <code>Standard_B2s</code> (4 GiB RAM) + 2 GB swapfile.</td>
+          </tr>
+          <tr>
+            <td><strong>OS Disk</strong></td>
+            <td>64 GB <code>StandardSSD_LRS</code></td>
+            <td>Cukup lega untuk Docker images (Java 25 + Node 24 + Postgres 18), database, dan arsip backup 7 hari.</td>
+          </tr>
+          <tr>
+            <td><strong>Public DNS</strong></td>
+            <td><code>studyhub-omar.malaysiawest.cloudapp.azure.com</code></td>
+            <td>Gratis bawaan Azure — langsung bisa mendapat sertifikat SSL/TLS valid dari Let's Encrypt via Caddy tanpa beli domain.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout--ok">
+        <strong>Keamanan &amp; Bootstrap Otomatis:</strong>
+        Saat backend pertama kali menyala di database baru, <code>SeedDataRunner</code> otomatis mengisi seluruh built-in courses
+        (<strong>KASDAD</strong>, <strong>JARKOMDAT</strong>, <strong>ENGLISH</strong>, <strong>ANAP</strong>), seluruh bank soal
+        (termasuk 10 paket ANAP &amp; TOEFL), aset gambar bersama, serta membuat akun owner <code>omarmaknoon</code> sesuai
+        <code>OWNER_PASSWORD</code> di <code>.env</code>. Username <code>omarmaknoon</code> terkunci agar tidak bisa didaftarkan orang lain.
+      </div>
+    </section>
+
+    <section id="step-1" class="card">
+      <h2><span class="step-badge">1</span> Generate SSH Key di Laptop (Windows PowerShell)</h2>
+      <p>
+        Gunakan kunci RSA 4096-bit khusus untuk VM Study Hub (tidak memakai login password sama sekali).
+        Jika ingin memakai key yang sama dengan VM lain, langkah ini opsional — tapi memisahkan key adalah praktik terbaik.
+      </p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Windows PowerShell (Lokal)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>ssh-keygen -t rsa -b 4096 -f "$HOME\.ssh\azure_studyhub_rsa" -C "studyhub-azure"
+Get-Content "$HOME\.ssh\azure_studyhub_rsa.pub"</code></pre>
+      </div>
+      <p>Salin output satu baris yang diawali <code>ssh-rsa AAAA...</code> untuk dipakai di Langkah 2.</p>
+    </section>
+
+    <section id="step-2" class="card">
+      <h2><span class="step-badge">2</span> Buat Resource Group, VM &amp; NSG di Azure Cloud Shell</h2>
+      <p>
+        Buka <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a>, klik ikon <strong>Cloud Shell (&gt;_)</strong>
+        di pojok kanan atas (pilih <strong>Bash</strong>), lalu jalankan blok perintah berikut secara berurutan.
+      </p>
+
+      <h3>2.1. Simpan Public Key &amp; Verifikasi Subscription</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Azure Cloud Shell (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code># Pastikan aktif di Azure for Students
+az account show --output table
+
+# Ganti isi tanda kutip dengan hasil Get-Content azure_studyhub_rsa.pub dari Langkah 1
+mkdir -p ~/.ssh
+cat &lt;&lt; 'EOF' &gt; ~/.ssh/azure_studyhub_rsa.pub
+PASTE_PUBLIC_KEY_SSH_RSA_DI_SINI
+EOF</code></pre>
+      </div>
+
+      <h3>2.2. Buat Resource Group &amp; VM Ubuntu 24.04 + DNS Label</h3>
+      <div class="callout callout--warn">
+        <strong>Catatan DNS Label:</strong>
+        Label <code>studyhub-omar</code> harus unik di region <code>malaysiawest</code>. Jika ternyata sudah dipakai orang lain,
+        ganti <code>DNS_LABEL</code> (misal <code>studyhub-omarmaknoon</code>).
+      </div>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Azure Cloud Shell (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>RG="studyhub-rg"
+LOC="malaysiawest"
+VM="studyhub-vm"
+DNS_LABEL="studyhub-omar"
+
+# 1. Buat Resource Group
+az group create --name "$RG" --location "$LOC"
+
+# 2. Buat VM Ubuntu 24.04 LTS (2 vCPU / 8 GiB RAM, 64 GB Standard SSD, Static IP + DNS)
+az vm create \
+  --resource-group "$RG" \
+  --name "$VM" \
+  --location "$LOC" \
+  --image Ubuntu2404 \
+  --size Standard_B2s_v2 \
+  --admin-username azureuser \
+  --authentication-type ssh \
+  --ssh-key-values ~/.ssh/azure_studyhub_rsa.pub \
+  --os-disk-size-gb 64 \
+  --storage-sku StandardSSD_LRS \
+  --public-ip-sku Standard \
+  --public-ip-address-dns-name "$DNS_LABEL"
+
+# 3. Buka port 80 (HTTP / ACME Let's Encrypt) dan 443 (HTTPS) saja
+az vm open-port --resource-group "$RG" --name "$VM" --port 80 --priority 1010
+az vm open-port --resource-group "$RG" --name "$VM" --port 443 --priority 1020
+
+# 4. Tampilkan IP Publik &amp; FQDN
+az vm show -d -g "$RG" -n "$VM" --query "{publicIp:publicIps, fqdn:fqdns}" -o table</code></pre>
+      </div>
+      <p>
+        Catat nilai <code>fqdn</code> (contoh: <code>studyhub-omar.malaysiawest.cloudapp.azure.com</code>).
+        Pastikan port <code>8080</code> dan <code>5432</code>/<code>5440</code> <strong>TIDAK</strong> pernah dibuka di NSG.
+      </p>
+    </section>
+
+    <section id="step-3" class="card">
+      <h2><span class="step-badge">3</span> SSH ke VM, Install Docker Engine &amp; NTP Sync</h2>
+      <p>Masuk ke VM dari PowerShell lokal menggunakan SSH key Langkah 1:</p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Windows PowerShell (Lokal)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>ssh -i "$HOME\.ssh\azure_studyhub_rsa" azureuser@studyhub-omar.malaysiawest.cloudapp.azure.com</code></pre>
+      </div>
+
+      <p>Setelah masuk ke terminal Ubuntu VM, install Docker Engine + Compose plugin, aktifkan NTP, dan tambahkan 2 GB swapfile (pengaman memori saat build Gradle/Vite):</p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code># 1. Update OS &amp; pastikan NTP sync aktif
+sudo apt-get update &amp;&amp; sudo apt-get upgrade -y
+sudo timedatectl set-ntp true
+timedatectl status
+
+# 2. Tambah 2 GB swapfile (safety net saat compile Docker multi-stage)
+if [ ! -f /swapfile ]; then
+  sudo fallocate -l 2G /swapfile
+  sudo chmod 600 /swapfile
+  sudo mkswap /swapfile
+  sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+fi
+
+# 3. Install Docker Engine + Docker Compose v2 resmi
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+sudo systemctl enable --now docker
+
+# Terapkan grup docker tanpa perlu disconnect (atau logout/login ulang)
+newgrp docker
+docker --version &amp;&amp; docker compose version</code></pre>
+      </div>
+    </section>
+
+    <section id="step-4" class="card">
+      <h2><span class="step-badge">4</span> Push Terbaru dari Lokal, Clone di VM &amp; Buat <code>.env</code></h2>
+      <p>Pertama, pastikan seluruh perubahan terbaru di laptop (copywriting English, bank soal ANAP, file Docker/Caddy) sudah di-push ke GitHub:</p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Windows PowerShell (Lokal — D:\LearningApp)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>Set-Location D:\LearningApp
+git status
+git add .
+git commit -m "Polish English UI, add ANAP packages, and add Azure VM Docker/Caddy deploy kit"
+git push origin main</code></pre>
+      </div>
+
+      <p>Lalu di VM Ubuntu, clone repositori dan generate <code>.env</code> dengan secret acak yang kuat:</p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>cd ~
+git clone https://github.com/maknoon1a/studyhub-app.git
+cd studyhub-app
+
+# Generate .env otomatis dengan DB_PASSWORD &amp; JWT_SECRET kriptografis acak
+DB_PASS="$(openssl rand -hex 24)"
+JWT_SEC="$(openssl rand -hex 32)"
+
+cat &lt;&lt; EOF &gt; .env
+SITE_ADDRESS=studyhub-omar.malaysiawest.cloudapp.azure.com
+ACME_EMAIL=email-kamu@ui.ac.id
+DB_NAME=studyhub_db
+DB_USER=studyhub
+DB_PASSWORD=${DB_PASS}
+SPRING_JPA_HIBERNATE_DDL_AUTO=update
+RESERVED_USERNAMES=omarmaknoon
+OWNER_USERNAME=omarmaknoon
+OWNER_DISPLAY_NAME=Omar
+OWNER_PASSWORD=GANTI_DENGAN_PASSWORD_KUAT_OMAR
+JWT_SECRET=${JWT_SEC}
+JWT_EXPIRATION_DAYS=30
+EOF
+
+# Kunci permission .env &amp; jadikan backup.sh executable
+chmod 600 .env
+chmod +x scripts/backup.sh
+
+# Edit OWNER_PASSWORD &amp; ACME_EMAIL (dan SITE_ADDRESS jika beda)
+nano .env</code></pre>
+      </div>
+      <div class="callout callout--danger">
+        <strong>Penting:</strong>
+        Jangan pernah men-commit file <code>.env</code> ke Git. Pastikan Anda mengganti <code>OWNER_PASSWORD</code> dan
+        <code>ACME_EMAIL</code> sebelum menjalankan Docker Compose.
+      </div>
+    </section>
+
+    <section id="step-5" class="card">
+      <h2><span class="step-badge">5</span> Build, Jalankan Stack &amp; Verifikasi HTTPS</h2>
+      <p>
+        Build pertama akan mengunduh image Java 25, Node 24, PostgreSQL 18, dan Caddy 2 lalu mengkompilasi backend + frontend
+        di dalam container (~3–5 menit). Build berikutnya jauh lebih cepat berkat Docker layer cache.
+      </p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>cd ~/studyhub-app
+docker compose -f docker-compose.prod.yml up -d --build
+
+# Pantau status semua container (tunggu backend &amp; postgres = healthy)
+docker compose -f docker-compose.prod.yml ps
+
+# Cek log startup backend (pastikan seed built-in catalog + owner omarmaknoon berhasil)
+docker compose -f docker-compose.prod.yml logs -f backend</code></pre>
+      </div>
+
+      <h3>Verifikasi Endpoint HTTPS &amp; Sertifikat TLS</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code># 1. Cek health backend melalui HTTPS Caddy
+curl -fsS https://studyhub-omar.malaysiawest.cloudapp.azure.com/actuator/health
+echo ""
+
+# 2. Cek API auth config
+curl -fsS https://studyhub-omar.malaysiawest.cloudapp.azure.com/api/auth/config
+echo ""
+
+# 3. Cek log Caddy untuk memastikan sertifikat Let's Encrypt terbit mulus
+docker compose -f docker-compose.prod.yml logs --tail=40 caddy</code></pre>
+      </div>
+
+      <div class="callout callout--ok">
+        <strong>Langkah Login Pertama:</strong>
+        Buka <code>https://studyhub-omar.malaysiawest.cloudapp.azure.com</code> di browser, login menggunakan username
+        <code>omarmaknoon</code> dan <code>OWNER_PASSWORD</code> yang Anda set di <code>.env</code>, lalu buka
+        <strong>Settings &rarr; Add Course &rarr; Built-in Catalog</strong> untuk mengaktifkan matkul bawaan (KASDAD, JARKOMDAT,
+        ENGLISH, ANAP) di akun Anda — atau import file JSON backup dari lokal Anda via <strong>Settings &rarr; Restore Backup</strong>!
+      </div>
+    </section>
+
+    <section id="step-6" class="card">
+      <h2><span class="step-badge">6</span> Pasang Backup Otomatis PostgreSQL (Cron Harian)</h2>
+      <p>
+        Script <code>scripts/backup.sh</code> menjalankan <code>pg_dump | gzip</code> setiap hari jam <strong>02:00 WIB (19:00 UTC)</strong>
+        dan otomatis menghapus arsip yang lebih tua dari 7 hari.
+      </p>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code># 1. Tes jalankan backup manual terlebih dahulu
+~/studyhub-app/scripts/backup.sh
+ls -lh ~/studyhub-app/backups/
+
+# 2. Daftarkan cron harian pukul 19:00 UTC (02:00 WIB)
+(crontab -l 2&gt;/dev/null | grep -v "studyhub-app/scripts/backup.sh"; echo "0 19 * * * /home/azureuser/studyhub-app/scripts/backup.sh &gt;&gt; /home/azureuser/studyhub-app/backups/backup.log 2&gt;&amp;1") | crontab -
+crontab -l</code></pre>
+      </div>
+    </section>
+
+    <section id="step-7" class="card">
+      <h2><span class="step-badge">7</span> Cheat Sheet Operasional, Update &amp; Teardown</h2>
+
+      <h3>Update Kode Tanpa Mereset Database (Zero-Reset Deploy)</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>cd ~/studyhub-app
+git pull origin main
+docker compose -f docker-compose.prod.yml up -d --build
+docker image prune -f</code></pre>
+      </div>
+
+      <h3>Restore Database dari File Backup <code>.sql.gz</code></h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>cd ~/studyhub-app
+source .env
+gunzip -c backups/studyhub-YYYYMMDD-HHMMSS.sql.gz | docker exec -i studyhub-postgres psql -U "$DB_USER" -d "$DB_NAME"</code></pre>
+      </div>
+
+      <h3>Cek Penggunaan Resource &amp; Log</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Ubuntu 24.04 VM (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code>docker stats --no-stream
+docker compose -f docker-compose.prod.yml logs --tail=80 backend caddy
+df -h</code></pre>
+      </div>
+
+      <h3>Stop Hemat Kredit (Deallocate) atau Hapus Permanen (Teardown)</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>Azure Cloud Shell (Bash)</span>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre><code># Pause VM saat tidak dipakai lama (menghentikan billing compute, disk &amp; data tetap aman)
+az vm deallocate --resource-group studyhub-rg --name studyhub-vm
+
+# Nyalakan kembali VM
+az vm start --resource-group studyhub-rg --name studyhub-vm
+
+# Hapus seluruh resource Study Hub secara permanen (HATI-HATI: tidak bisa dibatalkan!)
+# az group delete --name studyhub-rg --yes --no-wait</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      Study Hub Production Deployment Playbook · Docker Compose + Caddy Automatic HTTPS + PostgreSQL 18
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const pre = btn.closest('.code-wrap')?.querySelector('pre');
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText.trim());
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1600);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

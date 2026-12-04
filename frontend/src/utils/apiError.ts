@@ -7,9 +7,9 @@ export interface ApiErrorInfo {
 }
 
 const NETWORK_MESSAGE =
-  'Server Study Hub tidak bisa dihubungi. Pastikan backend (port 8080) dan database sedang berjalan.'
+  'Unable to reach the Study Hub server. Make sure the backend service and database are running.'
 
-export function parseApiError(error: unknown, fallback = 'Terjadi kesalahan. Coba lagi.'): ApiErrorInfo {
+export function parseApiError(error: unknown, fallback = 'Something went wrong. Please try again.'): ApiErrorInfo {
   if (!axios.isAxiosError(error)) {
     return { status: null, message: error instanceof Error ? error.message : fallback, data: null }
   }

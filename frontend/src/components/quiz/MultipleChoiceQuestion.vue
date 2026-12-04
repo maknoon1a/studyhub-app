@@ -50,9 +50,9 @@ defineExpose({ selectByNumber })
 <template>
   <div class="mc">
     <p v-if="isMulti" class="mc__hint">
-      Pilih semua yang benar.
+      Select all that apply.
     </p>
-    <ul class="mc__list" :role="isMulti ? 'group' : 'radiogroup'" aria-label="Pilihan jawaban">
+    <ul class="mc__list" :role="isMulti ? 'group' : 'radiogroup'" aria-label="Answer choices">
       <li v-for="(opt, idx) in orderedOptions" :key="opt.id">
         <label
           class="mc__option"

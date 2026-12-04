@@ -84,18 +84,18 @@ defineExpose({ snapshot })
       { 'exam-timer--paused': snapshot.paused, 'exam-timer--untimed': !snapshot.timed },
     ]"
     role="timer"
-    :aria-label="snapshot.timed ? `Sisa waktu ${snapshot.formatted}` : `Durasi berjalan ${snapshot.formatted}`"
+    :aria-label="snapshot.timed ? `Time remaining ${snapshot.formatted}` : `Elapsed time ${snapshot.formatted}`"
   >
     <Timer v-if="snapshot.timed" :size="18" :stroke-width="2" aria-hidden="true" />
     <Clock v-else :size="18" :stroke-width="2" aria-hidden="true" />
     <span class="exam-timer__value">{{ snapshot.formatted }}</span>
-    <span v-if="snapshot.paused" class="exam-timer__tag">Dijeda</span>
+    <span v-if="snapshot.paused" class="exam-timer__tag">Paused</span>
     <button
       v-if="allowPause && active"
       type="button"
       class="exam-timer__pause"
-      :aria-label="snapshot.paused ? 'Lanjutkan timer' : 'Jeda timer'"
-      :title="snapshot.paused ? 'Lanjutkan' : 'Jeda'"
+      :aria-label="snapshot.paused ? 'Resume timer' : 'Pause timer'"
+      :title="snapshot.paused ? 'Resume' : 'Pause'"
       @click="emit('toggle-pause')"
     >
       <Play v-if="snapshot.paused" :size="15" :stroke-width="2" />

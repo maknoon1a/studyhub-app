@@ -15,6 +15,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import SelectField from '@/components/ui/SelectField.vue'
 import TextField from '@/components/ui/TextField.vue'
 import NotFoundView from './NotFoundView.vue'
+import EnglishPerformanceView from './EnglishPerformanceView.vue'
 import PackageCard from '@/components/catalog/PackageCard.vue'
 
 const route = useRoute()
@@ -23,6 +24,9 @@ const coursesStore = useCoursesStore()
 
 const course = computed(() => coursesStore.findCourse(String(route.params.course)))
 const section = computed(() => coursesStore.findSection(course.value, String(route.params.section)))
+const isEnglishPerformance = computed(
+  () => course.value?.code.toUpperCase() === 'ENGLISH' && section.value?.id.toLowerCase() === 'performance',
+)
 
 const loading = ref(true)
 const error = ref('')
@@ -33,13 +37,13 @@ const difficulty = ref('')
 const status = ref('')
 
 async function load() {
-  if (!course.value || !section.value) return
+  if (!course.value || !section.value || isEnglishPerformance.value) return
   loading.value = true
   error.value = ''
   try {
     packages.value = await studyHubApi.listPackages(course.value.code, section.value.id)
   } catch (e) {
-    error.value = parseApiError(e, 'Daftar gagal dimuat.').message
+    error.value = parseApiError(e, 'Failed to load practice packages.').message
   } finally {
     loading.value = false
   }
@@ -87,67 +91,68 @@ function resetFilter() {
 const subtitle = computed(() => course.value?.name ?? '')
 
 const DIFFICULTY_OPTIONS = [
-  { value: 'easy', label: 'Mudah' },
-  { value: 'medium', label: 'Sedang' },
-  { value: 'hard', label: 'Sulit' },
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
 ]
 const STATUS_OPTIONS = [
-  { value: 'new', label: 'Belum dikerjakan' },
-  { value: 'in-progress', label: 'Sedang dikerjakan' },
-  { value: 'done', label: 'Sudah dikerjakan' },
+  { value: 'new', label: 'Not started' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'done', label: 'Completed' },
 ]
 </script>
 
 <template>
   <NotFoundView v-if="!course || !section" />
+  <EnglishPerformanceView v-else-if="isEnglishPerformance" />
   <template v-else>
     <PageHeader :title="`${course.code} — ${section.label}`" :subtitle="subtitle">
       <template #actions>
         <AppButton variant="secondary" :icon="FileUp" :to="{ name: 'import', query: { course: course.slug, section: section.id } }">
-          Import paket
+          Import Package
         </AppButton>
       </template>
     </PageHeader>
 
-    <section class="panel filter-bar" aria-label="Filter daftar">
+    <section class="panel filter-bar" aria-label="Filter packages">
       <TextField
         v-model="search"
         class="filter__search"
-        label="Cari"
+        label="Search"
         type="search"
         :left-icon="Search"
-        placeholder="Judul atau topik materi…"
+        placeholder="Title or topic…"
       />
-      <SelectField v-model="difficulty" label="Kesulitan" placeholder="Semua" :options="DIFFICULTY_OPTIONS" />
-      <SelectField v-model="status" label="Status" placeholder="Semua" :options="STATUS_OPTIONS" />
+      <SelectField v-model="difficulty" label="Difficulty" placeholder="All" :options="DIFFICULTY_OPTIONS" />
+      <SelectField v-model="status" label="Status" placeholder="All" :options="STATUS_OPTIONS" />
     </section>
 
-    <LoadingState v-if="loading" label="Memuat paket soal…" />
+    <LoadingState v-if="loading" label="Loading packages…" />
 
-    <AppAlert v-else-if="error" tone="error" title="Daftar belum bisa ditampilkan">
+    <AppAlert v-else-if="error" tone="error" title="Could not load packages">
       <p>{{ error }}</p>
-      <AppButton class="retry" variant="secondary" size="sm" @click="load">Coba lagi</AppButton>
+      <AppButton class="retry" variant="secondary" size="sm" @click="load">Try again</AppButton>
     </AppAlert>
 
     <section v-else-if="packages.length === 0" class="panel">
-      <EmptyState :icon="PackageOpen" :title="`Belum ada paket ${section.label}`">
+      <EmptyState :icon="PackageOpen" :title="`No ${section.label} packages yet`">
         <template #action>
           <AppButton :icon="FileUp" :to="{ name: 'import', query: { course: course.slug, section: section.id } }">
-            Import paket
+            Import Package
           </AppButton>
         </template>
       </EmptyState>
     </section>
     <section v-else-if="filteredPackages.length === 0" class="panel">
-      <EmptyState :icon="SearchX" title="Tidak ada hasil">
+      <EmptyState :icon="SearchX" title="No matching packages">
         <template #action>
-          <AppButton variant="secondary" @click="resetFilter">Reset filter</AppButton>
+          <AppButton variant="secondary" @click="resetFilter">Reset filters</AppButton>
         </template>
       </EmptyState>
     </section>
     <template v-else>
       <p class="t-body-sm t-secondary count">
-        {{ filteredPackages.length }}/{{ packages.length }} paket
+        {{ filteredPackages.length }}/{{ packages.length }} packages
         <button v-if="hasFilter" type="button" class="link-btn" @click="resetFilter">Reset</button>
       </p>
       <div class="pkg-grid">

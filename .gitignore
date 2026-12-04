@@ -2,8 +2,10 @@
 .env
 .env.*
 !.env.example
+!.env.*.example
 *.pem
 *.key
+backups/
 
 # Node / Frontend
 node_modules/

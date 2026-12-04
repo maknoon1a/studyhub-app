@@ -1,8 +1,11 @@
 package com.studyhub.controller;
 
+import com.studyhub.auth.AuthContext;
 import com.studyhub.common.BaseResponse;
+import com.studyhub.dto.AuthDtos.AuthConfigDto;
 import com.studyhub.dto.AuthDtos.AuthResponse;
 import com.studyhub.dto.AuthDtos.LoginRequest;
+import com.studyhub.dto.AuthDtos.PresenceSummaryDto;
 import com.studyhub.dto.AuthDtos.RegisterRequest;
 import com.studyhub.dto.AuthDtos.UserDto;
 import com.studyhub.service.AuthService;
@@ -22,6 +25,11 @@ public class AuthController {
 
 	private final AuthService authService;
 
+	@GetMapping("/config")
+	public BaseResponse<AuthConfigDto> config() {
+		return BaseResponse.ok(authService.getAuthConfig());
+	}
+
 	@PostMapping("/register")
 	public ResponseEntity<BaseResponse<AuthResponse>> register(@RequestBody RegisterRequest request) {
 		AuthResponse res = authService.register(request);
@@ -39,8 +47,20 @@ public class AuthController {
 		return BaseResponse.ok(authService.me());
 	}
 
+	@PostMapping("/ping")
+	public BaseResponse<PresenceSummaryDto> ping() {
+		authService.touchPresence(AuthContext.requireUserId());
+		return BaseResponse.ok(authService.getPresenceSummary());
+	}
+
+	@GetMapping("/presence")
+	public BaseResponse<PresenceSummaryDto> presence() {
+		return BaseResponse.ok(authService.getPresenceSummary());
+	}
+
 	@PostMapping("/logout")
 	public BaseResponse<Void> logout() {
+		authService.logout();
 		return BaseResponse.ok("Logout berhasil", null);
 	}
 }

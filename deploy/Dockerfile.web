@@ -1,0 +1,26 @@
+# ==============================================================================
+# Study Hub Frontend + Caddy Reverse Proxy — Multi-Stage Production Dockerfile
+# Builds the Vue 3 + Vite SPA inside Docker (zero Node.js required on the VM)
+# and serves static files + /api/* reverse proxy with automatic HTTPS via Caddy.
+# ==============================================================================
+
+FROM node:24-alpine AS builder
+WORKDIR /app
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+# Leave VITE_API_URL empty so API calls use same-origin /api/* via Caddy reverse proxy
+ENV VITE_API_URL=""
+RUN npm run build-only
+
+# ------------------------------------------------------------------------------
+# Runtime Stage — Caddy 2 (Automatic Let's Encrypt TLS + HTTP/2 + SPA fallback)
+# ------------------------------------------------------------------------------
+FROM caddy:2-alpine AS runtime
+
+COPY --from=builder /app/dist /srv
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+
+EXPOSE 80 443

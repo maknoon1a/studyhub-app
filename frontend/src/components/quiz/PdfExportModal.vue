@@ -55,15 +55,15 @@ function openPreview() {
 <template>
   <AppModal
     v-model:open="open"
-    title="Cetak PDF (A4)"
+    title="Export PDF (A4)"
   >
-    <div class="modes" role="radiogroup" aria-label="Mode dokumen PDF">
+    <div class="modes" role="radiogroup" aria-label="PDF document mode">
       <label class="mode-card" :class="{ 'mode-card--active': mode === 'blank' }">
         <input v-model="mode" type="radio" value="blank" class="mode-card__radio" />
         <FileText :size="20" :stroke-width="1.75" class="mode-card__icon" aria-hidden="true" />
         <div class="mode-card__text">
-          <strong>Soal Kosong</strong>
-          <span>Lembar kerja untuk cetak</span>
+          <strong>Blank Worksheet</strong>
+          <span>Printable question sheet without answers</span>
         </div>
       </label>
 
@@ -71,8 +71,8 @@ function openPreview() {
         <input v-model="mode" type="radio" value="key" class="mode-card__radio" />
         <CheckSquare :size="20" :stroke-width="1.75" class="mode-card__icon" aria-hidden="true" />
         <div class="mode-card__text">
-          <strong>Soal + Kunci + Pembahasan</strong>
-          <span>Kunci jawaban &amp; langkah pengerjaan</span>
+          <strong>Questions + Key + Explanations</strong>
+          <span>Answer key and worked step-by-step solutions</span>
         </div>
       </label>
 
@@ -84,8 +84,8 @@ function openPreview() {
         <input v-model="mode" type="radio" value="result" class="mode-card__radio" />
         <ClipboardCheck :size="20" :stroke-width="1.75" class="mode-card__icon" aria-hidden="true" />
         <div class="mode-card__text">
-          <strong>Hasil Attempt</strong>
-          <span>Skor, jawabanmu &amp; pembahasan</span>
+          <strong>Attempt Results</strong>
+          <span>Your score, submitted answers, and explanations</span>
         </div>
       </label>
     </div>
@@ -93,19 +93,19 @@ function openPreview() {
     <div v-if="mode === 'blank'" class="opts">
       <label class="opt-check">
         <input v-model="includeScratchpad" type="checkbox" class="selection-checkbox" />
-        <span>Sertakan ruang coretan</span>
+        <span>Include scratchpad space</span>
       </label>
     </div>
 
     <div class="opts">
       <label class="opt-check">
         <input v-model="autoPrint" type="checkbox" class="selection-checkbox" />
-        <span>Langsung buka dialog cetak PDF</span>
+        <span>Open print dialog immediately</span>
       </label>
     </div>
 
     <template #footer>
-      <AppButton variant="secondary" @click="open = false">Batal</AppButton>
+      <AppButton variant="secondary" @click="open = false">Cancel</AppButton>
       <AppButton :icon="Printer" @click="openPreview">Preview A4</AppButton>
     </template>
   </AppModal>

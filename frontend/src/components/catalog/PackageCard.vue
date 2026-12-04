@@ -16,7 +16,7 @@ const materialSummary = computed(() => {
   if (props.pkg.topics?.length) {
     return props.pkg.topics.join(' · ')
   }
-  return props.pkg.description || 'Latihan soal terstruktur'
+  return props.pkg.description || 'Structured practice set'
 })
 </script>
 
@@ -35,11 +35,11 @@ const materialSummary = computed(() => {
       <div class="pkg__meta">
         <span>
           <FileText :size="14" :stroke-width="1.75" aria-hidden="true" />
-          {{ pkg.questionCount }} soal
+          {{ pkg.questionCount }} Qs
         </span>
         <span>
           <Clock :size="14" :stroke-width="1.75" aria-hidden="true" />
-          {{ pkg.suggestedMinutes }} mnt
+          {{ pkg.suggestedMinutes }} min
         </span>
         <span v-if="pkg.bestScorePercent !== null" class="pkg__score">
           {{ persen(pkg.bestScorePercent) }}
@@ -52,14 +52,14 @@ const materialSummary = computed(() => {
           size="sm"
           :to="{ name: 'take', params: { attemptId: pkg.inProgressAttemptId } }"
         >
-          Lanjut
+          Resume
         </AppButton>
         <AppButton
           size="sm"
           :variant="pkg.inProgressAttemptId ? 'secondary' : 'primary'"
           :to="detailRoute"
         >
-          Buka
+          Open
         </AppButton>
       </div>
     </footer>

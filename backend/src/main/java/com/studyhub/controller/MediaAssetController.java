@@ -34,13 +34,16 @@ public class MediaAssetController {
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public BaseResponse<MediaAssetDto> upload(
 			@RequestParam("file") MultipartFile file,
-			@RequestParam(value = "name", required = false) String name) {
-		return BaseResponse.created("Aset gambar diunggah", service.upload(file, name));
+			@RequestParam(value = "name", required = false) String name,
+			@RequestParam(value = "asBuiltin", defaultValue = "false") boolean asBuiltin) {
+		return BaseResponse.created("Aset gambar diunggah", service.upload(file, name, asBuiltin));
 	}
 
 	@GetMapping("/{name}")
-	public ResponseEntity<byte[]> getByName(@PathVariable String name) {
-		MediaAssetEntity asset = service.getEntityByName(name);
+	public ResponseEntity<byte[]> getByName(
+			@PathVariable String name,
+			@RequestParam(value = "u", required = false) String viewerUserId) {
+		MediaAssetEntity asset = service.getEntityByName(name, viewerUserId);
 		return ResponseEntity.ok()
 				.contentType(MediaType.parseMediaType(asset.getMimeType()))
 				.cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS))
@@ -48,8 +51,10 @@ public class MediaAssetController {
 	}
 
 	@DeleteMapping("/{name}")
-	public BaseResponse<Void> delete(@PathVariable String name) {
-		service.deleteByName(name);
+	public BaseResponse<Void> delete(
+			@PathVariable String name,
+			@RequestParam(value = "builtIn", defaultValue = "false") boolean builtIn) {
+		service.deleteByName(name, builtIn);
 		return BaseResponse.ok("Aset gambar dihapus", null);
 	}
 }

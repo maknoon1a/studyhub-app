@@ -10,6 +10,7 @@ declare module 'vue-router' {
     navKey?: string
     bareLayout?: boolean
     public?: boolean
+    ownerOnly?: boolean
   }
 }
 
@@ -21,19 +22,25 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/AuthView.vue'),
-      meta: { title: 'Masuk', bareLayout: true, public: true },
+      meta: { title: 'Sign In', bareLayout: true, public: true },
     },
     {
       path: '/register',
       name: 'register',
       component: () => import('@/views/AuthView.vue'),
-      meta: { title: 'Daftar Akun', bareLayout: true, public: true },
+      meta: { title: 'Create Account', bareLayout: true, public: true },
     },
     {
       path: '/',
       name: 'dashboard',
       component: () => import('@/views/DashboardView.vue'),
       meta: { title: 'Dashboard' },
+    },
+    {
+      path: '/study-plan',
+      name: 'study-plan',
+      component: () => import('@/views/StudyPlanView.vue'),
+      meta: { title: 'Study Plan' },
     },
     {
       path: '/c/:course/:section',
@@ -49,43 +56,55 @@ const router = createRouter({
       path: '/take/:attemptId',
       name: 'take',
       component: () => import('@/views/QuizTakeView.vue'),
-      meta: { title: 'Mengerjakan Soal', bareLayout: true },
+      meta: { title: 'Practice Session', bareLayout: true },
     },
     {
       path: '/result/:attemptId',
       name: 'result',
       component: () => import('@/views/QuizResultView.vue'),
-      meta: { title: 'Hasil & Review' },
+      meta: { title: 'Results & Review' },
     },
     {
       path: '/print/package/:packageId',
       name: 'print-package',
       component: () => import('@/views/PrintPracticeView.vue'),
-      meta: { title: 'Preview Cetak PDF', bareLayout: true },
+      meta: { title: 'PDF Print Preview', bareLayout: true },
     },
     {
       path: '/print/attempt/:attemptId',
       name: 'print-attempt',
       component: () => import('@/views/PrintPracticeView.vue'),
-      meta: { title: 'Preview Cetak Hasil PDF', bareLayout: true },
+      meta: { title: 'PDF Result Preview', bareLayout: true },
     },
     {
       path: '/import',
       name: 'import',
       component: () => import('@/views/ImportView.vue'),
-      meta: { title: 'Import Soal' },
+      meta: { title: 'Import' },
+    },
+    {
+      path: '/admin/users',
+      name: 'admin-users',
+      component: () => import('@/views/AdminUsersView.vue'),
+      meta: { title: 'Users', ownerOnly: true, navKey: 'admin-users' },
+    },
+    {
+      path: '/admin/users/:userId',
+      name: 'admin-user-detail',
+      component: () => import('@/views/AdminUserDetailView.vue'),
+      meta: { title: 'User Details', ownerOnly: true, navKey: 'admin-users' },
     },
     {
       path: '/settings',
       name: 'settings',
       component: () => import('@/views/SettingsView.vue'),
-      meta: { title: 'Pengaturan' },
+      meta: { title: 'Settings' },
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { title: 'Halaman tidak ditemukan' },
+      meta: { title: 'Page Not Found' },
     },
   ],
 })
@@ -114,6 +133,10 @@ router.beforeEach(async (to) => {
 
   if (!auth.isAuthenticated) {
     return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : undefined }
+  }
+
+  if (to.meta.ownerOnly && !auth.user?.owner) {
+    return { name: 'dashboard' }
   }
 
   const coursesStore = useCoursesStore()

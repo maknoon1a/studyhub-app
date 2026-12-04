@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { FileUp, LogOut, Menu, User } from 'lucide-vue-next'
+import { studyHubApi, type PresenceSummary } from '@/api/studyHub'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import { useAuthStore } from '@/stores/auth'
 
@@ -17,6 +18,29 @@ const route = useRoute()
 const router = useRouter()
 const breadcrumb = useBreadcrumb()
 const auth = useAuthStore()
+
+const presence = ref<PresenceSummary | null>(null)
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null
+
+async function refreshPresence() {
+  if (!auth.isAuthenticated) return
+  try {
+    presence.value = await studyHubApi.ping()
+  } catch {
+    // non-fatal
+  }
+}
+
+onMounted(() => {
+  void refreshPresence()
+  heartbeatTimer = setInterval(() => {
+    void refreshPresence()
+  }, 60_000)
+})
+
+onBeforeUnmount(() => {
+  if (heartbeatTimer) clearInterval(heartbeatTimer)
+})
 
 // Pages may override crumbs with real data (course + package title); otherwise use route meta.
 const crumbs = computed<Crumb[]>(() => {
@@ -56,11 +80,23 @@ async function handleLogout() {
       </ol>
     </nav>
     <div class="topbar__right">
+      <component
+        :is="auth.user?.owner ? RouterLink : 'span'"
+        v-if="presence"
+        :to="auth.user?.owner ? { name: 'admin-users' } : undefined"
+        class="topbar__presence"
+        :class="{ 'topbar__presence--link': auth.user?.owner }"
+        :title="`${presence.onlineUsers} online out of ${presence.totalUsers} registered users`"
+      >
+        <span class="presence-dot" aria-hidden="true" />
+        <span>{{ presence.onlineUsers }}/{{ presence.totalUsers }} online</span>
+      </component>
+
       <RouterLink
         class="topbar__action"
         :to="{ name: 'import' }"
-        aria-label="Import Soal"
-        title="Import Soal"
+        aria-label="Import Packages"
+        title="Import Packages"
       >
         <FileUp :size="18" :stroke-width="1.75" aria-hidden="true" />
         <span>Import</span>
@@ -73,12 +109,12 @@ async function handleLogout() {
         v-if="auth.user"
         type="button"
         class="topbar__logout"
-        aria-label="Keluar"
-        title="Keluar"
+        aria-label="Sign out"
+        title="Sign out"
         @click="handleLogout"
       >
         <LogOut :size="18" :stroke-width="1.75" aria-hidden="true" />
-        <span>Keluar</span>
+        <span>Sign out</span>
       </button>
     </div>
   </header>
@@ -141,6 +177,31 @@ async function handleLogout() {
   gap: var(--space-2);
   flex: none;
 }
+.topbar__presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.topbar__presence--link:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
 .topbar__user {
   display: inline-flex;
   align-items: center;
@@ -200,7 +261,8 @@ async function handleLogout() {
   .topbar__crumbs {
     font-size: 13px;
   }
-  .topbar__user {
+  .topbar__user,
+  .topbar__presence {
     display: none;
   }
   .topbar__action span,

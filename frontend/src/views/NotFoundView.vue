@@ -7,10 +7,10 @@ import StatusPage from '@/components/ui/StatusPage.vue'
   <StatusPage
     code="404"
     :icon="SearchX"
-    title="Halaman tidak ditemukan"
-    action-label="Kembali ke Dashboard"
+    title="Page not found"
+    action-label="Back to Dashboard"
     :action-to="{ name: 'dashboard' }"
   >
-    Alamat yang kamu buka tidak ada atau sudah dipindahkan.
+    The page you are looking for doesn't exist or has been moved.
   </StatusPage>
 </template>

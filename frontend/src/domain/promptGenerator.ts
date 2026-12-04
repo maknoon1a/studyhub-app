@@ -13,102 +13,102 @@ export interface PracticePromptOptions {
   allowOpenBook: boolean
 }
 
-const DIFF_ID: Record<'easy' | 'medium' | 'hard', string> = {
-  easy: 'Mudah (konsep dasar)',
-  medium: 'Sedang (analisis & penerapan)',
-  hard: 'Sulit (setara UAS / perhitungan mendalam)',
+const DIFF_LABEL: Record<'easy' | 'medium' | 'hard', string> = {
+  easy: 'Easy (core concepts)',
+  medium: 'Medium (analysis & application)',
+  hard: 'Hard (exam-level / deep problem-solving)',
 }
 
 export function buildPracticeAiPrompt(opts: PracticePromptOptions): string {
   const total = opts.figCount + opts.mcCount + opts.tfCount
-  const topicText = opts.topics.trim() || 'Materi inti mata kuliah'
-  const slugHint = `${opts.courseCode.toLowerCase()}-${opts.section}-paket-baru`
+  const topicText = opts.topics.trim() || 'Core course topics'
+  const slugHint = `${opts.courseCode.toLowerCase()}-${opts.section}-new-package`
 
-  return `Buatkan 1 paket latihan ${opts.section.toUpperCase()} untuk mata kuliah **${opts.courseCode} (${opts.courseName})** dalam **Bahasa Indonesia** sebagai **1 objek JSON murni** (tanpa teks pembuka/penutup di luar blok JSON).
+  return `Create 1 ${opts.section.toUpperCase()} practice package for **${opts.courseCode} (${opts.courseName})** as **1 pure JSON object** (no prose outside the JSON code block).
 
-### Spesifikasi Paket
-- Topik: ${topicText}
-- Tingkat kesulitan: ${DIFF_ID[opts.difficulty]} (\`"difficulty": "${opts.difficulty}"\`)
-- Durasi saran: ${opts.suggestedMinutes} menit
-- Komposisi ${total} soal:
-  - ${opts.figCount} soal \`"fill_in_group"\` (Isian Singkat / Hitungan multi-blank)
-  - ${opts.mcCount} soal \`"multiple_choice"\` (campuran jawaban tunggal dan multi-jawaban jika relevan)
-  - ${opts.tfCount} soal \`"true_false"\` (minimal 1 berkunci \`false\` dengan \`referenceReason\` jelas)
-- Gunakan notasi matematika LaTeX (\`$...$\` inline, \`$$...$$\` display): ${opts.includeLatex ? 'Ya' : 'Secukupnya saja'}
-- Sertakan diagram Mermaid (\`flowchart\` / \`sequenceDiagram\`): ${opts.includeMermaid ? 'Ya (minimal 1 soal memakai media kind: "mermaid")' : 'Opsional'}
-- Mode Open Book (\`allowOpenBook\` + \`cheatSheet\`): ${opts.allowOpenBook ? 'Ya, sertakan ringkasan rumus Markdown+LaTeX di field "cheatSheet"' : 'Tidak perlu'}
+### Package Specification
+- Topics: ${topicText}
+- Difficulty: ${DIFF_LABEL[opts.difficulty]} (\`"difficulty": "${opts.difficulty}"\`)
+- Suggested duration: ${opts.suggestedMinutes} minutes
+- Composition (${total} questions):
+  - ${opts.figCount} \`"fill_in_group"\` questions (multi-blank calculation / short answer)
+  - ${opts.mcCount} \`"multiple_choice"\` questions (mix of single-answer and multi-select where appropriate)
+  - ${opts.tfCount} \`"true_false"\` questions (at least 1 keyed \`false\` with a clear \`referenceReason\`)
+- LaTeX math notation (\`$...$\` inline, \`$$...$$\` display): ${opts.includeLatex ? 'Yes' : 'Only when needed'}
+- Mermaid diagrams (\`flowchart\` / \`sequenceDiagram\`): ${opts.includeMermaid ? 'Yes (at least 1 question using media kind: "mermaid")' : 'Optional'}
+- Open Book mode (\`allowOpenBook\` + \`cheatSheet\`): ${opts.allowOpenBook ? 'Yes, include a Markdown+LaTeX formula summary in "cheatSheet"' : 'No'}
 
-### Aturan Ketat Skema JSON (WAJIB DIPATUHI)
-1. **JANGAN PERNAH** menaruh token \`{{id_blank}}\` di dalam delimiter LaTeX \`$...$\` atau \`$$...$$\`. Contoh BENAR: \`$z^{(1)}_1$ = {{z1}}\`. Contoh SALAH: \`$z^{(1)}_1 = {{z1}}$\`.
-2. Semua token \`{{id}}\` di \`template\` wajib memiliki pasangan persis di array \`blanks\`, dan sebaliknya.
-3. Untuk \`blank\` bertipe \`"radio"\` atau \`"select"\`, wajib menyediakan minimal 2 \`options\` (\`{ "id", "label" }\`) dan \`answer\` harus cocok dengan salah satu \`options[].id\`.
-4. Untuk \`blank\` bertipe \`"number"\`, \`answer\` wajib angka (bukan string berunit); simpan satuan di field \`"unit"\` dan jangan ulangi satuan di teks \`template\`.
-5. Setiap soal \`"true_false"\` wajib memiliki \`"referenceReason"\` non-kosong.
-6. Sertakan \`"explanation"\` dan (untuk soal hitungan) \`"workedSteps": string[]\` agar pembahasan lengkap.
+### Strict JSON Schema Rules (MUST FOLLOW)
+1. **NEVER** place \`{{blank_id}}\` tokens inside LaTeX delimiters \`$...$\` or \`$$...$$\`. CORRECT: \`$z^{(1)}_1$ = {{z1}}\`. WRONG: \`$z^{(1)}_1 = {{z1}}$\`.
+2. Every \`{{id}}\` token in \`template\` must match an entry in \`blanks\`, and vice versa.
+3. For \`"radio"\` or \`"select"\` blanks, provide at least 2 \`options\` (\`{ "id", "label" }\`) and ensure \`answer\` matches one of \`options[].id\`.
+4. For \`"number"\` blanks, \`answer\` must be a plain number (no units); put units in the \`"unit"\` field and do not repeat the unit in \`template\`.
+5. Every \`"true_false"\` question must have a non-empty \`"referenceReason"\`.
+6. Include \`"explanation"\` and (for worked calculations) \`"workedSteps": string[]\`.
 
-### Format JSON Target
+### Target JSON Format
 \`\`\`json
 {
   "id": "${slugHint}",
   "course": "${opts.courseCode}",
   "section": "${opts.section}",
-  "title": "${opts.section.toUpperCase()} ${opts.courseCode} — <Judul Paket>",
-  "description": "<Deskripsi singkat 1-2 kalimat>",
+  "title": "${opts.section.toUpperCase()} ${opts.courseCode} — <Package Title>",
+  "description": "<Short 1–2 sentence summary>",
   "suggestedMinutes": ${opts.suggestedMinutes},
-  "topics": ["<Topik 1>", "<Topik 2>"],
+  "topics": ["<Topic 1>", "<Topic 2>"],
   "difficulty": "${opts.difficulty}",
   "allowOpenBook": ${opts.allowOpenBook},
-  ${opts.allowOpenBook ? '"cheatSheet": "### Rumus Penting\\n- ...",\n  ' : ''}"questions": [
+  ${opts.allowOpenBook ? '"cheatSheet": "### Key Formulas\\n- ...",\n  ' : ''}"questions": [
     {
       "id": "q1",
       "type": "fill_in_group",
       "points": 25,
-      "topic": "<Topik>",
+      "topic": "<Topic>",
       "difficulty": "${opts.difficulty}",
-      "stem": "<Deskripsi kasus / data soal dengan Markdown & LaTeX>",
-      "template": "#### Bagian A\\n- Nilai $x$ = {{x_val}}\\n- Metode paling tepat: {{metode}}",
+      "stem": "<Problem scenario / dataset using Markdown & LaTeX>",
+      "template": "#### Part A\\n- Value of $x$ = {{x_val}}\\n- Best method: {{method}}",
       "blanks": [
         { "id": "x_val", "inputType": "number", "answer": 0.75, "decimals": 3, "tolerance": 0.002, "unit": "ms", "weight": 1 },
         {
-          "id": "metode",
+          "id": "method",
           "inputType": "radio",
           "answer": "opt1",
           "options": [
-            { "id": "opt1", "label": "Opsi A" },
-            { "id": "opt2", "label": "Opsi B" }
+            { "id": "opt1", "label": "Option A" },
+            { "id": "opt2", "label": "Option B" }
           ],
           "weight": 1
         }
       ],
-      "explanation": "<Penjelasan ringkas>",
-      "workedSteps": ["Langkah 1...", "Langkah 2..."]
+      "explanation": "<Concise explanation>",
+      "workedSteps": ["Step 1...", "Step 2..."]
     },
     {
       "id": "q2",
       "type": "multiple_choice",
       "points": 15,
-      "topic": "<Topik>",
+      "topic": "<Topic>",
       "difficulty": "medium",
-      "stem": "<Pertanyaan pilihan ganda>",
+      "stem": "<Multiple-choice question stem>",
       "options": [
-        { "id": "a", "text": "<Opsi A>" },
-        { "id": "b", "text": "<Opsi B>" },
-        { "id": "c", "text": "<Opsi C>" },
-        { "id": "d", "text": "<Opsi D>" }
+        { "id": "a", "text": "<Option A>" },
+        { "id": "b", "text": "<Option B>" },
+        { "id": "c", "text": "<Option C>" },
+        { "id": "d", "text": "<Option D>" }
       ],
       "correctOptionIds": ["b"],
-      "explanation": "<Pembahasan>"
+      "explanation": "<Explanation>"
     },
     {
       "id": "q3",
       "type": "true_false",
       "points": 10,
-      "topic": "<Topik>",
+      "topic": "<Topic>",
       "difficulty": "medium",
-      "stem": "<Pernyataan Benar/Salah>",
+      "stem": "<True/False statement>",
       "correctAnswer": false,
-      "referenceReason": "Salah. <Alasan ilmiah yang benar>",
-      "explanation": "<Pembahasan tambahan>"
+      "referenceReason": "False. <Clear justification>",
+      "explanation": "<Additional explanation>"
     }
   ]
 }

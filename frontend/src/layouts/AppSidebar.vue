@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ChevronDown, X } from 'lucide-vue-next'
+import { ChevronDown, Plus, X } from 'lucide-vue-next'
 import LogoMark from '@/components/ui/LogoMark.vue'
 import { buildNavigation, type NavItem } from '@/navigation/menu'
+import { useAuthStore } from '@/stores/auth'
 import { useCoursesStore } from '@/stores/courses'
 
 const props = defineProps<{ id: string; drawerOpen: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const route = useRoute()
+const auth = useAuthStore()
 const coursesStore = useCoursesStore()
-const nav = computed(() => buildNavigation(coursesStore.activeCourses))
+const nav = computed(() => buildNavigation(coursesStore.activeCourses, Boolean(auth.user?.owner)))
 
 // Active course/section comes from route params, or from meta.navKey on take/result pages.
 const activeKey = computed(() => {
@@ -51,10 +53,10 @@ function panelId(key: string) {
 </script>
 
 <template>
-  <aside :id="id" class="sidebar" :class="{ 'sidebar--open': drawerOpen }" aria-label="Menu utama">
+  <aside :id="id" class="sidebar" :class="{ 'sidebar--open': drawerOpen }" aria-label="Main menu">
     <div class="sidebar__head">
       <LogoMark />
-      <button type="button" class="sidebar__close" aria-label="Tutup menu" @click="emit('close')">
+      <button type="button" class="sidebar__close" aria-label="Close menu" @click="emit('close')">
         <X :size="20" :stroke-width="1.75" aria-hidden="true" />
       </button>
     </div>
@@ -72,7 +74,32 @@ function panelId(key: string) {
         <span>{{ item.label }}</span>
       </RouterLink>
 
-      <p class="sidebar__heading">Mata Kuliah</p>
+      <div class="sidebar__heading-row">
+        <p class="sidebar__heading">Courses</p>
+        <RouterLink
+          :to="{ name: 'settings', query: { addCourse: '1' } }"
+          class="sidebar__add-pill"
+          title="Add course or browse built-in catalog"
+          @click="emit('close')"
+        >
+          <Plus :size="13" :stroke-width="2.25" aria-hidden="true" />
+          <span>Add</span>
+        </RouterLink>
+      </div>
+
+      <div v-if="nav.courses.length === 0" class="sidebar__empty">
+        <p class="sidebar__empty-text">
+          No courses yet. Install built-in courses or create your own.
+        </p>
+        <RouterLink
+          :to="{ name: 'settings', query: { addCourse: '1' } }"
+          class="sidebar__add-cta"
+          @click="emit('close')"
+        >
+          <Plus :size="16" :stroke-width="2" aria-hidden="true" />
+          <span>Add Course</span>
+        </RouterLink>
+      </div>
 
       <div v-for="group in nav.courses" :key="group.key" class="sidebar__group">
         <h2 class="sidebar__group-label">
@@ -111,6 +138,16 @@ function panelId(key: string) {
           </ul>
         </div>
       </div>
+
+      <RouterLink
+        v-if="nav.courses.length > 0"
+        :to="{ name: 'settings', query: { addCourse: '1' } }"
+        class="sidebar__add-row"
+        @click="emit('close')"
+      >
+        <Plus :size="16" :stroke-width="2" aria-hidden="true" />
+        <span>Add Course</span>
+      </RouterLink>
 
       <div class="sidebar__divider" role="presentation" />
 
@@ -159,15 +196,100 @@ function panelId(key: string) {
   flex-direction: column;
   gap: 2px;
 }
-.sidebar__heading {
+.sidebar__heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: var(--space-4) 0 var(--space-1);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2) 0 var(--space-3);
+}
+.sidebar__heading {
+  margin: 0;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--text-tertiary);
+}
+.sidebar__add-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.sidebar__add-pill:hover {
+  border-color: var(--action-primary);
+  background: var(--action-primary-subtle);
+  color: var(--action-primary);
+}
+.sidebar__add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.sidebar__add-row:hover {
+  border-color: var(--action-primary);
+  background: var(--action-primary-subtle);
+  color: var(--action-primary);
+}
+.sidebar__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-1) var(--space-2) var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+}
+.sidebar__empty-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-tertiary);
+}
+.sidebar__add-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--action-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sidebar__add-cta:hover {
+  opacity: 0.92;
 }
 .sidebar__divider {
   height: 1px;

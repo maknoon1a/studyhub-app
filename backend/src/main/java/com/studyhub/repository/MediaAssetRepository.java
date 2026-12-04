@@ -6,7 +6,11 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MediaAssetRepository extends JpaRepository<MediaAssetEntity, String> {
-	Optional<MediaAssetEntity> findByName(String name);
+	Optional<MediaAssetEntity> findFirstByName(String name);
+
+	Optional<MediaAssetEntity> findByOwnerUserIdAndName(String ownerUserId, String name);
+
+	Optional<MediaAssetEntity> findByOwnerUserIdIsNullAndName(String name);
 
 	List<MediaAssetEntity> findByOwnerUserIdIsNullOrOwnerUserId(String ownerUserId);
 

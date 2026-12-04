@@ -14,6 +14,7 @@ public record PackageDto(
 		List<String> topics,
 		String difficulty,
 		boolean allowOpenBook,
+		boolean builtIn,
 		String cheatSheet,
 		JsonNode questions,
 		Instant createdAt,

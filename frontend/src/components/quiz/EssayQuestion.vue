@@ -26,15 +26,15 @@ function onInput(event: Event) {
 <template>
   <div class="essay">
     <div class="essay__meta">
-      <span class="t-caption t-secondary">Jawaban esai</span>
-      <span class="t-caption t-secondary">{{ wordCount }} kata</span>
+      <span class="t-caption t-secondary">Essay response</span>
+      <span class="t-caption t-secondary">{{ wordCount }} words</span>
     </div>
     <textarea
       :value="answer.text"
       :rows="question.minRows ?? 7"
       :disabled="disabled"
-      :placeholder="question.placeholder ?? 'Tulis jawaban dan penjelasanmu di sini…'"
-      aria-label="Jawaban esai"
+      :placeholder="question.placeholder ?? 'Write your answer and explanation here…'"
+      aria-label="Essay response"
       class="essay__area"
       @input="onInput"
     />

@@ -126,10 +126,10 @@ const answeredSlots = computed(() => navSlots.value.filter((s) => s.state === 'a
 
 const statusBadgeInfo = computed(() => {
   const st = currentSlot.value?.state ?? 'unanswered'
-  if (st === 'answered') return { tone: 'success' as const, label: 'Terjawab' }
-  if (st === 'partial') return { tone: 'warning' as const, label: 'Sebagian terisi' }
-  if (st === 'missing_reason') return { tone: 'error' as const, label: 'Perlu alasan' }
-  return { tone: 'neutral' as const, label: 'Belum dijawab' }
+  if (st === 'answered') return { tone: 'success' as const, label: 'Answered' }
+  if (st === 'partial') return { tone: 'warning' as const, label: 'Partially answered' }
+  if (st === 'missing_reason') return { tone: 'error' as const, label: 'Reason required' }
+  return { tone: 'neutral' as const, label: 'Unanswered' }
 })
 
 const isPaused = computed(() => !!pausedAt.value)
@@ -275,9 +275,9 @@ async function load() {
       // ignore invalid local draft
     }
 
-    document.title = `Latihan: ${p.title} · Study Hub`
+    document.title = `Practice: ${p.title} · Study Hub`
   } catch (e) {
-    loadError.value = parseApiError(e, 'Gagal memuat sesi latihan.').message
+    loadError.value = parseApiError(e, 'Failed to load practice session.').message
   } finally {
     loading.value = false
   }
@@ -287,7 +287,7 @@ async function takeOverSession() {
   lock.claimLock()
   remoteConflict.value = false
   await persistNow(true)
-  toast.success('Sesi diambil alih di tab ini.')
+  toast.success('Session taken over in this tab.')
 }
 
 async function reloadFromServer() {
@@ -295,7 +295,7 @@ async function reloadFromServer() {
   remoteConflict.value = false
   lock.claimLock()
   await load()
-  toast.success('Data terbaru dimuat dari server.')
+  toast.success('Reloaded latest progress from server.')
 }
 
 function updateAnswer(questionId: string, val: AnswerValue) {
@@ -376,10 +376,10 @@ async function finalizeSubmit(autoFromTimer = false) {
     lock.stop()
     submitModalOpen.value = false
     timeUpModalOpen.value = false
-    toast.success(autoFromTimer ? 'Waktu habis — jawaban dikumpulkan otomatis.' : 'Jawaban berhasil dikumpulkan.')
+    toast.success(autoFromTimer ? 'Time is up — answers submitted automatically.' : 'Answers submitted.')
     await router.replace({ name: 'result', params: { attemptId: attempt.value.id } })
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mengumpulkan jawaban.').message)
+    toast.error(parseApiError(e, 'Failed to submit answers.').message)
   } finally {
     submitting.value = false
   }
@@ -456,12 +456,12 @@ watch(attemptId, () => {
 <template>
   <div class="take-shell">
     <div class="take-shell__inner">
-      <LoadingState v-if="loading" label="Memuat sesi latihan…" />
+      <LoadingState v-if="loading" label="Loading practice session…" />
 
-      <AppAlert v-else-if="loadError" tone="error" title="Sesi tidak bisa dibuka">
+      <AppAlert v-else-if="loadError" tone="error" title="Could not open session">
         <p>{{ loadError }}</p>
         <AppButton class="retry" variant="secondary" size="sm" :to="{ name: 'dashboard' }">
-          Ke Dashboard
+          Back to Dashboard
         </AppButton>
       </AppAlert>
 
@@ -470,8 +470,8 @@ watch(attemptId, () => {
           <div class="take-bar__left">
             <p class="take-bar__title">{{ pkg.title }}</p>
             <p class="t-caption t-secondary">
-              Soal {{ currentIndex + 1 }}/{{ orderedQuestions.length }} ·
-              {{ answeredSlots.length }} terjawab
+              Question {{ currentIndex + 1 }}/{{ orderedQuestions.length }} ·
+              {{ answeredSlots.length }} answered
             </p>
           </div>
 
@@ -491,7 +491,7 @@ watch(attemptId, () => {
             <div class="take-bar__tools">
               <button type="button" class="tool-btn" @click="openDrawer('scratchpad')">
                 <NotebookPen :size="16" :stroke-width="1.75" aria-hidden="true" />
-                <span>Coretan</span>
+                <span>Scratchpad</span>
               </button>
               <button
                 v-if="attempt.config.showCalculator"
@@ -500,7 +500,7 @@ watch(attemptId, () => {
                 @click="openDrawer('calculator')"
               >
                 <Calculator :size="16" :stroke-width="1.75" aria-hidden="true" />
-                <span>Kalkulator</span>
+                <span>Calculator</span>
               </button>
               <button
                 v-if="attempt.config.openBook && pkg.cheatSheet"
@@ -509,7 +509,7 @@ watch(attemptId, () => {
                 @click="openDrawer('cheatsheet')"
               >
                 <BookOpen :size="16" :stroke-width="1.75" aria-hidden="true" />
-                <span>Rumus</span>
+                <span>Formulas</span>
               </button>
               <button
                 type="button"
@@ -517,7 +517,7 @@ watch(attemptId, () => {
                 @click="mobileNavOpen = !mobileNavOpen"
               >
                 <LayoutGrid :size="16" :stroke-width="1.75" aria-hidden="true" />
-                <span>Soal ({{ currentIndex + 1 }}/{{ orderedQuestions.length }})</span>
+                <span>Questions ({{ currentIndex + 1 }}/{{ orderedQuestions.length }})</span>
               </button>
             </div>
           </div>
@@ -526,34 +526,34 @@ watch(attemptId, () => {
         <AppAlert
           v-if="showConflictBanner"
           tone="warning"
-          title="Sesi terbuka di tab lain"
+          title="Session is open in another tab"
         >
-          <p>Autosave ditahan agar tidak saling menimpa.</p>
+          <p>Autosave is paused here to prevent overwriting your progress.</p>
           <div class="conflict-actions">
-            <AppButton size="sm" @click="takeOverSession">Ambil alih</AppButton>
+            <AppButton size="sm" @click="takeOverSession">Take Over</AppButton>
             <AppButton size="sm" variant="secondary" @click="reloadFromServer">
-              Muat terbaru
+              Reload Latest
             </AppButton>
           </div>
         </AppAlert>
 
         <section v-if="isPaused" class="panel paused-card">
-          <h2 class="t-h3">Dijeda</h2>
-          <AppButton :icon="Play" @click="togglePause">Lanjutkan</AppButton>
+          <h2 class="t-h3">Session Paused</h2>
+          <AppButton :icon="Play" @click="togglePause">Resume</AppButton>
         </section>
 
         <div v-else class="take-layout">
-          <!-- Moodle-style question info card (left on desktop, top on mobile) -->
-          <aside class="panel info-card" aria-label="Informasi soal aktif">
+          <!-- Question info card (left on desktop, top on mobile) -->
+          <aside class="panel info-card" aria-label="Active question info">
             <div class="info-card__num">
-              <span class="t-caption t-secondary">Soal</span>
+              <span class="t-caption t-secondary">Question</span>
               <strong class="t-numeric-lg">{{ currentIndex + 1 }}</strong>
-              <span class="t-caption t-secondary">dari {{ orderedQuestions.length }}</span>
+              <span class="t-caption t-secondary">of {{ orderedQuestions.length }}</span>
             </div>
             <div class="info-card__meta">
               <AppBadge :tone="statusBadgeInfo.tone" :label="statusBadgeInfo.label" />
               <p class="t-body-sm">
-                <strong>{{ currentQuestion.points }} poin</strong>
+                <strong>{{ currentQuestion.points }} pts</strong>
               </p>
             </div>
             <button
@@ -564,12 +564,12 @@ watch(attemptId, () => {
               @click="toggleFlag(currentQuestion.id)"
             >
               <Flag :size="16" :stroke-width="2" aria-hidden="true" />
-              <span>{{ flags.includes(currentQuestion.id) ? 'Ditandai' : 'Tandai' }}</span>
+              <span>{{ flags.includes(currentQuestion.id) ? 'Flagged' : 'Flag' }}</span>
             </button>
           </aside>
 
           <!-- Main question body -->
-          <section class="panel question-card" aria-label="Konten soal">
+          <section class="panel question-card" aria-label="Question content">
             <header class="question-card__head">
               <div class="question-card__badges">
                 <AppBadge tone="info" :label="QUESTION_TYPE_LABEL[currentQuestion.type]" />
@@ -632,15 +632,15 @@ watch(attemptId, () => {
                 :disabled="currentIndex === 0"
                 @click="goTo(currentIndex - 1)"
               >
-                Sebelumnya
+                Previous
               </AppButton>
 
               <span class="save-indicator t-caption">
-                <template v-if="saveState === 'saving'">Menyimpan…</template>
+                <template v-if="saveState === 'saving'">Saving…</template>
                 <template v-else-if="saveState === 'saved'">
-                  <Check :size="14" :stroke-width="2" aria-hidden="true" /> Tersimpan
+                  <Check :size="14" :stroke-width="2" aria-hidden="true" /> Saved
                 </template>
-                <template v-else-if="saveState === 'error'">Tersimpan lokal</template>
+                <template v-else-if="saveState === 'error'">Saved locally</template>
               </span>
 
               <AppButton
@@ -649,10 +649,10 @@ watch(attemptId, () => {
                 :right-icon="ChevronRight"
                 @click="goTo(currentIndex + 1)"
               >
-                Berikutnya
+                Next
               </AppButton>
               <AppButton v-else size="sm" :icon="Send" @click="requestSubmit">
-                Kumpulkan
+                Submit
               </AppButton>
             </footer>
           </section>
@@ -670,7 +670,7 @@ watch(attemptId, () => {
         </div>
 
         <!-- Mobile / Tablet navigator modal -->
-        <AppModal v-model:open="mobileNavOpen" title="Navigator Soal">
+        <AppModal v-model:open="mobileNavOpen" title="Question Navigator">
           <QuestionNavigator
             :slots="navSlots"
             :current-index="currentIndex"
@@ -685,7 +685,7 @@ watch(attemptId, () => {
             "
           />
           <template #footer>
-            <AppButton variant="secondary" @click="mobileNavOpen = false">Tutup</AppButton>
+            <AppButton variant="secondary" @click="mobileNavOpen = false">Close</AppButton>
           </template>
         </AppModal>
 
@@ -705,20 +705,20 @@ watch(attemptId, () => {
         <!-- Submit Confirmation Modal -->
         <AppModal
           v-model:open="submitModalOpen"
-          title="Kumpulkan jawaban?"
+          title="Submit answers?"
           :busy="submitting"
         >
           <dl class="submit-stats">
             <div>
-              <dt>Terjawab</dt>
+              <dt>Answered</dt>
               <dd>{{ answeredSlots.length }}</dd>
             </div>
             <div>
-              <dt>Belum</dt>
+              <dt>Remaining</dt>
               <dd>{{ unansweredSlots.length + partialSlots.length + missingReasonSlots.length }}</dd>
             </div>
             <div>
-              <dt>Flag</dt>
+              <dt>Flagged</dt>
               <dd>{{ flaggedSlots.length }}</dd>
             </div>
           </dl>
@@ -726,9 +726,9 @@ watch(attemptId, () => {
           <AppAlert
             v-if="missingReasonSlots.length > 0"
             tone="error"
-            title="Alasan Benar/Salah kosong"
+            title="True/False reason required"
           >
-            <p>{{ missingReasonSlots.length }} soal dijawab Salah tanpa alasan.</p>
+            <p>{{ missingReasonSlots.length }} question(s) marked False without a reason.</p>
             <div class="jump-chips">
               <AppButton
                 v-for="slot in missingReasonSlots"
@@ -742,7 +742,7 @@ watch(attemptId, () => {
                   }
                 "
               >
-                Soal {{ slot.index + 1 }}
+                Question {{ slot.index + 1 }}
               </AppButton>
             </div>
           </AppAlert>
@@ -750,26 +750,26 @@ watch(attemptId, () => {
           <AppAlert
             v-else-if="unansweredSlots.length > 0 || partialSlots.length > 0 || flaggedSlots.length > 0"
             tone="warning"
-            title="Belum lengkap"
+            title="Incomplete attempt"
           >
             <p>
-              {{ unansweredSlots.length }} kosong · {{ partialSlots.length }} sebagian ·
-              {{ flaggedSlots.length }} ditandai
+              {{ unansweredSlots.length }} unanswered · {{ partialSlots.length }} partial ·
+              {{ flaggedSlots.length }} flagged
             </p>
           </AppAlert>
 
           <template #footer>
             <AppButton variant="secondary" :disabled="submitting" @click="submitModalOpen = false">
-              Batal
+              Cancel
             </AppButton>
             <AppButton
               :icon="Send"
               :loading="submitting"
-              loading-text="Mengumpulkan…"
+              loading-text="Submitting…"
               :disabled="missingReasonSlots.length > 0"
               @click="finalizeSubmit(false)"
             >
-              Kumpulkan
+              Submit
             </AppButton>
           </template>
         </AppModal>
@@ -777,10 +777,10 @@ watch(attemptId, () => {
         <!-- Time-Up Auto-Submit Modal -->
         <AppModal
           v-model:open="timeUpModalOpen"
-          title="Waktu habis"
+          title="Time's up"
           :busy="true"
         >
-          <LoadingState label="Mengumpulkan otomatis…" />
+          <LoadingState label="Submitting automatically…" />
         </AppModal>
       </div>
     </div>

@@ -45,7 +45,7 @@ async function load() {
       { label: title },
     ])
   } catch (e) {
-    const info = parseApiError(e, 'Data gagal dimuat.')
+    const info = parseApiError(e, 'Failed to load package.')
     if (info.status === 404) notFound.value = true
     else error.value = info.message
   } finally {
@@ -59,11 +59,11 @@ watch(() => route.params.packageId, load, { immediate: true })
 <template>
   <NotFoundView v-if="!course || !section || notFound" />
   <template v-else>
-    <BackLink :to="backTo" :label="`Kembali ke ${course.code} ${section.label}`" />
-    <LoadingState v-if="loading" label="Memuat…" />
-    <AppAlert v-else-if="error" tone="error" title="Data belum bisa ditampilkan">
+    <BackLink :to="backTo" :label="`Back to ${course.code} ${section.label}`" />
+    <LoadingState v-if="loading" label="Loading package…" />
+    <AppAlert v-else-if="error" tone="error" title="Could not load package">
       <p>{{ error }}</p>
-      <AppButton class="retry" variant="secondary" size="sm" @click="load">Coba lagi</AppButton>
+      <AppButton class="retry" variant="secondary" size="sm" @click="load">Try again</AppButton>
     </AppAlert>
 
     <PracticePrepView

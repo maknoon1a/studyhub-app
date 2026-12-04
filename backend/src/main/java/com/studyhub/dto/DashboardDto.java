@@ -76,8 +76,10 @@ public record DashboardDto(
 	public record ExamDateItem(
 			String id,
 			String course,
-			String section,
+			String examType,
 			String label,
-			String date
+			String date,
+			String time,
+			String note
 	) {}
 }

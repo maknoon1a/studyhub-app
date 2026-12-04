@@ -16,6 +16,7 @@ export interface CourseConfig {
   name: string
   sections: CourseSection[]
   active: boolean
+  inBuiltin?: boolean
   sortOrder: number
 }
 

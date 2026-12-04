@@ -14,6 +14,7 @@ public record PackageSummaryDto(
 		List<String> topics,
 		String difficulty,
 		boolean allowOpenBook,
+		boolean builtIn,
 		int questionCount,
 		Map<String, Integer> typeCounts,
 		double totalPoints,

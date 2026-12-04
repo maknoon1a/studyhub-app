@@ -33,7 +33,7 @@ public class QuizAttemptService {
 	public AttemptDto create(CreateAttemptRequest req) {
 		String userId = AuthContext.requireUserId();
 		PracticePackageEntity pkg = packageRepository.findByIdAndOwnerUserId(req.packageId(), userId)
-				.orElseThrow(() -> new ResourceNotFoundException("Paket soal tidak ditemukan: " + req.packageId()));
+				.orElseThrow(() -> new ResourceNotFoundException("Practice package not found: " + req.packageId()));
 
 		Instant now = Instant.now();
 		Instant endsAt = (req.timerMinutes() != null && req.timerMinutes() > 0)
@@ -90,11 +90,11 @@ public class QuizAttemptService {
 	public AttemptDto autosave(String id, SaveAttemptRequest req) {
 		QuizAttemptEntity entity = findOrThrow(id);
 		if (!"IN_PROGRESS".equals(entity.getStatus())) {
-			throw new ConflictException("Attempt sudah dikumpulkan dan tidak bisa diubah lagi.");
+			throw new ConflictException("This attempt has already been submitted and can no longer be edited.");
 		}
 		if (!req.forceOverwrite() && req.expectedRevision() != entity.getRevision()) {
 			throw new ConflictException(
-					"Attempt telah diperbarui dari tab lain. Muat ulang atau ambil alih sesi.",
+					"This attempt was updated in another tab. Reload or take over the session.",
 					Map.of("currentRevision", entity.getRevision())
 			);
 		}
@@ -149,7 +149,7 @@ public class QuizAttemptService {
 	private QuizAttemptEntity findOrThrow(String id) {
 		String userId = AuthContext.requireUserId();
 		return attemptRepository.findByIdAndOwnerUserId(id, userId)
-				.orElseThrow(() -> new ResourceNotFoundException("Attempt tidak ditemukan: " + id));
+				.orElseThrow(() -> new ResourceNotFoundException("Attempt not found: " + id));
 	}
 
 	private AttemptDto toDto(QuizAttemptEntity e) {

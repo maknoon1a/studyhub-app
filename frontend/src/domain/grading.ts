@@ -264,10 +264,15 @@ export function gradeQuestion(
   raw: AnswerValue | undefined,
   selfGrade?: SelfGradeValue,
 ): QuestionScore {
-  if (q.type === 'multiple_choice') return gradeMultipleChoice(q, raw)
-  if (q.type === 'true_false') return gradeTrueFalse(q, raw, selfGrade)
-  if (q.type === 'essay') return gradeEssay(q, raw, selfGrade)
-  return gradeFillInGroup(q, raw)
+  const res =
+    q.type === 'multiple_choice'
+      ? gradeMultipleChoice(q, raw)
+      : q.type === 'true_false'
+        ? gradeTrueFalse(q, raw, selfGrade)
+        : q.type === 'essay'
+          ? gradeEssay(q, raw, selfGrade)
+          : gradeFillInGroup(q, raw)
+  return q.difficulty ? { ...res, difficulty: q.difficulty } : res
 }
 
 export function gradeAttempt(
@@ -322,11 +327,11 @@ export function formatExpectedBlankAnswer(blank: Blank): string {
 export function formatUserBlankAnswer(blank: Blank, raw: FigBlankValue | undefined): string {
   if (blank.inputType === 'checkbox') {
     const ids = Array.isArray(raw) ? raw : typeof raw === 'string' && raw ? raw.split(',') : []
-    if (ids.length === 0) return '(kosong)'
+    if (ids.length === 0) return '(empty)'
     return ids.map((id) => blank.options?.find((o) => o.id === id)?.label ?? id).join(' · ')
   }
   const str = (typeof raw === 'string' ? raw : '').trim()
-  if (!str) return '(kosong)'
+  if (!str) return '(empty)'
   if (blank.inputType === 'select' || blank.inputType === 'radio') {
     return blank.options?.find((o) => o.id === str)?.label ?? str
   }

@@ -82,14 +82,14 @@ export type EssayQuestion = z.infer<typeof essayQuestionSchema>
 export type Question = z.infer<typeof questionSchema>
 
 export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
-  fill_in_group: 'Isian / Worksheet',
-  multiple_choice: 'Pilihan Ganda',
-  true_false: 'Benar/Salah',
-  essay: 'Esai',
+  fill_in_group: 'Fill-in / Worksheet',
+  multiple_choice: 'Multiple Choice',
+  true_false: 'True / False',
+  essay: 'Essay',
 }
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  easy: 'Mudah',
-  medium: 'Sedang',
-  hard: 'Sulit',
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
 }

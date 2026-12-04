@@ -52,7 +52,7 @@ function validateBlankCrossFields(qId: string, blank: Blank, errors: string[]) {
   if (blank.inputType === 'radio' || blank.inputType === 'select' || blank.inputType === 'checkbox') {
     if (!blank.options || blank.options.length < 2) {
       errors.push(
-        `Soal ${qId}: blank "${blank.id}" bertipe "${blank.inputType}" wajib memiliki minimal 2 opsi.`,
+        `Question ${qId}: blank "${blank.id}" of type "${blank.inputType}" must have at least 2 options.`,
       )
     } else {
       const optIds = new Set(blank.options.map((o) => o.id))
@@ -60,7 +60,7 @@ function validateBlankCrossFields(qId: string, blank: Blank, errors: string[]) {
       for (const a of ans) {
         if (!optIds.has(String(a))) {
           errors.push(
-            `Soal ${qId}: jawaban blank "${blank.id}" ("${a}") tidak ditemukan di daftar opsi.`,
+            `Question ${qId}: blank "${blank.id}" answer ("${a}") was not found in its options list.`,
           )
         }
       }
@@ -76,7 +76,7 @@ function validateBlankCrossFields(qId: string, blank: Blank, errors: string[]) {
     })
     if (!allNumeric) {
       errors.push(
-        `Soal ${qId}: blank "${blank.id}" bertipe "number" wajib memiliki jawaban numerik yang valid.`,
+        `Question ${qId}: numeric blank "${blank.id}" must have a valid numeric answer.`,
       )
     }
   }
@@ -88,16 +88,16 @@ function validateQuestionCrossFields(
   errors: string[],
   assetBucket: Set<string>,
 ) {
-  const qLabel = `${prefix}Soal ${q.id}`
+  const qLabel = `${prefix}Question ${q.id}`
   collectAssetRefsFromMedia(q.media, assetBucket)
 
   if (q.media) {
     for (const [mIdx, m] of q.media.entries()) {
       if (m.kind === 'image' && !m.src?.trim()) {
-        errors.push(`${qLabel}: media #${mIdx + 1} bertipe "image" wajib memiliki field "src".`)
+        errors.push(`${qLabel}: media #${mIdx + 1} of kind "image" must include a "src" field.`)
       }
       if ((m.kind === 'svg' || m.kind === 'mermaid') && !m.code?.trim()) {
-        errors.push(`${qLabel}: media #${mIdx + 1} bertipe "${m.kind}" wajib memiliki field "code".`)
+        errors.push(`${qLabel}: media #${mIdx + 1} of kind "${m.kind}" must include a "code" field.`)
       }
     }
   }
@@ -106,37 +106,37 @@ function validateQuestionCrossFields(
     const seenOpt = new Set<string>()
     for (const opt of q.options) {
       if (seenOpt.has(opt.id)) {
-        errors.push(`${qLabel}: ID opsi "${opt.id}" duplikat.`)
+        errors.push(`${qLabel}: duplicate option ID "${opt.id}".`)
       }
       seenOpt.add(opt.id)
       if (opt.media) collectAssetRefsFromMedia([opt.media], assetBucket)
     }
     for (const cid of q.correctOptionIds) {
       if (!seenOpt.has(cid)) {
-        errors.push(`${qLabel}: correctOptionIds mengandung "${cid}" yang tidak ada di daftar options.`)
+        errors.push(`${qLabel}: correctOptionIds contains "${cid}" which is not in options.`)
       }
     }
   } else if (q.type === 'true_false') {
     if (!q.referenceReason.trim()) {
-      errors.push(`${qLabel}: field "referenceReason" wajib diisi.`)
+      errors.push(`${qLabel}: "referenceReason" is required.`)
     }
   } else if (q.type === 'essay') {
     if (!q.referenceAnswer.trim()) {
-      errors.push(`${qLabel}: field "referenceAnswer" wajib diisi.`)
+      errors.push(`${qLabel}: "referenceAnswer" is required.`)
     }
   } else {
     // fill_in_group
     const latexTokens = findTokensInsideLatex(q.template)
     for (const tok of latexTokens) {
       errors.push(
-        `${qLabel}: token "${tok}" berada di dalam delimiter LaTeX ($...$). Pindahkan token ke luar delimiter.`,
+        `${qLabel}: token "${tok}" appears inside LaTeX delimiters ($...$). Move the token outside LaTeX.`,
       )
     }
 
     const seenBlank = new Set<string>()
     for (const b of q.blanks) {
       if (seenBlank.has(b.id)) {
-        errors.push(`${qLabel}: ID blank "${b.id}" duplikat.`)
+        errors.push(`${qLabel}: duplicate blank ID "${b.id}".`)
       }
       seenBlank.add(b.id)
       validateBlankCrossFields(q.id, b, errors)
@@ -147,14 +147,14 @@ function validateQuestionCrossFields(
     for (const tok of usedTokens) {
       if (!seenBlank.has(tok)) {
         errors.push(
-          `${qLabel}: token "{{${tok}}}" dipakai di template tetapi tidak didefinisikan di daftar blanks.`,
+          `${qLabel}: token "{{${tok}}}" is used in the template but missing from the blanks array.`,
         )
       }
     }
     for (const b of q.blanks) {
       if (!usedSet.has(b.id)) {
         errors.push(
-          `${qLabel}: blank "${b.id}" didefinisikan di daftar blanks tetapi tidak muncul sebagai "{{${b.id}}}" di template.`,
+          `${qLabel}: blank "${b.id}" is defined in blanks but never appears as "{{${b.id}}}" in the template.`,
         )
       }
     }
@@ -162,7 +162,6 @@ function validateQuestionCrossFields(
 }
 
 function formatZodPathError(prefix: string, rawObj: Record<string, unknown>, path: PropertyKey[], message: string): string {
-  // Produce friendly Indonesian messages for common missing fields like blanks[].answer
   if (path[0] === 'questions' && typeof path[1] === 'number') {
     const qArr = Array.isArray(rawObj.questions) ? rawObj.questions : []
     const qRaw = qArr[path[1]] as Record<string, unknown> | undefined
@@ -172,15 +171,15 @@ function formatZodPathError(prefix: string, rawObj: Record<string, unknown>, pat
       const bArr = Array.isArray(qRaw?.blanks) ? qRaw.blanks : []
       const bRaw = bArr[path[3]] as Record<string, unknown> | undefined
       const bId = typeof bRaw?.id === 'string' && bRaw.id ? bRaw.id : `#${path[3] + 1}`
-      const field = path[4] ? String(path[4]) : 'properti'
+      const field = path[4] ? String(path[4]) : 'property'
       if (message.toLowerCase().includes('required') || message.toLowerCase().includes('undefined') || message.toLowerCase().includes('invalid input')) {
-        return `${prefix}Soal ${qId}: blank "${bId}" tidak memiliki field "${field}" yang valid.`
+        return `${prefix}Question ${qId}: blank "${bId}" is missing a valid "${field}" field.`
       }
-      return `${prefix}Soal ${qId}: blank "${bId}" (${field}) — ${message}`
+      return `${prefix}Question ${qId}: blank "${bId}" (${field}) — ${message}`
     }
 
     const field = path.slice(2).map(String).join('.')
-    return `${prefix}Soal ${qId}${field ? ` (${field})` : ''}: ${message}`
+    return `${prefix}Question ${qId}${field ? ` (${field})` : ''}: ${message}`
   }
 
   const field = path.map(String).join('.')
@@ -198,18 +197,18 @@ export function validatePracticeImport(
   const assetBucket = new Set<string>()
 
   if (!rawJson.trim()) {
-    return { valid: false, items: [], errors: ['JSON tidak boleh kosong.'], warnings: [], assetRefs: [] }
+    return { valid: false, items: [], errors: ['JSON input cannot be empty.'], warnings: [], assetRefs: [] }
   }
 
   let parsed: unknown
   try {
     parsed = JSON.parse(rawJson)
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Sintaks JSON rusak'
+    const msg = e instanceof Error ? e.message : 'Malformed JSON syntax'
     return {
       valid: false,
       items: [],
-      errors: [`Format JSON tidak valid: ${msg}`],
+      errors: [`Invalid JSON format: ${msg}`],
       warnings: [],
       assetRefs: [],
     }
@@ -217,13 +216,13 @@ export function validatePracticeImport(
 
   const rawList = Array.isArray(parsed) ? parsed : [parsed]
   if (rawList.length === 0) {
-    return { valid: false, items: [], errors: ['Array JSON kosong — tidak ada paket untuk diimpor.'], warnings: [], assetRefs: [] }
+    return { valid: false, items: [], errors: ['JSON array is empty — nothing to import.'], warnings: [], assetRefs: [] }
   }
 
   rawList.forEach((entry, idx) => {
-    const prefix = rawList.length > 1 ? `Paket #${idx + 1} · ` : ''
+    const prefix = rawList.length > 1 ? `Package #${idx + 1} · ` : ''
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-      errors.push(`${prefix}Item harus berupa objek JSON paket.`)
+      errors.push(`${prefix}Each item must be a practice package JSON object.`)
       return
     }
     const obj = { ...(entry as Record<string, unknown>) }
@@ -255,7 +254,7 @@ export function validatePracticeImport(
     const seenQ = new Set<string>()
     for (const q of pkg.questions) {
       if (seenQ.has(q.id)) {
-        errors.push(`${prefix}ID soal "${q.id}" duplikat di dalam paket.`)
+        errors.push(`${prefix}Duplicate question ID "${q.id}" inside package.`)
       }
       seenQ.add(q.id)
       validateQuestionCrossFields(prefix, q, errors, assetBucket)
@@ -267,7 +266,7 @@ export function validatePracticeImport(
   for (const name of assetBucket) {
     if (knownAssetNames.size > 0 && !knownAssetNames.has(name)) {
       warnings.push(
-        `Referensi gambar "asset:${name}" belum ditemukan di daftar aset. Unggah gambar bernama "${name}" di tab Aset Gambar agar tidak fallback.`,
+        `Image reference "asset:${name}" was not found in your asset library. Upload "${name}" in the Image Assets tab to avoid broken images.`,
       )
     }
   }

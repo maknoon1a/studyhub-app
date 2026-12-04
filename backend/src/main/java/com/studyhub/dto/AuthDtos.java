@@ -9,7 +9,21 @@ public final class AuthDtos {
 
 	public record LoginRequest(String username, String password) {}
 
-	public record UserDto(String id, String username, String displayName, Instant createdAt) {}
+	public record UserDto(
+			String id,
+			String username,
+			String displayName,
+			boolean owner,
+			Instant createdAt
+	) {}
 
 	public record AuthResponse(String token, UserDto user) {}
+
+	public record AuthConfigDto(boolean registrationOpen) {}
+
+	public record PresenceSummaryDto(
+			long totalUsers,
+			long activeUsers,
+			long onlineUsers
+	) {}
 }

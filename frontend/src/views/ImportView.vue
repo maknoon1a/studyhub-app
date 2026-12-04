@@ -18,6 +18,7 @@ import type { Package, PackageSummary } from '@/schemas/package.schema'
 import { QUESTION_TYPE_LABEL } from '@/schemas/question.schema'
 import { validatePracticeImport, type ValidationResult } from '@/domain/importValidator'
 import { buildPracticeAiPrompt } from '@/domain/promptGenerator'
+import { useAuthStore } from '@/stores/auth'
 import { useCoursesStore } from '@/stores/courses'
 import { useToast } from '@/composables/useToast'
 import { parseApiError } from '@/utils/apiError'
@@ -37,14 +38,19 @@ import MediaViewer from '@/components/content/MediaViewer.vue'
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const auth = useAuthStore()
 const coursesStore = useCoursesStore()
+const isOwner = computed(() => Boolean(auth.user?.owner))
+const syncImportToBuiltin = ref(false)
+const uploadAssetAsBuiltin = ref(false)
+const deleteAlsoFromBuiltin = ref(false)
 
 const activeTab = ref('import')
 const TABS = [
   { id: 'import', label: 'Import JSON' },
-  { id: 'prompt', label: 'Prompt AI' },
-  { id: 'assets', label: 'Aset Gambar' },
-  { id: 'manage', label: 'Kelola' },
+  { id: 'prompt', label: 'AI Prompt' },
+  { id: 'assets', label: 'Image Assets' },
+  { id: 'manage', label: 'Manage' },
 ]
 
 // Target course & section selectors
@@ -55,23 +61,30 @@ const overrideTarget = ref(true)
 const selectedCourse = computed(
   () => coursesStore.findCourse(selectedCourseCode.value) ?? coursesStore.allCourses[0],
 )
-const availableSections = computed(() =>
-  (selectedCourse.value?.sections ?? []).map((s) => ({ value: s.id, label: s.label })),
-)
+const availableSections = computed(() => {
+  const course = selectedCourse.value
+  const isEnglish = course?.code.toUpperCase() === 'ENGLISH'
+  return (course?.sections ?? [])
+    .filter((s) => !(isEnglish && s.id.toLowerCase() === 'performance'))
+    .map((s) => ({ value: s.id, label: s.label }))
+})
 
 watch(
   () => coursesStore.allCourses,
   (list) => {
     if (!selectedCourseCode.value && list.length > 0) {
-      selectedCourseCode.value = list[0]!.code
-      selectedSection.value = list[0]!.sections[0]?.id ?? 'latihan-scele'
+      const first = list[0]!
+      const isEnglish = first.code.toUpperCase() === 'ENGLISH'
+      const firstSec = first.sections.find((s) => !(isEnglish && s.id.toLowerCase() === 'performance'))
+      selectedCourseCode.value = first.code
+      selectedSection.value = firstSec?.id ?? 'latihan-scele'
     }
   },
   { immediate: true },
 )
 
 watch(selectedCourseCode, () => {
-  const validIds = (selectedCourse.value?.sections ?? []).map((s) => s.id)
+  const validIds = availableSections.value.map((s) => s.value)
   if (validIds.length && !validIds.includes(selectedSection.value)) {
     selectedSection.value = validIds[0] ?? 'latihan-scele'
   }
@@ -96,13 +109,13 @@ const assetInputRef = ref<HTMLInputElement | null>(null)
 const customAssetName = ref('')
 
 // Delete confirmation modal
-const deleteTarget = ref<{ kind: 'package' | 'asset'; id: string; label: string } | null>(null)
+const deleteTarget = ref<{ kind: 'package' | 'asset'; id: string; label: string; builtIn?: boolean } | null>(null)
 const deleteModalOpen = ref(false)
 const deleting = ref(false)
 
 // AI Prompt Generator form
 const promptForm = reactive({
-  topics: 'Normalisasi Basis Data, Use Case & Activity Diagram',
+  topics: 'Database Normalization, Use Case & Activity Diagrams',
   difficulty: 'medium' as 'easy' | 'medium' | 'hard',
   figCount: 2,
   mcCount: 2,
@@ -117,17 +130,17 @@ const COURSE_OPTIONS = computed(() =>
   coursesStore.allCourses.map((c) => ({ value: c.code, label: `${c.code} — ${c.name}` })),
 )
 const DIFF_OPTIONS = [
-  { value: 'easy', label: 'Mudah' },
-  { value: 'medium', label: 'Sedang' },
-  { value: 'hard', label: 'Sulit' },
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
 ]
 
 const assetNameSet = computed(() => new Set(assets.value.map((a) => a.name)))
 
 const generatedPrompt = computed(() =>
   buildPracticeAiPrompt({
-    courseCode: selectedCourse.value?.code ?? 'UMUM',
-    courseName: selectedCourse.value?.name ?? 'Mata Kuliah',
+    courseCode: selectedCourse.value?.code ?? 'GENERAL',
+    courseName: selectedCourse.value?.name ?? 'Course',
     section: selectedSection.value,
     topics: promptForm.topics,
     difficulty: promptForm.difficulty,
@@ -164,7 +177,7 @@ async function refreshLists() {
     packages.value = p
     assets.value = a
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal memuat daftar paket & aset.').message)
+    toast.error(parseApiError(e, 'Failed to load packages and assets.').message)
   } finally {
     loadingManage.value = false
   }
@@ -179,7 +192,7 @@ function runValidation() {
   practiceValidation.value = validatePracticeImport(
     jsonText.value,
     {
-      course: selectedCourse.value?.code ?? 'UMUM',
+      course: selectedCourse.value?.code ?? 'GENERAL',
       section: selectedSection.value,
       overrideTarget: overrideTarget.value,
     },
@@ -202,17 +215,31 @@ async function saveImport() {
   if (!canSave.value || !practiceValidation.value) return
   savingImport.value = true
   try {
+    const syncBuiltin = isOwner.value && syncImportToBuiltin.value
     if (editingPackageId.value && practiceValidation.value.items.length === 1) {
-      await studyHubApi.updatePackage(editingPackageId.value, practiceValidation.value.items[0]!)
-      toast.success('Paket latihan berhasil diperbarui.')
+      await studyHubApi.updatePackage(
+        editingPackageId.value,
+        practiceValidation.value.items[0]!,
+        syncBuiltin,
+      )
+      toast.success(
+        syncBuiltin
+          ? 'Package updated (including built-in catalog).'
+          : 'Package updated.',
+      )
     } else {
-      await studyHubApi.importPackages(practiceValidation.value.items)
-      toast.success(`${practiceValidation.value.items.length} paket latihan berhasil disimpan.`)
+      await studyHubApi.importPackages(practiceValidation.value.items, syncBuiltin)
+      toast.success(
+        syncBuiltin
+          ? `${practiceValidation.value.items.length} package(s) saved & published to built-in catalog.`
+          : `${practiceValidation.value.items.length} package(s) saved.`,
+      )
     }
     editingPackageId.value = null
+    syncImportToBuiltin.value = false
     await refreshLists()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal menyimpan hasil import.').message)
+    toast.error(parseApiError(e, 'Failed to save imported package.').message)
   } finally {
     savingImport.value = false
   }
@@ -242,16 +269,16 @@ function onJsonDrop(e: DragEvent) {
 
 function loadValidSample() {
   editingPackageId.value = null
-  const cCode = selectedCourse.value?.code ?? 'UMUM'
-  const cSlug = selectedCourse.value?.slug ?? 'umum'
+  const cCode = selectedCourse.value?.code ?? 'GENERAL'
+  const cSlug = selectedCourse.value?.slug ?? 'general'
   const sample = {
-    id: `${cSlug}-${selectedSection.value}-contoh-import`,
+    id: `${cSlug}-${selectedSection.value}-sample-import`,
     course: cCode,
     section: selectedSection.value,
-    title: `${coursesStore.sectionLabel(cCode, selectedSection.value)} ${cCode} — Paket Latihan Hasil Import`,
-    description: 'Contoh paket latihan valid berisi ketiga tipe soal (Fill-in-Group, Pilihan Ganda, Benar/Salah).',
+    title: `${coursesStore.sectionLabel(cCode, selectedSection.value)} ${cCode} — Sample Imported Set`,
+    description: 'Valid sample package containing Fill-in-the-Blank, Multiple Choice, and True/False questions.',
     suggestedMinutes: 30,
-    topics: ['Normalisasi', 'Desain Sistem'],
+    topics: ['Normalization', 'System Design'],
     difficulty: 'medium',
     allowOpenBook: false,
     questions: [
@@ -259,10 +286,10 @@ function loadValidSample() {
         id: 'q1',
         type: 'fill_in_group',
         points: 20,
-        topic: 'Normalisasi',
+        topic: 'Normalization',
         difficulty: 'medium',
-        stem: 'Sebuah layanan memproses $N = 120$ permintaan dalam $t = 4$ detik dengan ukuran payload rata-rata $2.5$ KB.',
-        template: '- Throughput rata-rata $\\lambda$ = {{tp}}\n- Bentuk normal yang menghilangkan dependensi transitif adalah {{nf}}.',
+        stem: 'A service processes $N = 120$ requests in $t = 4$ seconds with an average payload of $2.5$ KB.',
+        template: '- Average throughput $\\lambda$ = {{tp}}\n- The normal form that eliminates transitive dependencies is {{nf}}.',
         blanks: [
           { id: 'tp', inputType: 'number', answer: 30, decimals: 1, unit: 'req/s', weight: 1 },
           {
@@ -277,34 +304,34 @@ function loadValidSample() {
             weight: 1,
           },
         ],
-        explanation: 'Throughput $= 120 / 4 = 30$ req/s dan 3NF menghilangkan ketergantungan transitif atribut non-kunci.',
-        workedSteps: ['Hitung $\\lambda = N / t = 120 / 4 = 30$ req/s.', 'Identifikasi definisi 3NF.'],
+        explanation: 'Throughput $= 120 / 4 = 30$ req/s, and 3NF removes transitive dependencies on non-key attributes.',
+        workedSteps: ['Compute $\\lambda = N / t = 120 / 4 = 30$ req/s.', 'Apply the definition of 3NF.'],
       },
       {
         id: 'q2',
         type: 'multiple_choice',
         points: 15,
-        topic: 'Desain Sistem',
+        topic: 'System Design',
         difficulty: 'easy',
-        stem: 'Diagram UML manakah yang paling tepat untuk memodelkan urutan pesan antar objek berdasarkan waktu?',
+        stem: 'Which UML diagram best models the chronological sequence of messages exchanged between objects?',
         options: [
           { id: 'a', text: 'Sequence Diagram' },
           { id: 'b', text: 'Use Case Diagram' },
           { id: 'c', text: 'Deployment Diagram' },
         ],
         correctOptionIds: ['a'],
-        explanation: 'Sequence Diagram menonjolkan urutan kronologis pesan antar lifeline.',
+        explanation: 'A Sequence Diagram highlights the time-ordered flow of messages across lifelines.',
       },
       {
         id: 'q3',
         type: 'true_false',
         points: 15,
-        topic: 'Normalisasi',
+        topic: 'Normalization',
         difficulty: 'easy',
-        stem: 'Sebuah tabel yang sudah memenuhi **1NF** otomatis sudah bebas dari *partial dependency* dan *transitive dependency*.',
+        stem: 'A table that satisfies **1NF** is automatically free from *partial* and *transitive dependencies*.',
         correctAnswer: false,
-        referenceReason: 'Salah. 1NF hanya menjamin nilai atribut atomik; partial dependency dihilangkan di 2NF dan transitive dependency di 3NF.',
-        explanation: 'Normalisasi berlangsung bertahap dari 1NF → 2NF → 3NF → BCNF.',
+        referenceReason: 'False. 1NF only guarantees atomic values; partial dependencies are removed in 2NF and transitive dependencies in 3NF.',
+        explanation: 'Normalization progresses incrementally from 1NF → 2NF → 3NF → BCNF.',
       },
     ],
   }
@@ -315,21 +342,21 @@ function loadValidSample() {
 function loadInvalidSample() {
   editingPackageId.value = null
   const invalid = {
-    id: 'contoh-error-validasi',
-    course: selectedCourse.value?.code ?? 'UMUM',
+    id: 'validation-error-sample',
+    course: selectedCourse.value?.code ?? 'GENERAL',
     section: selectedSection.value,
-    title: 'Paket Uji Validasi Error',
-    description: 'Sengaja memuat 3 kesalahan skema untuk menguji pesan error spesifik.',
+    title: 'Validation Error Demo Set',
+    description: 'Intentionally contains 3 schema mistakes to demonstrate specific error reporting.',
     suggestedMinutes: 30,
-    topics: ['Uji Validasi'],
+    topics: ['Validation Demo'],
     difficulty: 'medium',
     questions: [
       {
         id: 'q3',
         type: 'fill_in_group',
         points: 15,
-        stem: 'Uji token di dalam delimiter LaTeX dan opsi radio kurang dari 2.',
-        template: 'Bobot baru $w = {{w11}}$ dengan aktivasi {{act2}} dan variabel tak dikenal {{x1}}.',
+        stem: 'Demonstrates a blank token inside LaTeX delimiters and a radio blank with fewer than 2 options.',
+        template: 'New weight $w = {{w11}}$ with activation {{act2}} and unknown variable {{x1}}.',
         blanks: [
           { id: 'w11', inputType: 'number', answer: 0.5 },
           {
@@ -349,18 +376,18 @@ function loadInvalidSample() {
 async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(generatedPrompt.value)
-    toast.success('Prompt untuk AI disalin ke clipboard.')
+    toast.success('AI prompt copied to clipboard.')
   } catch {
-    toast.error('Gagal menyalin prompt ke clipboard.')
+    toast.error('Failed to copy prompt to clipboard.')
   }
 }
 
 async function copyAssetRef(refStr: string) {
   try {
     await navigator.clipboard.writeText(refStr)
-    toast.success(`Disalin: ${refStr}`)
+    toast.success(`Copied: ${refStr}`)
   } catch {
-    toast.error('Gagal menyalin referensi aset.')
+    toast.error('Failed to copy asset reference.')
   }
 }
 
@@ -368,16 +395,21 @@ async function uploadImageFiles(files: FileList | null | undefined) {
   if (!files || files.length === 0) return
   uploadingAsset.value = true
   try {
+    const asBuiltin = isOwner.value && uploadAssetAsBuiltin.value
     for (const file of Array.from(files)) {
       const preferred = files.length === 1 ? customAssetName.value.trim() : ''
-      const saved = await studyHubApi.uploadAsset(file, preferred || undefined)
-      toast.success(`Aset "${saved.name}" tersimpan (${saved.reference}).`)
+      const saved = await studyHubApi.uploadAsset(file, preferred || undefined, asBuiltin)
+      toast.success(
+        asBuiltin
+          ? `Built-in asset "${saved.name}" uploaded (${saved.reference}).`
+          : `Asset "${saved.name}" uploaded (${saved.reference}).`,
+      )
     }
     customAssetName.value = ''
     assets.value = await studyHubApi.listAssets()
     if (jsonText.value.trim()) runValidation()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mengunggah gambar.').message)
+    toast.error(parseApiError(e, 'Failed to upload image.').message)
   } finally {
     uploadingAsset.value = false
   }
@@ -395,10 +427,14 @@ function onAssetDrop(e: DragEvent) {
 }
 
 async function editPackage(pkgSummary: PackageSummary) {
+  if (pkgSummary.builtIn && !isOwner.value) {
+    toast.error('Built-in practice packages are read-only and can only be edited by the owner.')
+    return
+  }
   try {
     const full = await studyHubApi.getPackage(pkgSummary.id)
     selectedCourseCode.value = full.course
-    selectedSection.value = full.section === 'uas' ? 'uas' : 'kuis'
+    selectedSection.value = full.section
     overrideTarget.value = false
     editingPackageId.value = full.id
     const editable = {
@@ -417,14 +453,15 @@ async function editPackage(pkgSummary: PackageSummary) {
     jsonText.value = JSON.stringify(editable, null, 2)
     activeTab.value = 'import'
     runValidation()
-    toast.success(`Memuat "${full.title}" ke editor JSON.`)
+    toast.success(`Loaded "${full.title}" into the JSON editor.`)
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal memuat detail paket.').message)
+    toast.error(parseApiError(e, 'Failed to load package details.').message)
   }
 }
 
-function askDelete(kind: 'package' | 'asset', id: string, label: string) {
-  deleteTarget.value = { kind, id, label }
+function askDelete(kind: 'package' | 'asset', id: string, label: string, builtIn = false) {
+  deleteTarget.value = { kind, id, label, builtIn }
+  deleteAlsoFromBuiltin.value = false
   deleteModalOpen.value = true
 }
 
@@ -433,16 +470,22 @@ async function confirmDelete() {
   deleting.value = true
   try {
     if (deleteTarget.value.kind === 'package') {
-      await studyHubApi.deletePackage(deleteTarget.value.id)
+      const syncBuiltin = isOwner.value && deleteAlsoFromBuiltin.value
+      await studyHubApi.deletePackage(deleteTarget.value.id, syncBuiltin)
+      toast.success(
+        syncBuiltin
+          ? `Deleted "${deleteTarget.value.label}" (including built-in catalog).`
+          : `Deleted "${deleteTarget.value.label}".`,
+      )
     } else {
-      await studyHubApi.deleteAsset(deleteTarget.value.id)
+      await studyHubApi.deleteAsset(deleteTarget.value.id, Boolean(deleteTarget.value.builtIn))
+      toast.success(`Deleted "${deleteTarget.value.label}".`)
     }
-    toast.success(`"${deleteTarget.value.label}" dihapus.`)
     deleteModalOpen.value = false
     deleteTarget.value = null
     await refreshLists()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal menghapus item.').message)
+    toast.error(parseApiError(e, 'Failed to delete item.').message)
   } finally {
     deleting.value = false
   }
@@ -459,22 +502,22 @@ function openCreatedPackage(pkg: Package) {
 </script>
 
 <template>
-  <PageHeader title="Import" />
+  <PageHeader title="Import & Manage" subtitle="Import practice JSON sets, generate AI prompts, and manage your image assets." />
 
-  <TabBar v-model="activeTab" :tabs="TABS" label="Bagian Import" />
+  <TabBar v-model="activeTab" :tabs="TABS" label="Import sections" />
 
   <!-- TAB 1: IMPORT JSON -->
   <div v-if="activeTab === 'import'" class="stack">
     <section class="panel card">
       <div class="target-grid">
-        <SelectField v-model="selectedCourseCode" label="Mata kuliah" :options="COURSE_OPTIONS" />
+        <SelectField v-model="selectedCourseCode" label="Course" :options="COURSE_OPTIONS" />
         <SelectField v-model="selectedSection" label="Section" :options="availableSections" />
       </div>
 
       <label class="inline-check">
         <input v-model="overrideTarget" type="checkbox" class="selection-checkbox" />
         <span>
-          Timpa target ke <strong>{{ selectedCourse?.code ?? 'UMUM' }} · {{ coursesStore.sectionLabel(selectedCourse?.code, selectedSection) }}</strong>
+          Override target to <strong>{{ selectedCourse?.code ?? 'GENERAL' }} · {{ coursesStore.sectionLabel(selectedCourse?.code, selectedSection) }}</strong>
         </span>
       </label>
 
@@ -487,7 +530,7 @@ function openCreatedPackage(pkg: Package) {
       >
         <FileJson :size="24" :stroke-width="1.75" aria-hidden="true" />
         <div>
-          <p class="t-label">Tarik file <code>.json</code> ke sini</p>
+          <p class="t-label">Drop a <code>.json</code> file here</p>
         </div>
         <input
           ref="fileInputRef"
@@ -497,17 +540,17 @@ function openCreatedPackage(pkg: Package) {
           @change="onJsonFileChange"
         />
         <AppButton size="sm" variant="secondary" :icon="Upload" @click="fileInputRef?.click()">
-          Pilih .json
+          Choose .json
         </AppButton>
       </div>
 
       <div class="editor-head">
         <label for="import-json-area" class="t-label">
-          {{ editingPackageId ? `Edit (${editingPackageId})` : 'JSON' }}
+          {{ editingPackageId ? `Editing (${editingPackageId})` : 'JSON Payload' }}
         </label>
         <div class="editor-tools">
-          <button type="button" class="link-btn" @click="loadValidSample">Contoh valid</button>
-          <button type="button" class="link-btn" @click="loadInvalidSample">Contoh error</button>
+          <button type="button" class="link-btn" @click="loadValidSample">Valid sample</button>
+          <button type="button" class="link-btn" @click="loadInvalidSample">Error sample</button>
           <button
             v-if="jsonText"
             type="button"
@@ -520,7 +563,7 @@ function openCreatedPackage(pkg: Package) {
               }
             "
           >
-            Bersihkan
+            Clear
           </button>
         </div>
       </div>
@@ -530,34 +573,45 @@ function openCreatedPackage(pkg: Package) {
         v-model="jsonText"
         rows="12"
         class="json-area"
-        placeholder="Tempel JSON paket soal di sini…"
+        placeholder="Paste your practice package JSON here…"
       />
+
+      <label v-if="isOwner" class="owner-sync-check">
+        <input v-model="syncImportToBuiltin" type="checkbox" class="selection-checkbox" />
+        <span>
+          {{
+            editingPackageId
+              ? 'Also update this package in the Built-in Catalog'
+              : 'Also publish this package to the Built-in Catalog'
+          }}
+        </span>
+      </label>
 
       <div class="editor-actions">
         <AppButton variant="secondary" :icon="CheckCircle2" :disabled="!jsonText.trim()" @click="runValidation">
-          Validasi &amp; Preview
+          Validate &amp; Preview
         </AppButton>
         <AppButton
           :icon="Save"
           :disabled="!canSave"
           :loading="savingImport"
-          loading-text="Menyimpan…"
+          loading-text="Saving…"
           @click="saveImport"
         >
-          {{ editingPackageId ? 'Simpan Perubahan' : 'Simpan' }}
+          {{ editingPackageId ? 'Save Changes' : 'Save' }}
         </AppButton>
       </div>
     </section>
 
     <!-- Validation Errors -->
-    <AppAlert v-if="activeErrors.length > 0" tone="error" :title="`${activeErrors.length} kesalahan validasi`">
+    <AppAlert v-if="activeErrors.length > 0" tone="error" :title="`${activeErrors.length} validation error(s)`">
       <ul class="err-list">
         <li v-for="(err, idx) in activeErrors" :key="idx">{{ err }}</li>
       </ul>
     </AppAlert>
 
     <!-- Validation Warnings -->
-    <AppAlert v-if="activeWarnings.length > 0" tone="warning" title="Peringatan aset">
+    <AppAlert v-if="activeWarnings.length > 0" tone="warning" title="Asset warnings">
       <ul class="err-list">
         <li v-for="(w, idx) in activeWarnings" :key="idx">{{ w }}</li>
       </ul>
@@ -565,30 +619,30 @@ function openCreatedPackage(pkg: Package) {
 
     <!-- Preview Practice Packages -->
     <template v-if="practiceValidation?.valid">
-      <AppAlert tone="success" :title="`${practiceValidation.items.length} paket valid — siap disimpan`" />
+      <AppAlert tone="success" :title="`${practiceValidation.items.length} valid package(s) — ready to save`" />
 
       <article v-for="pkg in practiceValidation.items" :key="pkg.id" class="panel card">
         <header class="prev-head">
           <div>
             <div class="prev-tags">
               <AppBadge tone="info" :label="`${pkg.course} · ${pkg.section.toUpperCase()}`" />
-              <AppBadge tone="outline" :label="`${pkg.questions.length} soal`" />
-              <AppBadge tone="outline" :label="`${pkg.suggestedMinutes} menit`" />
+              <AppBadge tone="outline" :label="`${pkg.questions.length} Qs`" />
+              <AppBadge tone="outline" :label="`${pkg.suggestedMinutes} min`" />
             </div>
             <h2 class="t-h4">{{ pkg.title }}</h2>
             <p class="t-body-sm t-secondary">{{ pkg.description }}</p>
           </div>
           <AppButton size="sm" variant="tertiary" @click="openCreatedPackage(pkg)">
-            Buka setelah simpan
+            Open after saving
           </AppButton>
         </header>
 
         <div class="prev-list">
           <div v-for="(q, qi) in pkg.questions" :key="q.id" class="prev-q">
             <div class="prev-q__head">
-              <strong>Soal {{ qi + 1 }} ({{ q.id }})</strong>
+              <strong>Question {{ qi + 1 }} ({{ q.id }})</strong>
               <AppBadge tone="info" :label="QUESTION_TYPE_LABEL[q.type]" />
-              <span class="t-caption t-secondary">{{ angka(q.points) }} poin</span>
+              <span class="t-caption t-secondary">{{ angka(q.points) }} pts</span>
             </div>
             <RichContent :content="q.stem" />
             <MediaViewer v-for="(m, mi) in q.media ?? []" :key="mi" :media="m" />
@@ -605,17 +659,17 @@ function openCreatedPackage(pkg: Package) {
             </ul>
 
             <div v-else-if="q.type === 'true_false'" class="prev-tf">
-              <p>Kunci: <strong>{{ q.correctAnswer ? 'Benar' : 'Salah' }}</strong></p>
-              <p class="t-body-sm t-secondary">Alasan referensi: {{ q.referenceReason }}</p>
+              <p>Answer key: <strong>{{ q.correctAnswer ? 'True' : 'False' }}</strong></p>
+              <p class="t-body-sm t-secondary">Reference reason: {{ q.referenceReason }}</p>
             </div>
 
             <div v-else-if="q.type === 'essay'" class="prev-tf">
-              <p><strong>Esai</strong></p>
+              <p><strong>Essay</strong></p>
               <RichContent :content="q.referenceAnswer" />
             </div>
 
             <div v-else class="prev-fig">
-              <p class="t-caption t-secondary">{{ q.blanks.length }} kotak isian:</p>
+              <p class="t-caption t-secondary">{{ q.blanks.length }} blank(s):</p>
               <div class="prev-blanks">
                 <span v-for="b in q.blanks" :key="b.id" class="blank-chip">
                   <code>{{ b.id }}</code> ({{ b.inputType }}) = <strong>{{ Array.isArray(b.answer) ? b.answer.join('/') : b.answer }}</strong>
@@ -635,40 +689,40 @@ function openCreatedPackage(pkg: Package) {
       <div class="card-head-row">
         <h2 class="t-h4">
           <Sparkles :size="18" :stroke-width="1.75" aria-hidden="true" />
-          Prompt AI
+          AI Prompt Builder
         </h2>
-        <AppButton :icon="Copy" @click="copyPrompt">Salin Prompt</AppButton>
+        <AppButton :icon="Copy" @click="copyPrompt">Copy Prompt</AppButton>
       </div>
 
       <div class="target-grid">
-        <SelectField v-model="selectedCourseCode" label="Mata kuliah" :options="COURSE_OPTIONS" />
+        <SelectField v-model="selectedCourseCode" label="Course" :options="COURSE_OPTIONS" />
         <SelectField v-model="selectedSection" label="Section" :options="availableSections" />
       </div>
 
       <div class="target-grid">
         <TextField
           v-model="promptForm.topics"
-          label="Topik materi"
-          placeholder="cth. Backpropagation, Softmax, Regularisasi"
+          label="Topics"
+          placeholder="e.g., Backpropagation, Softmax, Regularization"
         />
-        <SelectField v-model="promptForm.difficulty" label="Kesulitan" :options="DIFF_OPTIONS" />
+        <SelectField v-model="promptForm.difficulty" label="Difficulty" :options="DIFF_OPTIONS" />
       </div>
 
       <div class="num-grid">
         <label class="num-field">
-          <span class="t-label">Isian Singkat</span>
+          <span class="t-label">Fill in the Blank</span>
           <input v-model.number="promptForm.figCount" type="number" min="0" max="20" class="num-input" />
         </label>
         <label class="num-field">
-          <span class="t-label">Pilihan Ganda</span>
+          <span class="t-label">Multiple Choice</span>
           <input v-model.number="promptForm.mcCount" type="number" min="0" max="30" class="num-input" />
         </label>
         <label class="num-field">
-          <span class="t-label">Benar/Salah</span>
+          <span class="t-label">True / False</span>
           <input v-model.number="promptForm.tfCount" type="number" min="0" max="20" class="num-input" />
         </label>
         <label class="num-field">
-          <span class="t-label">Durasi (menit)</span>
+          <span class="t-label">Duration (min)</span>
           <input v-model.number="promptForm.suggestedMinutes" type="number" min="5" max="300" class="num-input" />
         </label>
       </div>
@@ -695,16 +749,21 @@ function openCreatedPackage(pkg: Package) {
   <!-- TAB 3: IMAGE ASSETS -->
   <div v-else-if="activeTab === 'assets'" class="stack">
     <section class="panel card">
-      <h2 class="t-h4">Aset Gambar</h2>
+      <h2 class="t-h4">Image Assets</h2>
       <p class="t-body-sm t-secondary">
-        Rujuk di JSON dengan <code>asset:&lt;nama&gt;</code>.
+        Reference uploaded images inside JSON packages using <code>asset:&lt;name&gt;</code>. Your personal uploads are isolated to your account.
       </p>
 
       <TextField
         v-model="customAssetName"
-        label="Nama aset (opsional)"
-        placeholder="cth. topologi-vlan.png"
+        label="Custom asset name (optional)"
+        placeholder="e.g., vlan-topology.png"
       />
+
+      <label v-if="isOwner" class="owner-sync-check">
+        <input v-model="uploadAssetAsBuiltin" type="checkbox" class="selection-checkbox" />
+        <span>Upload as a Built-in Asset (protected &amp; shared with all built-in packages)</span>
+      </label>
 
       <div
         class="dropzone"
@@ -715,8 +774,8 @@ function openCreatedPackage(pkg: Package) {
       >
         <ImagePlus :size="26" :stroke-width="1.75" aria-hidden="true" />
         <div>
-          <p class="t-label">Tarik gambar ke sini</p>
-          <p class="t-caption t-secondary">PNG / JPG / WEBP / SVG · maks 10 MB</p>
+          <p class="t-label">Drop images here</p>
+          <p class="t-caption t-secondary">PNG / JPG / WEBP / SVG · max 10 MB</p>
         </div>
         <input
           ref="assetInputRef"
@@ -730,16 +789,16 @@ function openCreatedPackage(pkg: Package) {
           size="sm"
           :icon="Upload"
           :loading="uploadingAsset"
-          loading-text="Mengunggah…"
+          loading-text="Uploading…"
           @click="assetInputRef?.click()"
         >
-          Pilih Gambar
+          Choose Images
         </AppButton>
       </div>
     </section>
 
     <section v-if="assets.length === 0" class="panel">
-      <EmptyState :icon="ImagePlus" title="Belum ada aset gambar" />
+      <EmptyState :icon="ImagePlus" title="No image assets yet" />
     </section>
 
     <div v-else class="asset-grid">
@@ -748,7 +807,10 @@ function openCreatedPackage(pkg: Package) {
           <img :src="asset.url" :alt="asset.name" loading="lazy" />
         </div>
         <div class="asset-card__info">
-          <p class="asset-card__name">{{ asset.name }}</p>
+          <div class="asset-card__name-row">
+            <p class="asset-card__name">{{ asset.name }}</p>
+            <AppBadge v-if="asset.builtIn" tone="info" label="Built-in" />
+          </div>
           <p class="t-caption t-secondary">
             {{ Math.max(1, Math.round(asset.sizeBytes / 1024)) }} KB · {{ tanggalJam(asset.createdAt) }}
           </p>
@@ -756,15 +818,16 @@ function openCreatedPackage(pkg: Package) {
         </div>
         <div class="asset-card__actions">
           <AppButton size="sm" variant="secondary" :icon="Copy" @click="copyAssetRef(asset.reference)">
-            Salin
+            Copy
           </AppButton>
           <AppButton
+            v-if="!asset.builtIn || isOwner"
             size="sm"
             variant="destructive"
             :icon="Trash2"
-            @click="askDelete('asset', asset.name, asset.name)"
+            @click="askDelete('asset', asset.name, asset.name, asset.builtIn)"
           >
-            Hapus
+            Delete
           </AppButton>
         </div>
       </article>
@@ -775,24 +838,31 @@ function openCreatedPackage(pkg: Package) {
   <div v-else class="stack">
     <section class="panel card">
       <div class="card-head-row">
-        <h2 class="t-h4">Paket Latihan ({{ packages.length }})</h2>
+        <h2 class="t-h4">Practice Packages ({{ packages.length }})</h2>
         <AppButton size="sm" variant="secondary" :icon="FileUp" @click="activeTab = 'import'">
           Import
         </AppButton>
       </div>
 
-      <p v-if="loadingManage" class="t-body-sm t-secondary">Memuat daftar…</p>
+      <p v-if="loadingManage" class="t-body-sm t-secondary">Loading packages…</p>
       <ul v-else class="manage-list">
         <li v-for="p in packages" :key="p.id" class="manage-item">
           <div class="manage-item__main">
             <div class="prev-tags">
               <AppBadge tone="outline" :label="`${p.course} · ${p.section.toUpperCase()}`" />
-              <span class="t-caption t-secondary">{{ p.questionCount }} soal · {{ angka(p.totalPoints) }} poin</span>
+              <AppBadge v-if="p.builtIn" tone="info" label="Built-in" />
+              <span class="t-caption t-secondary">{{ p.questionCount }} Qs · {{ angka(p.totalPoints) }} pts</span>
             </div>
             <strong>{{ p.title }}</strong>
           </div>
           <div class="manage-item__actions">
-            <AppButton size="sm" variant="secondary" :icon="Pencil" @click="editPackage(p)">
+            <AppButton
+              v-if="!p.builtIn || isOwner"
+              size="sm"
+              variant="secondary"
+              :icon="Pencil"
+              @click="editPackage(p)"
+            >
               Edit JSON
             </AppButton>
             <AppButton
@@ -801,7 +871,7 @@ function openCreatedPackage(pkg: Package) {
               :icon="Trash2"
               @click="askDelete('package', p.id, p.title)"
             >
-              Hapus
+              Delete
             </AppButton>
           </div>
         </li>
@@ -811,22 +881,45 @@ function openCreatedPackage(pkg: Package) {
 
   <AppModal
     v-model:open="deleteModalOpen"
-    title="Hapus item?"
-    :description="deleteTarget ? `Hapus permanen &quot;${deleteTarget.label}&quot;?` : ''"
+    title="Delete item?"
+    :description="deleteTarget ? `Permanently delete &quot;${deleteTarget.label}&quot;?` : ''"
     :busy="deleting"
   >
+    <label v-if="isOwner && deleteTarget?.kind === 'package'" class="owner-sync-check">
+      <input v-model="deleteAlsoFromBuiltin" type="checkbox" class="selection-checkbox" />
+      <span>Also remove this package from the Built-in Catalog</span>
+    </label>
     <template #footer>
       <AppButton variant="secondary" :disabled="deleting" @click="deleteModalOpen = false">
-        Batal
+        Cancel
       </AppButton>
-      <AppButton variant="destructive" :loading="deleting" loading-text="Menghapus…" @click="confirmDelete">
-        Ya, Hapus
+      <AppButton variant="destructive" :loading="deleting" loading-text="Deleting…" @click="confirmDelete">
+        Delete
       </AppButton>
     </template>
   </AppModal>
 </template>
 
 <style scoped>
+.owner-sync-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.asset-card__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
 .stack {
   display: flex;
   flex-direction: column;

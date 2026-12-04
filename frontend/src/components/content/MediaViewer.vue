@@ -3,10 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { ImageOff, Maximize2 } from 'lucide-vue-next'
 import type { Media } from '@/schemas/media.schema'
 import { sanitizeSvg } from '@/domain/markdown'
+import { useAuthStore } from '@/stores/auth'
 import MediaLightbox from './MediaLightbox.vue'
 
 let mermaidReady = false
 let mermaidCounter = 0
+
+const auth = useAuthStore()
 
 const props = withDefaults(defineProps<{ media: Media; printable?: boolean }>(), {
   printable: false,
@@ -30,7 +33,10 @@ const resolvedImageSrc = computed(() => {
   const raw = props.media.src.trim()
   if (raw.startsWith('asset:')) {
     const name = raw.slice('asset:'.length).trim()
-    return `/api/assets/${encodeURIComponent(name)}`
+    const uid = auth.user?.id
+    return uid
+      ? `/api/assets/${encodeURIComponent(name)}?u=${encodeURIComponent(uid)}`
+      : `/api/assets/${encodeURIComponent(name)}`
   }
   return raw
 })
@@ -67,7 +73,7 @@ async function renderMermaid() {
     const { svg } = await mermaid.render(id, props.media.code)
     mermaidSvg.value = sanitizeSvg(svg)
   } catch (e) {
-    mermaidError.value = e instanceof Error ? e.message : 'Diagram Mermaid gagal dirender.'
+    mermaidError.value = e instanceof Error ? e.message : 'Failed to render Mermaid diagram.'
   } finally {
     markReady()
   }
@@ -102,7 +108,7 @@ watch(
     <div v-if="media.kind === 'image'" class="media__frame">
       <div v-if="imageFailed || !resolvedImageSrc" class="media__fallback" role="img" :aria-label="media.alt">
         <ImageOff :size="28" :stroke-width="1.75" aria-hidden="true" />
-        <p class="media__fallback-title">Gambar tidak dapat dimuat</p>
+        <p class="media__fallback-title">Could not load image</p>
         <p class="media__fallback-alt">{{ media.alt }}</p>
       </div>
       <div v-else-if="printable" class="media__print-box">
@@ -119,7 +125,7 @@ watch(
         v-else
         type="button"
         class="media__trigger"
-        :aria-label="`Perbesar gambar: ${media.alt}`"
+        :aria-label="`Enlarge image: ${media.alt}`"
         @click="lightboxOpen = true"
       >
         <img
@@ -131,7 +137,7 @@ watch(
           @error="onImageError"
         />
         <span class="media__zoom-hint" aria-hidden="true">
-          <Maximize2 :size="14" :stroke-width="2" /> Perbesar
+          <Maximize2 :size="14" :stroke-width="2" /> Zoom
         </span>
       </button>
     </div>
@@ -145,13 +151,13 @@ watch(
         v-else-if="inlineSvg"
         type="button"
         class="media__trigger"
-        :aria-label="`Perbesar diagram: ${media.alt}`"
+        :aria-label="`Enlarge diagram: ${media.alt}`"
         @click="lightboxOpen = true"
       >
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div class="media__svg" role="img" :aria-label="media.alt" v-html="inlineSvg" />
         <span class="media__zoom-hint" aria-hidden="true">
-          <Maximize2 :size="14" :stroke-width="2" /> Perbesar
+          <Maximize2 :size="14" :stroke-width="2" /> Zoom
         </span>
       </button>
     </div>
@@ -159,7 +165,7 @@ watch(
     <div v-else class="media__frame">
       <div v-if="mermaidError" class="media__fallback" role="img" :aria-label="media.alt">
         <ImageOff :size="24" :stroke-width="1.75" aria-hidden="true" />
-        <p class="media__fallback-title">Diagram Mermaid gagal dirender</p>
+        <p class="media__fallback-title">Failed to render Mermaid diagram</p>
         <p class="media__fallback-alt">{{ media.alt }}</p>
       </div>
       <div v-else-if="printable && mermaidSvg" class="media__print-box">
@@ -170,16 +176,16 @@ watch(
         v-else-if="mermaidSvg"
         type="button"
         class="media__trigger"
-        :aria-label="`Perbesar diagram: ${media.alt}`"
+        :aria-label="`Enlarge diagram: ${media.alt}`"
         @click="lightboxOpen = true"
       >
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div class="media__svg" role="img" :aria-label="media.alt" v-html="mermaidSvg" />
         <span class="media__zoom-hint" aria-hidden="true">
-          <Maximize2 :size="14" :stroke-width="2" /> Perbesar
+          <Maximize2 :size="14" :stroke-width="2" /> Zoom
         </span>
       </button>
-      <div v-else class="media__loading">Merender diagram…</div>
+      <div v-else class="media__loading">Rendering diagram…</div>
     </div>
 
     <figcaption v-if="media.caption" class="media__caption">{{ media.caption }}</figcaption>

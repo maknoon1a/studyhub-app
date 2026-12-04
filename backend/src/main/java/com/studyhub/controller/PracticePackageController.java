@@ -36,19 +36,26 @@ public class PracticePackageController {
 	}
 
 	@PostMapping("/import")
-	public BaseResponse<List<PackageDto>> importPackages(@RequestBody List<PackageDto> packages) {
-		List<PackageDto> saved = service.importPackages(packages);
-		return BaseResponse.created(saved.size() + " paket berhasil disimpan", saved);
+	public BaseResponse<List<PackageDto>> importPackages(
+			@RequestBody List<PackageDto> packages,
+			@RequestParam(value = "syncToBuiltin", defaultValue = "false") boolean syncToBuiltin) {
+		List<PackageDto> saved = service.importPackages(packages, syncToBuiltin);
+		return BaseResponse.created(saved.size() + " package(s) saved.", saved);
 	}
 
 	@PutMapping("/{id}")
-	public BaseResponse<PackageDto> update(@PathVariable String id, @RequestBody PackageDto dto) {
-		return BaseResponse.ok("Paket diperbarui", service.update(id, dto));
+	public BaseResponse<PackageDto> update(
+			@PathVariable String id,
+			@RequestBody PackageDto dto,
+			@RequestParam(value = "syncToBuiltin", defaultValue = "false") boolean syncToBuiltin) {
+		return BaseResponse.ok("Package updated.", service.update(id, dto, syncToBuiltin));
 	}
 
 	@DeleteMapping("/{id}")
-	public BaseResponse<Void> delete(@PathVariable String id) {
-		service.delete(id);
-		return BaseResponse.ok("Paket dihapus", null);
+	public BaseResponse<Void> delete(
+			@PathVariable String id,
+			@RequestParam(value = "syncToBuiltin", defaultValue = "false") boolean syncToBuiltin) {
+		service.delete(id, syncToBuiltin);
+		return BaseResponse.ok("Package deleted.", null);
 	}
 }

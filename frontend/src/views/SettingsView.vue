@@ -1,22 +1,31 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   BookOpen,
   CalendarClock,
+  Check,
   DatabaseBackup,
   Download,
   Eye,
   EyeOff,
+  PackagePlus,
   Pencil,
   Plus,
   RotateCcw,
   Save,
+  Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-vue-next'
 import type { CourseConfig } from '@/config/courses.config'
-import { studyHubApi, type ExamDateItem } from '@/api/studyHub'
+import {
+  studyHubApi,
+  type BuiltinCourseCatalogItem,
+  type ExamDateItem,
+} from '@/api/studyHub'
+import { useAuthStore } from '@/stores/auth'
 import { useCoursesStore } from '@/stores/courses'
 import { useToast } from '@/composables/useToast'
 import { parseApiError } from '@/utils/apiError'
@@ -30,8 +39,14 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import SelectField from '@/components/ui/SelectField.vue'
 import TextField from '@/components/ui/TextField.vue'
 
+const route = useRoute()
+const router = useRouter()
 const toast = useToast()
+const auth = useAuthStore()
 const coursesStore = useCoursesStore()
+const isOwner = computed(() => Boolean(auth.user?.owner))
+const syncCourseToBuiltin = ref(false)
+const removingBuiltinCode = ref<string | null>(null)
 
 const loading = ref(true)
 const exporting = ref(false)
@@ -39,18 +54,24 @@ const restoring = ref(false)
 const resetting = ref(false)
 const savingDates = ref(false)
 
-// Course Management (Add / Edit / Activate-Deactivate — NO DELETE)
+// Course Management (Add / Edit / Activate-Deactivate / Delete enrolled) + Built-in Catalog
 const courseModalOpen = ref(false)
+const courseModalTab = ref<'builtin' | 'custom'>('builtin')
+const builtinCatalog = ref<BuiltinCourseCatalogItem[]>([])
+const installingBuiltin = ref<string | null>(null)
 const savingCourse = ref(false)
 const togglingCourseId = ref<string | null>(null)
+const deleteCourseTarget = ref<CourseConfig | null>(null)
+const deleteCourseModalOpen = ref(false)
+const deletingCourse = ref(false)
 const editingCourseId = ref<string | null>(null)
 const courseFormError = ref('')
 const courseForm = reactive({
   code: '',
   name: '',
   sections: [
-    { id: 'latihan-scele', label: 'Latihan SCELE' },
-    { id: 'latihan-slide', label: 'Latihan Slide' },
+    { id: 'practice', label: 'Practice' },
+    { id: 'review', label: 'Review' },
   ] as { id: string; label: string }[],
 })
 const newSectionLabel = ref('')
@@ -63,14 +84,16 @@ function slugifySection(label: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-function openCreateCourse() {
+function openCreateCourse(tab: 'builtin' | 'custom' = 'builtin') {
   editingCourseId.value = null
+  courseModalTab.value = tab
+  syncCourseToBuiltin.value = false
   courseFormError.value = ''
   courseForm.code = ''
   courseForm.name = ''
   courseForm.sections = [
-    { id: 'latihan-scele', label: 'Latihan SCELE' },
-    { id: 'latihan-slide', label: 'Latihan Slide' },
+    { id: 'practice', label: 'Practice' },
+    { id: 'review', label: 'Review' },
   ]
   newSectionLabel.value = ''
   courseModalOpen.value = true
@@ -78,6 +101,8 @@ function openCreateCourse() {
 
 function openEditCourse(c: CourseConfig) {
   editingCourseId.value = c.id
+  courseModalTab.value = 'custom'
+  syncCourseToBuiltin.value = Boolean(c.inBuiltin)
   courseFormError.value = ''
   courseForm.code = c.code
   courseForm.name = c.name
@@ -86,13 +111,76 @@ function openEditCourse(c: CourseConfig) {
   courseModalOpen.value = true
 }
 
+async function removeCourseFromBuiltin(c: CourseConfig) {
+  if (removingBuiltinCode.value) return
+  removingBuiltinCode.value = c.code
+  try {
+    await studyHubApi.removeBuiltinCourse(c.code)
+    await Promise.all([coursesStore.load(true), refreshBuiltins()])
+    toast.success(`Removed ${c.code} from the built-in catalog. Your personal data was kept.`)
+  } catch (e) {
+    toast.error(parseApiError(e, 'Failed to remove course from the built-in catalog.').message)
+  } finally {
+    removingBuiltinCode.value = null
+  }
+}
+
+function askDeleteCourse(c: CourseConfig) {
+  deleteCourseTarget.value = c
+  deleteCourseModalOpen.value = true
+}
+
+async function confirmDeleteCourse() {
+  const target = deleteCourseTarget.value
+  if (!target || deletingCourse.value) return
+  deletingCourse.value = true
+  try {
+    await coursesStore.deleteCourse(target.id)
+    await refreshBuiltins()
+    deleteCourseModalOpen.value = false
+    deleteCourseTarget.value = null
+    toast.success(`Removed ${target.code} from your account. Built-in packages remain untouched.`)
+  } catch (e) {
+    toast.error(parseApiError(e, 'Failed to delete course.').message)
+  } finally {
+    deletingCourse.value = false
+  }
+}
+
+async function refreshBuiltins() {
+  try {
+    builtinCatalog.value = await studyHubApi.listBuiltinCourses()
+  } catch {
+    // non-fatal
+  }
+}
+
+async function installBuiltins(codes?: string[]) {
+  const key = codes && codes.length === 1 ? codes[0]! : '__ALL__'
+  if (installingBuiltin.value) return
+  installingBuiltin.value = key
+  try {
+    const res = await studyHubApi.installBuiltins(codes)
+    await Promise.all([coursesStore.load(true), refreshBuiltins()])
+    const parts: string[] = []
+    if (res.coursesAdded > 0) parts.push(`${res.coursesAdded} course${res.coursesAdded > 1 ? 's' : ''} added`)
+    if (res.coursesActivated > 0) parts.push(`${res.coursesActivated} reactivated`)
+    if (res.packagesAdded > 0) parts.push(`${res.packagesAdded} package${res.packagesAdded > 1 ? 's' : ''} synced`)
+    toast.success(parts.length ? `${parts.join(' · ')}.` : 'All built-in packages are already up to date.')
+  } catch (e) {
+    toast.error(parseApiError(e, 'Failed to install built-in packages.').message)
+  } finally {
+    installingBuiltin.value = null
+  }
+}
+
 function addSectionDraft() {
   const label = newSectionLabel.value.trim()
   if (!label) return
   const id = slugifySection(label)
   if (!id) return
   if (courseForm.sections.some((s) => s.id === id)) {
-    courseFormError.value = `Bagian "${label}" sudah ada.`
+    courseFormError.value = `Section "${label}" already exists.`
     return
   }
   courseFormError.value = ''
@@ -102,7 +190,7 @@ function addSectionDraft() {
 
 function removeSectionDraft(id: string) {
   if (courseForm.sections.length <= 1) {
-    courseFormError.value = 'Minimal harus ada 1 bagian subsidebar.'
+    courseFormError.value = 'At least 1 sidebar section is required.'
     return
   }
   courseForm.sections = courseForm.sections.filter((s) => s.id !== id)
@@ -113,29 +201,44 @@ async function saveCourse() {
   const code = courseForm.code.trim().toUpperCase()
   const name = courseForm.name.trim()
   if (!code || !name) {
-    courseFormError.value = 'Kode dan nama mata kuliah wajib diisi.'
+    courseFormError.value = 'Course code and full name are required.'
     return
   }
   const sections = courseForm.sections
     .map((s) => ({ id: s.id.trim() || slugifySection(s.label), label: s.label.trim() }))
     .filter((s) => s.id && s.label)
   if (!sections.length) {
-    courseFormError.value = 'Minimal harus ada 1 bagian subsidebar.'
+    courseFormError.value = 'At least 1 sidebar section is required.'
     return
   }
 
   savingCourse.value = true
   try {
+    const syncBuiltin = isOwner.value && syncCourseToBuiltin.value
     if (editingCourseId.value) {
-      await coursesStore.updateCourse(editingCourseId.value, { code, name, sections })
-      toast.success(`Mata kuliah ${code} diperbarui.`)
+      await coursesStore.updateCourse(editingCourseId.value, {
+        code,
+        name,
+        sections,
+        syncToBuiltin: syncBuiltin,
+      })
+      toast.success(
+        syncBuiltin
+          ? `Course ${code} updated (including built-in catalog).`
+          : `Course ${code} updated.`,
+      )
     } else {
-      await coursesStore.createCourse({ code, name, sections })
-      toast.success(`Mata kuliah ${code} ditambahkan.`)
+      await coursesStore.createCourse({ code, name, sections, syncToBuiltin: syncBuiltin })
+      toast.success(
+        syncBuiltin
+          ? `Course ${code} created and added to the built-in catalog.`
+          : `Course ${code} created.`,
+      )
     }
+    if (syncBuiltin) await refreshBuiltins()
     courseModalOpen.value = false
   } catch (e) {
-    courseFormError.value = parseApiError(e, 'Gagal menyimpan mata kuliah.').message
+    courseFormError.value = parseApiError(e, 'Failed to save course.').message
   } finally {
     savingCourse.value = false
   }
@@ -148,35 +251,37 @@ async function toggleCourseActive(c: CourseConfig) {
     const updated = await coursesStore.setCourseActive(c.id, !c.active)
     toast.success(
       updated.active
-        ? `${updated.code} diaktifkan kembali di sidebar.`
-        : `${updated.code} dinonaktifkan dari sidebar (soal tetap tersimpan).`,
+        ? `${updated.code} is now visible in your sidebar.`
+        : `${updated.code} hidden from sidebar (your packages and attempts are preserved).`,
     )
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mengubah status mata kuliah.').message)
+    toast.error(parseApiError(e, 'Failed to update course visibility.').message)
   } finally {
     togglingCourseId.value = null
   }
 }
 
 // Exam dates
+const examTypeOptions = [
+  { value: 'Final Exam', label: 'Final Exam (UAS)' },
+  { value: 'Midterm', label: 'Midterm (UTS)' },
+  { value: 'Quiz', label: 'Quiz' },
+  { value: 'Lab Exam', label: 'Lab / Practical' },
+  { value: 'Presentation', label: 'Presentation / Demo' },
+  { value: 'Exam', label: 'Other Exam' },
+]
 const examDates = ref<ExamDateItem[]>([])
 const newExam = reactive({
   course: '',
-  section: '',
+  examType: 'Final Exam',
   label: '',
   date: '',
+  time: '',
+  note: '',
 })
 
 const courseOptions = computed(() =>
   coursesStore.allCourses.map((c) => ({ value: c.code, label: c.code })),
-)
-
-const selectedExamCourse = computed(
-  () => coursesStore.findCourse(newExam.course) ?? coursesStore.allCourses[0],
-)
-
-const sectionOptions = computed(() =>
-  (selectedExamCourse.value?.sections ?? []).map((s) => ({ value: s.id, label: s.label })),
 )
 
 watch(
@@ -184,20 +289,9 @@ watch(
   (list) => {
     if (!newExam.course && list.length > 0) {
       newExam.course = list[0]!.code
-      newExam.section = list[0]!.sections[0]?.id ?? 'latihan-scele'
     }
   },
   { immediate: true },
-)
-
-watch(
-  () => newExam.course,
-  () => {
-    const secs = selectedExamCourse.value?.sections ?? []
-    if (secs.length && !secs.some((s) => s.id === newExam.section)) {
-      newExam.section = secs[0]!.id
-    }
-  },
 )
 
 const restoreInputRef = ref<HTMLInputElement | null>(null)
@@ -216,43 +310,74 @@ const resetModalOpen = ref(false)
 async function loadPrefs() {
   loading.value = true
   try {
-    const [, prefs] = await Promise.all([
+    const [, prefs, builtins] = await Promise.all([
       coursesStore.load(),
       studyHubApi.listPreferences(),
+      studyHubApi.listBuiltinCourses().catch(() => [] as BuiltinCourseCatalogItem[]),
     ])
+    builtinCatalog.value = builtins
     const raw = prefs.exam_dates
     if (Array.isArray(raw)) {
       examDates.value = raw
-        .filter((x): x is ExamDateItem => !!x && typeof x === 'object' && typeof (x as ExamDateItem).date === 'string')
-        .sort((a, b) => a.date.localeCompare(b.date))
+        .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object' && typeof (x as Record<string, unknown>).date === 'string')
+        .map((x) => ({
+          id: String(x.id ?? ''),
+          course: String(x.course ?? '').toUpperCase(),
+          examType: String(x.examType ?? 'Exam'),
+          label: String(x.label ?? ''),
+          date: String(x.date ?? ''),
+          time: x.time ? String(x.time) : undefined,
+          note: x.note ? String(x.note) : undefined,
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
     } else {
       examDates.value = []
     }
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal memuat pengaturan.').message)
+    toast.error(parseApiError(e, 'Failed to load settings.').message)
   } finally {
     loading.value = false
   }
 }
 
-onMounted(loadPrefs)
+onMounted(async () => {
+  await loadPrefs()
+  if (route.query.addCourse === '1') {
+    openCreateCourse('builtin')
+    void router.replace({ name: 'settings' })
+  }
+})
+
+watch(
+  () => route.query.addCourse,
+  (val) => {
+    if (val === '1' && !loading.value) {
+      openCreateCourse('builtin')
+      void router.replace({ name: 'settings' })
+    }
+  },
+)
 
 function addExamDate() {
   if (!newExam.date || !newExam.course) return
-  const secLabel = coursesStore.sectionLabel(newExam.course, newExam.section)
-  const label = newExam.label.trim() || `${secLabel} ${newExam.course}`
+  const examType = newExam.examType || 'Final Exam'
+  const label = newExam.label.trim() || `${examType} ${newExam.course}`
   examDates.value = [
     ...examDates.value,
     {
       id: `exam-${Date.now().toString(36)}`,
       course: newExam.course,
-      section: newExam.section || 'latihan-scele',
+      examType,
       label,
       date: newExam.date,
+      time: newExam.time.trim() || undefined,
+      note: newExam.note.trim() || undefined,
     },
-  ].sort((a, b) => a.date.localeCompare(b.date))
+  ].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
   newExam.label = ''
   newExam.date = ''
+  newExam.time = ''
+  newExam.note = ''
 }
 
 function removeExamDate(id: string) {
@@ -263,9 +388,9 @@ async function saveExamDates() {
   savingDates.value = true
   try {
     await studyHubApi.putPreference('exam_dates', examDates.value)
-    toast.success('Jadwal hitung mundur ujian tersimpan.')
+    toast.success('Exam schedule saved.')
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal menyimpan tanggal ujian.').message)
+    toast.error(parseApiError(e, 'Failed to save exam dates.').message)
   } finally {
     savingDates.value = false
   }
@@ -286,9 +411,9 @@ async function downloadBackup() {
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
-    toast.success('File backup JSON berhasil diunduh.')
+    toast.success('Backup JSON downloaded.')
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mengekspor backup.').message)
+    toast.error(parseApiError(e, 'Failed to export backup.').message)
   } finally {
     exporting.value = false
   }
@@ -306,10 +431,10 @@ function onRestoreFileChange(event: Event) {
     try {
       const parsed = JSON.parse(String(reader.result ?? '')) as Record<string, unknown>
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('Isi file bukan objek JSON backup yang valid.')
+        throw new Error('File does not contain a valid backup JSON object.')
       }
       if (!Array.isArray(parsed.packages)) {
-        throw new Error('File tidak memiliki field "packages".')
+        throw new Error('Missing required "packages" array in backup file.')
       }
       pendingBackup.value = parsed
       pendingBackupSummary.value = {
@@ -320,7 +445,7 @@ function onRestoreFileChange(event: Event) {
       }
       restoreModalOpen.value = true
     } catch (e) {
-      restoreError.value = e instanceof Error ? e.message : 'File backup tidak dapat dibaca.'
+      restoreError.value = e instanceof Error ? e.message : 'Unable to read backup file.'
     }
   }
   reader.readAsText(file, 'utf-8')
@@ -335,11 +460,11 @@ async function confirmRestore() {
     pendingBackup.value = null
     await coursesStore.load(true)
     toast.success(
-      `Restore selesai: ${res.packages} paket, ${res.attempts} attempt, ${res.assets} aset.`,
+      `Backup restored: ${res.packages} packages, ${res.attempts} attempts, ${res.assets} assets.`,
     )
     await loadPrefs()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal melakukan restore backup.').message)
+    toast.error(parseApiError(e, 'Failed to restore backup.').message)
   } finally {
     restoring.value = false
   }
@@ -366,10 +491,10 @@ async function confirmResetSeed() {
     clearLocalDraftStorage()
     await coursesStore.load(true)
     resetModalOpen.value = false
-    toast.success('Data akun berhasil dikembalikan ke data bawaan.')
+    toast.success('Account data cleared. You can re-add built-in courses anytime.')
     await loadPrefs()
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mereset data akun.').message)
+    toast.error(parseApiError(e, 'Failed to reset account data.').message)
   } finally {
     resetting.value = false
   }
@@ -377,29 +502,48 @@ async function confirmResetSeed() {
 </script>
 
 <template>
-  <PageHeader title="Pengaturan" />
+  <PageHeader title="Settings" subtitle="Manage your courses, exam countdowns, and account backups." />
 
-  <LoadingState v-if="loading" label="Memuat…" />
+  <LoadingState v-if="loading" label="Loading settings…" />
 
   <div v-else class="stack">
-    <!-- Course Management (Add / Edit / Activate-Deactivate — NO DELETE) -->
+    <!-- Course Management -->
     <section class="panel card" aria-labelledby="courses-heading">
       <div class="card__head">
         <div>
           <h2 id="courses-heading" class="t-h4">
             <BookOpen :size="18" :stroke-width="1.75" aria-hidden="true" />
-            Mata Kuliah
+            Courses
           </h2>
           <p class="t-body-sm t-secondary">
-            Tambah, ubah, atau nonaktifkan mata kuliah di sidebar. Soal pada matkul nonaktif tetap tersimpan aman.
+            Add built-in or custom courses, hide them from your sidebar, or remove them from your account without affecting the built-in catalog.
           </p>
         </div>
-        <AppButton size="sm" :icon="Plus" @click="openCreateCourse">
-          Tambah Matkul
-        </AppButton>
+        <div class="course-head-actions">
+          <AppButton size="sm" variant="secondary" :icon="PackagePlus" @click="openCreateCourse('builtin')">
+            Add Built-in
+          </AppButton>
+          <AppButton size="sm" :icon="Plus" @click="openCreateCourse('custom')">
+            New Course
+          </AppButton>
+        </div>
       </div>
 
-      <ul class="course-list">
+      <div v-if="coursesStore.allCourses.length === 0" class="course-empty">
+        <p class="t-body-sm t-secondary">
+          No courses enrolled yet. Add ready-to-study built-in courses (KASDAD, JARKOMDAT, ENGLISH TOEFL) or create your own custom course.
+        </p>
+        <div class="course-head-actions">
+          <AppButton size="sm" :icon="Sparkles" @click="openCreateCourse('builtin')">
+            Browse Built-in Courses
+          </AppButton>
+          <AppButton size="sm" variant="secondary" :icon="Plus" @click="openCreateCourse('custom')">
+            Create Custom Course
+          </AppButton>
+        </div>
+      </div>
+
+      <ul v-else class="course-list">
         <li
           v-for="c in coursesStore.allCourses"
           :key="c.id"
@@ -409,7 +553,8 @@ async function confirmResetSeed() {
           <div class="course-row__main">
             <div class="course-row__top">
               <strong>{{ c.code }}</strong>
-              <AppBadge :tone="c.active ? 'success' : 'neutral'" :label="c.active ? 'Aktif' : 'Nonaktif'" />
+              <AppBadge :tone="c.active ? 'success' : 'neutral'" :label="c.active ? 'Active' : 'Hidden'" />
+              <AppBadge v-if="isOwner && c.inBuiltin" tone="info" label="Built-in" />
             </div>
             <p class="t-body-sm t-secondary">{{ c.name }}</p>
             <div class="course-row__secs">
@@ -418,6 +563,16 @@ async function confirmResetSeed() {
           </div>
 
           <div class="course-row__actions">
+            <AppButton
+              v-if="isOwner && c.inBuiltin"
+              size="sm"
+              variant="secondary"
+              :icon="X"
+              :loading="removingBuiltinCode === c.code"
+              @click="removeCourseFromBuiltin(c)"
+            >
+              Unpublish Built-in
+            </AppButton>
             <AppButton size="sm" variant="secondary" :icon="Pencil" @click="openEditCourse(c)">
               Edit
             </AppButton>
@@ -428,7 +583,15 @@ async function confirmResetSeed() {
               :loading="togglingCourseId === c.id"
               @click="toggleCourseActive(c)"
             >
-              {{ c.active ? 'Nonaktifkan' : 'Aktifkan' }}
+              {{ c.active ? 'Deactivate' : 'Activate' }}
+            </AppButton>
+            <AppButton
+              size="sm"
+              variant="destructive"
+              :icon="Trash2"
+              @click="askDeleteCourse(c)"
+            >
+              Delete
             </AppButton>
           </div>
         </li>
@@ -444,12 +607,12 @@ async function confirmResetSeed() {
             Backup &amp; Restore
           </h2>
           <p class="t-body-sm t-secondary">
-            Ekspor atau pulihkan seluruh data akun ini dalam 1 file JSON.
+            Export your entire account (courses, packages, history, plans, and assets) to JSON or restore from a previous backup.
           </p>
         </div>
       </div>
 
-      <AppAlert v-if="restoreError" tone="error" title="File backup tidak valid">
+      <AppAlert v-if="restoreError" tone="error" title="Invalid backup file">
         {{ restoreError }}
       </AppAlert>
 
@@ -457,7 +620,7 @@ async function confirmResetSeed() {
         <AppButton
           :icon="Download"
           :loading="exporting"
-          loading-text="Menyiapkan…"
+          loading-text="Exporting…"
           @click="downloadBackup"
         >
           Download Backup
@@ -481,46 +644,50 @@ async function confirmResetSeed() {
       <div class="card__head">
         <h2 id="dates-heading" class="t-h4">
           <CalendarClock :size="18" :stroke-width="1.75" aria-hidden="true" />
-          Tanggal Ujian
+          Upcoming Exams
         </h2>
         <AppButton
           size="sm"
           :icon="Save"
           :loading="savingDates"
-          loading-text="Menyimpan…"
+          loading-text="Saving…"
           @click="saveExamDates"
         >
-          Simpan
+          Save
         </AppButton>
       </div>
 
       <div class="exam-form">
-        <SelectField v-model="newExam.course" label="Mata kuliah" :options="courseOptions" />
-        <SelectField v-model="newExam.section" label="Bagian" :options="sectionOptions" />
-        <TextField v-model="newExam.label" label="Label (opsional)" placeholder="cth. UAS JARKOMDAT" />
-        <TextField v-model="newExam.date" label="Tanggal" type="date" />
+        <SelectField v-model="newExam.course" label="Course" :options="courseOptions" />
+        <SelectField v-model="newExam.examType" label="Exam type" :options="examTypeOptions" />
+        <TextField v-model="newExam.date" label="Date" type="date" />
+        <TextField v-model="newExam.time" label="Time (optional)" type="time" />
+        <TextField v-model="newExam.label" label="Exam title (optional)" placeholder="e.g., JARKOMDAT Final Exam" />
+        <TextField v-model="newExam.note" label="Room / notes" placeholder="e.g., Room 2301 · Open Book" />
         <AppButton variant="secondary" :icon="Plus" :disabled="!newExam.date" @click="addExamDate">
-          Tambah
+          Add
         </AppButton>
       </div>
 
       <p v-if="examDates.length === 0" class="t-body-sm t-secondary">
-        Belum ada jadwal.
+        No upcoming exams scheduled yet.
       </p>
       <ul v-else class="date-list">
         <li v-for="item in examDates" :key="item.id" class="date-item">
           <div class="date-item__info">
             <AppBadge
               tone="outline"
-              :label="`${item.course} · ${coursesStore.sectionLabel(item.course, item.section)}`"
+              :label="`${item.course} · ${item.examType || 'Exam'}`"
             />
             <strong>{{ item.label }}</strong>
-            <span class="t-body-sm t-secondary">· {{ tanggal(`${item.date}T00:00:00`) }}</span>
+            <span class="t-body-sm t-secondary">
+              · {{ tanggal(`${item.date}T00:00:00`) }}<template v-if="item.time"> · {{ item.time }}</template><template v-if="item.note"> · {{ item.note }}</template>
+            </span>
           </div>
           <button
             type="button"
             class="del-btn"
-            :aria-label="`Hapus ${item.label}`"
+            :aria-label="`Remove ${item.label}`"
             @click="removeExamDate(item.id)"
           >
             <Trash2 :size="16" :stroke-width="1.75" />
@@ -529,18 +696,18 @@ async function confirmResetSeed() {
       </ul>
     </section>
 
-    <!-- Reset to Default Seed Data -->
+    <!-- Reset Account Data -->
     <section class="panel card danger-card" aria-labelledby="reset-heading">
       <h2 id="reset-heading" class="t-h4">
         <RotateCcw :size="18" :stroke-width="1.75" aria-hidden="true" />
-        Reset Data Akun
+        Reset Account Data
       </h2>
       <p class="t-body-sm t-secondary">
-        Kembalikan mata kuliah, paket soal, dan riwayat latihan akun ini ke data bawaan awal.
+        Clear all courses, packages, study plans, and attempt history on this account. Built-in courses remain safe and can be re-added anytime.
       </p>
       <div>
         <AppButton variant="destructive" :icon="RotateCcw" @click="resetModalOpen = true">
-          Reset ke Data Bawaan
+          Reset Account Data
         </AppButton>
       </div>
     </section>
@@ -549,63 +716,192 @@ async function confirmResetSeed() {
   <!-- Add / Edit Course Modal -->
   <AppModal
     v-model:open="courseModalOpen"
-    :title="editingCourseId ? 'Edit Mata Kuliah' : 'Tambah Mata Kuliah'"
-    :busy="savingCourse"
+    size="lg"
+    :title="editingCourseId ? 'Edit Course' : 'Add Course'"
+    :busy="savingCourse || installingBuiltin !== null"
   >
     <div class="course-modal">
-      <AppAlert v-if="courseFormError" tone="error" title="Periksa isian">
-        {{ courseFormError }}
-      </AppAlert>
+      <div v-if="!editingCourseId" class="modal-tabs" role="tablist" aria-label="Course creation mode">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="courseModalTab === 'builtin'"
+          class="modal-tab"
+          :class="{ 'modal-tab--active': courseModalTab === 'builtin' }"
+          @click="courseModalTab = 'builtin'"
+        >
+          <PackagePlus :size="15" :stroke-width="1.75" aria-hidden="true" />
+          <span>Built-in Courses &amp; Packages</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="courseModalTab === 'custom'"
+          class="modal-tab"
+          :class="{ 'modal-tab--active': courseModalTab === 'custom' }"
+          @click="courseModalTab = 'custom'"
+        >
+          <Plus :size="15" :stroke-width="1.75" aria-hidden="true" />
+          <span>Create Custom Course</span>
+        </button>
+      </div>
 
-      <TextField
-        v-model="courseForm.code"
-        label="Kode mata kuliah"
-        placeholder="cth. BASDAT"
-        hint="2–24 karakter huruf/angka (otomatis huruf kapital)"
-        required
-      />
-      <TextField
-        v-model="courseForm.name"
-        label="Nama lengkap"
-        placeholder="cth. Basis Data Lanjut"
-        required
-      />
-
-      <div class="sec-editor">
-        <label class="sec-editor__label">Subsidebar / Bagian Latihan</label>
-        <ul class="sec-chips">
-          <li v-for="s in courseForm.sections" :key="s.id" class="sec-chip">
-            <span>{{ s.label }}</span>
-            <button
-              type="button"
-              class="sec-chip__x"
-              :aria-label="`Hapus bagian ${s.label}`"
-              @click="removeSectionDraft(s.id)"
-            >
-              <X :size="13" :stroke-width="2" />
-            </button>
-          </li>
-        </ul>
-        <div class="sec-add">
-          <TextField
-            v-model="newSectionLabel"
-            label="Tambah bagian baru"
-            placeholder="cth. Worksheet atau Latihan Kuis"
-            @keydown.enter.prevent="addSectionDraft"
-          />
-          <AppButton size="sm" variant="secondary" :icon="Plus" @click="addSectionDraft">
-            Tambah
+      <!-- Built-in Packages Catalog Tab -->
+      <template v-if="!editingCourseId && courseModalTab === 'builtin'">
+        <div class="builtin-banner">
+          <p class="t-body-sm t-secondary">
+            Pick built-in courses and their complete question banks to add to your sidebar. Syncing never overwrites your existing attempt history.
+          </p>
+          <AppButton
+            size="sm"
+            :icon="Sparkles"
+            :loading="installingBuiltin === '__ALL__'"
+            loading-text="Adding all…"
+            :disabled="installingBuiltin !== null"
+            @click="installBuiltins()"
+          >
+            Add All Built-in
           </AppButton>
         </div>
-      </div>
+
+        <ul class="builtin-list">
+          <li v-for="item in builtinCatalog" :key="item.code" class="builtin-card">
+            <div class="builtin-card__main">
+              <div class="builtin-card__top">
+                <strong>{{ item.code }}</strong>
+                <AppBadge
+                  v-if="item.installed && item.active"
+                  tone="success"
+                  label="Installed"
+                />
+                <AppBadge
+                  v-else-if="item.installed && !item.active"
+                  tone="neutral"
+                  label="Hidden"
+                />
+                <span class="t-caption t-secondary">
+                  {{ item.packageCount }} packages · {{ item.questionCount }} questions
+                </span>
+              </div>
+              <p class="t-body-sm t-secondary">{{ item.name }}</p>
+              <div class="course-row__secs">
+                <AppBadge v-for="s in item.sections" :key="s.id" tone="outline" :label="s.label" />
+              </div>
+            </div>
+            <AppButton
+              size="sm"
+              :variant="item.installed && item.active ? 'secondary' : 'primary'"
+              :icon="item.installed && item.active ? Check : Plus"
+              :loading="installingBuiltin === item.code"
+              loading-text="Syncing…"
+              :disabled="installingBuiltin !== null"
+              @click="installBuiltins([item.code])"
+            >
+              {{ item.installed && item.active ? 'Sync Packages' : item.installed ? 'Activate' : 'Add' }}
+            </AppButton>
+          </li>
+        </ul>
+      </template>
+
+      <!-- Custom Course Form Tab (or Edit existing course) -->
+      <template v-else>
+        <AppAlert v-if="courseFormError" tone="error" title="Check your input">
+          {{ courseFormError }}
+        </AppAlert>
+
+        <TextField
+          v-model="courseForm.code"
+          label="Course code"
+          placeholder="e.g., DATABASES"
+          helper="2–24 letters or numbers (auto-uppercased)"
+          required
+        />
+        <TextField
+          v-model="courseForm.name"
+          label="Full course name"
+          placeholder="e.g., Advanced Database Systems"
+          required
+        />
+
+        <div class="sec-editor">
+          <label class="sec-editor__label">Sidebar Sections</label>
+          <ul class="sec-chips">
+            <li v-for="s in courseForm.sections" :key="s.id" class="sec-chip">
+              <span>{{ s.label }}</span>
+              <button
+                type="button"
+                class="sec-chip__x"
+                :aria-label="`Remove section ${s.label}`"
+                @click="removeSectionDraft(s.id)"
+              >
+                <X :size="13" :stroke-width="2" />
+              </button>
+            </li>
+          </ul>
+          <div class="sec-add">
+            <TextField
+              v-model="newSectionLabel"
+              label="Add a section"
+              placeholder="e.g., Worksheets or Mock Exams"
+              @keydown.enter.prevent="addSectionDraft"
+            />
+            <AppButton size="sm" variant="secondary" :icon="Plus" @click="addSectionDraft">
+              Add
+            </AppButton>
+          </div>
+        </div>
+
+        <label v-if="isOwner" class="owner-builtin-toggle">
+          <input v-model="syncCourseToBuiltin" type="checkbox" class="selection-checkbox" />
+          <span>
+            <strong>{{ editingCourseId ? 'Also sync changes to the Built-in Catalog' : 'Also publish to the Built-in Catalog' }}</strong>
+            <span class="t-caption t-secondary">Makes this course available for all users to install from Settings.</span>
+          </span>
+        </label>
+      </template>
     </div>
 
     <template #footer>
-      <AppButton variant="secondary" :disabled="savingCourse" @click="courseModalOpen = false">
-        Batal
+      <AppButton
+        variant="secondary"
+        :disabled="savingCourse || installingBuiltin !== null"
+        @click="courseModalOpen = false"
+      >
+        {{ !editingCourseId && courseModalTab === 'builtin' ? 'Close' : 'Cancel' }}
       </AppButton>
-      <AppButton :loading="savingCourse" loading-text="Menyimpan…" @click="saveCourse">
-        Simpan
+      <AppButton
+        v-if="editingCourseId || courseModalTab === 'custom'"
+        :loading="savingCourse"
+        loading-text="Saving…"
+        @click="saveCourse"
+      >
+        Save
+      </AppButton>
+    </template>
+  </AppModal>
+
+  <!-- Delete Enrolled Course Modal -->
+  <AppModal
+    v-model:open="deleteCourseModalOpen"
+    :title="deleteCourseTarget ? `Delete ${deleteCourseTarget.code}?` : 'Delete course?'"
+    :description="
+      deleteCourseTarget
+        ? `This removes ${deleteCourseTarget.code} along with its practice packages and attempt history from your account. The built-in catalog is not affected — you can re-add built-in courses anytime.`
+        : ''
+    "
+    :busy="deletingCourse"
+  >
+    <template #footer>
+      <AppButton variant="secondary" :disabled="deletingCourse" @click="deleteCourseModalOpen = false">
+        Cancel
+      </AppButton>
+      <AppButton
+        variant="destructive"
+        :loading="deletingCourse"
+        loading-text="Deleting…"
+        @click="confirmDeleteCourse"
+      >
+        Delete Course
       </AppButton>
     </template>
   </AppModal>
@@ -613,22 +909,22 @@ async function confirmResetSeed() {
   <!-- Restore Confirmation Modal -->
   <AppModal
     v-model:open="restoreModalOpen"
-    title="Pulihkan backup?"
-    description="Data akun saat ini akan diganti dengan isi file berikut."
+    title="Restore backup?"
+    description="Your current account data will be replaced with the contents of this backup file."
     :busy="restoring"
   >
     <dl v-if="pendingBackupSummary" class="restore-meta">
       <div><dt>File</dt><dd>{{ pendingBackupSummary.filename }}</dd></div>
-      <div><dt>Paket</dt><dd>{{ pendingBackupSummary.packages }}</dd></div>
-      <div><dt>Attempt</dt><dd>{{ pendingBackupSummary.attempts }}</dd></div>
-      <div><dt>Aset</dt><dd>{{ pendingBackupSummary.assets }}</dd></div>
+      <div><dt>Packages</dt><dd>{{ pendingBackupSummary.packages }}</dd></div>
+      <div><dt>Attempts</dt><dd>{{ pendingBackupSummary.attempts }}</dd></div>
+      <div><dt>Assets</dt><dd>{{ pendingBackupSummary.assets }}</dd></div>
     </dl>
     <template #footer>
       <AppButton variant="secondary" :disabled="restoring" @click="restoreModalOpen = false">
-        Batal
+        Cancel
       </AppButton>
-      <AppButton :loading="restoring" loading-text="Memulihkan…" @click="confirmRestore">
-        Pulihkan
+      <AppButton :loading="restoring" loading-text="Restoring…" @click="confirmRestore">
+        Restore
       </AppButton>
     </template>
   </AppModal>
@@ -636,18 +932,18 @@ async function confirmResetSeed() {
   <!-- Reset Seed Confirmation Modal -->
   <AppModal
     v-model:open="resetModalOpen"
-    title="Reset ke data bawaan?"
-    description="Semua perubahan dan riwayat latihan di akun ini akan diganti ulang dengan data bawaan awal."
+    title="Reset all account data?"
+    description="All enrolled courses, practice packages, study plans, and attempt history on this account will be cleared. You can re-add built-in packages anytime."
     :busy="resetting"
   >
     <template #footer>
       <AppButton variant="secondary" :disabled="resetting" @click="resetModalOpen = false">
-        Batal
+        Cancel
       </AppButton>
       <AppButton
         variant="destructive"
         :loading="resetting"
-        loading-text="Mereset…"
+        loading-text="Resetting…"
         @click="confirmResetSeed"
       >
         Reset
@@ -687,6 +983,100 @@ async function confirmResetSeed() {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.course-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.course-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+}
+.modal-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+}
+.modal-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.modal-tab--active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-1);
+}
+.builtin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+}
+.builtin-banner p {
+  flex: 1 1 280px;
+}
+.builtin-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.builtin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.builtin-card__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 300px;
+}
+.builtin-card__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: 15px;
 }
 .course-row {
   display: flex;
@@ -733,6 +1123,22 @@ async function confirmResetSeed() {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.owner-builtin-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  font-size: 13px;
+  cursor: pointer;
+}
+.owner-builtin-toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .sec-editor {
   display: flex;
@@ -791,7 +1197,7 @@ async function confirmResetSeed() {
 }
 .exam-form {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1.2fr 0.9fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: var(--space-3);
   padding: var(--space-4);

@@ -58,17 +58,17 @@ function onBackdrop(e: MouseEvent) {
       <header class="lightbox__bar">
         <p class="lightbox__title">{{ caption || alt }}</p>
         <div class="lightbox__controls">
-          <button type="button" class="lightbox__btn" aria-label="Perkecil" @click="zoomOut">
+          <button type="button" class="lightbox__btn" aria-label="Zoom out" @click="zoomOut">
             <ZoomOut :size="18" :stroke-width="1.75" />
           </button>
           <span class="lightbox__pct">{{ Math.round(scale * 100) }}%</span>
-          <button type="button" class="lightbox__btn" aria-label="Perbesar" @click="zoomIn">
+          <button type="button" class="lightbox__btn" aria-label="Zoom in" @click="zoomIn">
             <ZoomIn :size="18" :stroke-width="1.75" />
           </button>
           <button type="button" class="lightbox__btn" aria-label="Reset zoom" @click="resetZoom">
             <RotateCcw :size="18" :stroke-width="1.75" />
           </button>
-          <button type="button" class="lightbox__btn" aria-label="Tutup" @click="open = false">
+          <button type="button" class="lightbox__btn" aria-label="Close" @click="open = false">
             <X :size="20" :stroke-width="1.75" />
           </button>
         </div>

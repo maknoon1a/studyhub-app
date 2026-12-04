@@ -280,15 +280,28 @@ public class DashboardService {
 		for (JsonNode item : node) {
 			String date = item.path("date").asString("").trim();
 			if (date.isEmpty()) continue;
+			String examType = item.path("examType").asString("").trim();
+			if (examType.isEmpty()) {
+				String legacySection = item.path("section").asString("").trim().toLowerCase();
+				if (legacySection.contains("uas")) examType = "UAS";
+				else if (legacySection.contains("uts")) examType = "UTS";
+				else if (legacySection.contains("kuis") || legacySection.contains("quiz")) examType = "Kuis";
+				else examType = "Ujian";
+			}
+			String time = item.path("time").asString("").trim();
+			String note = item.path("note").asString("").trim();
 			list.add(new ExamDateItem(
 					item.path("id").asString(""),
 					item.path("course").asString("").toUpperCase(),
-					item.path("section").asString("uas").toLowerCase(),
+					examType,
 					item.path("label").asString(""),
-					date
+					date,
+					time,
+					note
 			));
 		}
-		list.sort(Comparator.comparing(ExamDateItem::date));
+		list.sort(Comparator.comparing(ExamDateItem::date)
+				.thenComparing(e -> e.time() == null ? "" : e.time()));
 		return list;
 	}
 

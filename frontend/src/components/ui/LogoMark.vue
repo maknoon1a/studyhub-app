@@ -45,7 +45,7 @@ withDefaults(defineProps<{ compact?: boolean; showMark?: boolean }>(), {
     </svg>
     <span v-if="!compact" class="logo__text">
       <span class="logo__name">Study Hub</span>
-      <span class="logo__tagline">Ruang Latihan</span>
+      <span class="logo__tagline">Practice Workspace</span>
     </span>
     <span v-else class="visually-hidden">Study Hub</span>
   </div>

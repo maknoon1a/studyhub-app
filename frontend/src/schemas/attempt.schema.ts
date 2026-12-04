@@ -1,4 +1,4 @@
-import type { QuestionType } from './question.schema'
+import type { Difficulty, QuestionType } from './question.schema'
 
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED'
 
@@ -24,6 +24,7 @@ export interface QuestionScore {
   questionId: string
   type: QuestionType
   topic: string | null
+  difficulty?: Difficulty
   earned: number
   max: number
   status: 'correct' | 'partial' | 'wrong' | 'unanswered' | 'pending'

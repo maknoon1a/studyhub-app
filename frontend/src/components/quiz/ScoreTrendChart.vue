@@ -47,19 +47,19 @@ const points = computed(() =>
 
 const headline = computed(() => {
   const list = points.value
-  if (list.length === 0) return 'Belum ada tren skor'
-  if (list.length === 1) return `Skor percobaan pertama: ${persen(list[0]!.pct)}`
+  if (list.length === 0) return 'No score trend yet'
+  if (list.length === 1) return `First attempt score: ${persen(list[0]!.pct)}`
   const first = list[0]!.pct
   const last = list[list.length - 1]!.pct
   const best = Math.max(...list.map((p) => p.pct))
   const delta = Math.round((last - first) * 10) / 10
-  if (delta > 0.5) return `Tren skor naik +${angka(delta)}% (terbaik ${persen(best)})`
-  if (delta < -0.5) return `Skor terakhir turun ${angka(Math.abs(delta))}% (terbaik ${persen(best)})`
-  return `Skor stabil di sekitar ${persen(last)} (terbaik ${persen(best)})`
+  if (delta > 0.5) return `Score trending up +${angka(delta)}% (best ${persen(best)})`
+  if (delta < -0.5) return `Latest score dipped ${angka(Math.abs(delta))}% (best ${persen(best)})`
+  return `Score steady around ${persen(last)} (best ${persen(best)})`
 })
 
 const subtitle = computed(
-  () => `Persentase nilai dari ${points.value.length} attempt selesai (urut kronologis)`,
+  () => `Score percentage across ${points.value.length} completed attempts (chronological)`,
 )
 
 function renderChart() {
@@ -77,7 +77,7 @@ function renderChart() {
       labels: list.map((p) => p.label),
       datasets: [
         {
-          label: 'Skor (%)',
+          label: 'Score (%)',
           data: list.map((p) => p.pct),
           borderColor: '#255087',
           backgroundColor: 'rgba(37, 80, 135, 0.12)',
@@ -125,15 +125,15 @@ function renderChart() {
             title: (items) => {
               const p = list[items[0]?.dataIndex ?? 0]
               if (!p) return ''
-              return `Percobaan #${p.index}${p.attempt.sourceAttemptId ? ' (Ulangi soal salah)' : ''}`
+              return `Attempt #${p.index}${p.attempt.sourceAttemptId ? ' (Retry missed)' : ''}`
             },
             label: (item) => {
               const p = list[item.dataIndex]
               if (!p) return ''
               return [
-                `Nilai: ${persen(p.pct)} (${angka(p.earned)}/${angka(p.max)} poin)`,
-                `Durasi: ${durasi(p.attempt.elapsedSeconds)}`,
-                `Waktu: ${tanggalJam(p.attempt.submittedAt ?? p.attempt.updatedAt)}`,
+                `Score: ${persen(p.pct)} (${angka(p.earned)}/${angka(p.max)} pts)`,
+                `Duration: ${durasi(p.attempt.elapsedSeconds)}`,
+                `Submitted: ${tanggalJam(p.attempt.submittedAt ?? p.attempt.updatedAt)}`,
               ]
             },
           },
@@ -156,26 +156,26 @@ onBeforeUnmount(() => {
 <template>
   <ChartCard :title="headline" :subtitle="subtitle">
     <div class="chart-wrap">
-      <canvas ref="canvasRef" aria-label="Grafik tren skor attempt" role="img" />
+      <canvas ref="canvasRef" aria-label="Attempt score trend chart" role="img" />
     </div>
 
     <template #table>
       <table>
         <thead>
           <tr>
-            <th>Percobaan</th>
-            <th>Waktu</th>
+            <th>Attempt</th>
+            <th>Submitted</th>
             <th>Mode</th>
-            <th class="num">Skor</th>
-            <th class="num">Persentase</th>
-            <th class="num">Durasi</th>
+            <th class="num">Score</th>
+            <th class="num">Percentage</th>
+            <th class="num">Duration</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="p in points" :key="p.attempt.id">
             <td><strong>{{ p.label }}</strong></td>
             <td>{{ tanggalJam(p.attempt.submittedAt ?? p.attempt.updatedAt) }}</td>
-            <td>{{ p.attempt.sourceAttemptId ? 'Ulangi soal salah' : 'Paket penuh' }}</td>
+            <td>{{ p.attempt.sourceAttemptId ? 'Retry missed' : 'Full package' }}</td>
             <td class="num">{{ angka(p.earned) }}/{{ angka(p.max) }}</td>
             <td class="num"><strong>{{ persen(p.pct) }}</strong></td>
             <td class="num">{{ durasi(p.attempt.elapsedSeconds) }}</td>

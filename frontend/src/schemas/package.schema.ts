@@ -20,6 +20,7 @@ export type Package = z.infer<typeof packageSchema>
 /** Package as returned by the backend (adds timestamps; cheatSheet may be null). */
 export interface PackageDetail extends Omit<Package, 'cheatSheet' | 'allowOpenBook'> {
   allowOpenBook: boolean
+  builtIn?: boolean
   cheatSheet: string | null
   createdAt: string
   updatedAt: string
@@ -35,6 +36,7 @@ export interface PackageSummary {
   topics: string[]
   difficulty: 'easy' | 'medium' | 'hard'
   allowOpenBook: boolean
+  builtIn?: boolean
   questionCount: number
   typeCounts: Record<string, number>
   totalPoints: number

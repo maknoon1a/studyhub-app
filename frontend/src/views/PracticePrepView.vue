@@ -18,6 +18,7 @@ import type { PackageDetail } from '@/schemas/package.schema'
 import type { Attempt, AttemptConfig } from '@/schemas/attempt.schema'
 import { DIFFICULTY_LABEL, QUESTION_TYPE_LABEL, type QuestionType } from '@/schemas/question.schema'
 import { studyHubApi } from '@/api/studyHub'
+import { computeTryoutScoreForAttempt } from '@/domain/toeflScoring'
 import { useToast } from '@/composables/useToast'
 import { parseApiError } from '@/utils/apiError'
 import { angka, durasi, persen, tanggalJam } from '@/utils/format'
@@ -211,7 +212,7 @@ async function startAttempt() {
     })
     await router.push({ name: 'take', params: { attemptId: created.id } })
   } catch (e) {
-    startError.value = parseApiError(e, 'Gagal memulai attempt baru.').message
+    startError.value = parseApiError(e, 'Failed to start a new attempt.').message
   } finally {
     starting.value = false
   }
@@ -241,9 +242,9 @@ async function confirmResetAttempt() {
     attempts.value = attempts.value.filter((a) => a.id !== id)
     resetModalOpen.value = false
     resetTargetId.value = null
-    toast.success('Sesi yang berjalan berhasil direset.')
+    toast.success('In-progress session reset.')
   } catch (e) {
-    toast.error(parseApiError(e, 'Gagal mereset sesi.').message)
+    toast.error(parseApiError(e, 'Failed to reset session.').message)
   } finally {
     resettingAttempt.value = false
   }
@@ -268,49 +269,49 @@ function scorePct(a: Attempt): string {
           :icon="Trash2"
           @click="askResetAttempt(inProgressAttempt.id)"
         >
-          Reset Sesi
+          Reset Session
         </AppButton>
         <AppButton
           :icon="RotateCcw"
           :to="{ name: 'take', params: { attemptId: inProgressAttempt.id } }"
         >
-          Lanjutkan
+          Resume
         </AppButton>
       </template>
-      <AppButton v-else :icon="Play" :loading="starting" loading-text="Memulai…" :disabled="customInvalid" @click="startAttempt">
-        Mulai
+      <AppButton v-else :icon="Play" :loading="starting" loading-text="Starting…" :disabled="customInvalid" @click="startAttempt">
+        Start
       </AppButton>
     </template>
   </PageHeader>
 
-  <AppAlert v-if="inProgressAttempt" tone="info" title="Ada sesi yang belum selesai">
-    <p>Dimulai {{ tanggalJam(inProgressAttempt.startedAt) }}.</p>
+  <AppAlert v-if="inProgressAttempt" tone="info" title="You have an in-progress session">
+    <p>Started {{ tanggalJam(inProgressAttempt.startedAt) }}.</p>
   </AppAlert>
 
-  <AppAlert v-if="startError" tone="error" title="Tidak bisa memulai latihan">
+  <AppAlert v-if="startError" tone="error" title="Could not start practice">
     {{ startError }}
   </AppAlert>
 
   <div class="prep-grid">
     <section class="panel card" aria-labelledby="detail-heading">
-      <h2 id="detail-heading" class="t-h4">Detail Paket</h2>
+      <h2 id="detail-heading" class="t-h4">Package Overview</h2>
       <dl class="stats">
         <div>
-          <dt>Soal</dt>
+          <dt>Questions</dt>
           <dd>{{ pkg.questions.length }}</dd>
         </div>
         <div>
-          <dt>Poin</dt>
+          <dt>Points</dt>
           <dd>{{ angka(totalPoints) }}</dd>
         </div>
         <div>
-          <dt>Durasi</dt>
-          <dd>{{ pkg.suggestedMinutes }} mnt</dd>
+          <dt>Suggested Time</dt>
+          <dd>{{ pkg.suggestedMinutes }} min</dd>
         </div>
       </dl>
 
       <div class="block">
-        <p class="block__label">Tipe soal</p>
+        <p class="block__label">Question types</p>
         <div class="chips">
           <AppBadge
             v-for="item in typeCounts"
@@ -322,31 +323,31 @@ function scorePct(a: Attempt): string {
       </div>
 
       <div v-if="pkg.topics.length" class="block">
-        <p class="block__label">Topik</p>
+        <p class="block__label">Topics</p>
         <div class="chips">
           <AppBadge v-for="topic in pkg.topics" :key="topic" tone="outline" :label="topic" />
         </div>
       </div>
 
       <details class="rules-details">
-        <summary>Aturan penilaian</summary>
+        <summary>Scoring rules</summary>
         <ul>
-          <li><strong>Isian Singkat:</strong> kredit parsial per isian; koma &amp; minus otomatis dinormalisasi.</li>
-          <li><strong>Pilihan Ganda:</strong> multi-jawaban dinilai proporsional, salah mengurangi (min. 0).</li>
-          <li><strong>Benar/Salah:</strong> pilih <em>Salah</em> wajib alasan (50% pilihan + 50% self-grade).</li>
+          <li><strong>Fill in the Blank:</strong> partial credit per blank; commas and minus signs are auto-normalized.</li>
+          <li><strong>Multiple Choice:</strong> multi-select questions are graded proportionally with penalties for wrong choices (min. 0).</li>
+          <li><strong>True / False:</strong> choosing <em>False</em> requires a brief justification (50% choice + 50% self-grade).</li>
         </ul>
       </details>
     </section>
 
     <section class="panel card" aria-labelledby="config-heading">
-      <h2 id="config-heading" class="t-h4">Pengaturan Sesi</h2>
+      <h2 id="config-heading" class="t-h4">Session Settings</h2>
 
       <div class="block">
         <p class="block__label">
           <Clock :size="16" :stroke-width="1.75" aria-hidden="true" />
           Timer
         </p>
-        <div class="preset-chips" role="group" aria-label="Durasi timer">
+        <div class="preset-chips" role="group" aria-label="Timer duration">
           <button
             v-for="preset in PRESETS"
             :key="String(preset)"
@@ -356,7 +357,7 @@ function scorePct(a: Attempt): string {
             :aria-pressed="timerMode === 'preset' && selectedPreset === preset"
             @click="selectPreset(preset)"
           >
-            {{ preset === null ? 'Tanpa timer' : `${preset} mnt` }}
+            {{ preset === null ? 'No timer' : `${preset} min` }}
           </button>
           <button
             type="button"
@@ -369,7 +370,7 @@ function scorePct(a: Attempt): string {
           </button>
         </div>
         <div v-if="timerMode === 'custom'" class="custom-timer">
-          <label for="custom-minutes" class="t-body-sm">Custom (1–300 menit)</label>
+          <label for="custom-minutes" class="t-body-sm">Custom duration (1–300 minutes)</label>
           <div class="custom-timer__row">
             <input
               id="custom-minutes"
@@ -380,41 +381,41 @@ function scorePct(a: Attempt): string {
               step="1"
               class="custom-timer__input"
             />
-            <span class="t-body-sm t-secondary">menit</span>
+            <span class="t-body-sm t-secondary">minutes</span>
           </div>
           <p v-if="customInvalid" class="custom-timer__error">
-            Masukkan angka 1–300.
+            Enter a whole number between 1 and 300.
           </p>
         </div>
       </div>
 
       <div class="block">
-        <p class="block__label">Opsi</p>
+        <p class="block__label">Options</p>
         <div class="toggles">
           <label class="toggle">
             <input v-model="toggles.shuffleQuestions" type="checkbox" class="selection-checkbox" />
             <Shuffle :size="16" :stroke-width="1.75" aria-hidden="true" />
-            <span>Acak soal</span>
+            <span>Shuffle questions</span>
           </label>
           <label class="toggle">
             <input v-model="toggles.shuffleOptions" type="checkbox" class="selection-checkbox" />
             <Shuffle :size="16" :stroke-width="1.75" aria-hidden="true" />
-            <span>Acak opsi</span>
+            <span>Shuffle options</span>
           </label>
           <label class="toggle">
             <input v-model="toggles.allowPause" type="checkbox" class="selection-checkbox" />
             <PauseCircle :size="16" :stroke-width="1.75" aria-hidden="true" />
-            <span>Boleh pause</span>
+            <span>Allow pause</span>
           </label>
           <label class="toggle">
             <input v-model="toggles.showCalculator" type="checkbox" class="selection-checkbox" />
             <Calculator :size="16" :stroke-width="1.75" aria-hidden="true" />
-            <span>Kalkulator</span>
+            <span>Calculator</span>
           </label>
           <label v-if="pkg.allowOpenBook && pkg.cheatSheet" class="toggle">
             <input v-model="toggles.openBook" type="checkbox" class="selection-checkbox" />
             <BookOpen :size="16" :stroke-width="1.75" aria-hidden="true" />
-            <span>Open book (rumus)</span>
+            <span>Open book (formula sheet)</span>
           </label>
         </div>
       </div>
@@ -423,12 +424,12 @@ function scorePct(a: Attempt): string {
         <AppButton
           :icon="Play"
           :loading="starting"
-          loading-text="Menyiapkan…"
+          loading-text="Starting…"
           :disabled="customInvalid"
           block
           @click="startAttempt"
         >
-          {{ inProgressAttempt ? 'Mulai Sesi Baru' : 'Mulai Latihan' }}
+          {{ inProgressAttempt ? 'Start New Session' : 'Start Practice' }}
         </AppButton>
       </div>
     </section>
@@ -440,31 +441,36 @@ function scorePct(a: Attempt): string {
     <div class="card__head">
       <h2 id="history-heading" class="t-h4">
         <History :size="18" :stroke-width="1.75" aria-hidden="true" />
-        Riwayat
+        Attempt History
       </h2>
-      <span class="t-body-sm t-secondary">{{ submittedAttempts.length }} selesai</span>
+      <span class="t-body-sm t-secondary">{{ submittedAttempts.length }} completed</span>
     </div>
 
-    <p v-if="loadingHistory" class="t-body-sm t-secondary">Memuat…</p>
-    <p v-else-if="attempts.length === 0" class="t-body-sm t-secondary">Belum ada riwayat.</p>
+    <p v-if="loadingHistory" class="t-body-sm t-secondary">Loading history…</p>
+    <p v-else-if="attempts.length === 0" class="t-body-sm t-secondary">No attempts yet.</p>
     <ul v-else class="history-list">
       <li v-for="att in attempts" :key="att.id" class="history-item">
         <div class="history-item__main">
           <div class="history-item__top">
             <AppBadge
               :tone="att.status === 'SUBMITTED' ? 'success' : 'warning'"
-              :label="att.status === 'SUBMITTED' ? 'Selesai' : 'Sedang dikerjakan'"
+              :label="att.status === 'SUBMITTED' ? 'Completed' : 'In Progress'"
             />
-            <AppBadge v-if="att.sourceAttemptId" tone="info" label="Ulangi soal salah" />
+            <AppBadge
+              v-if="computeTryoutScoreForAttempt(att, pkg)"
+              :tone="computeTryoutScoreForAttempt(att, pkg)!.cefr.tone"
+              :label="`TOEFL ${computeTryoutScoreForAttempt(att, pkg)!.projectedTotal} (${computeTryoutScoreForAttempt(att, pkg)!.cefr.code})`"
+            />
+            <AppBadge v-if="att.sourceAttemptId" tone="info" label="Retry missed" />
             <span class="t-body-sm t-secondary">{{ tanggalJam(att.startedAt) }}</span>
           </div>
           <p class="t-body-sm">
             <template v-if="att.status === 'SUBMITTED'">
-              Skor: <strong>{{ angka(att.scoreEarned ?? 0) }}/{{ angka(att.scoreMax ?? 0) }}</strong>
-              ({{ scorePct(att) }}) · Durasi {{ durasi(att.elapsedSeconds) }}
+              Score: <strong>{{ angka(att.scoreEarned ?? 0) }}/{{ angka(att.scoreMax ?? 0) }}</strong>
+              ({{ scorePct(att) }}) · Duration {{ durasi(att.elapsedSeconds) }}
             </template>
             <template v-else>
-              {{ att.questionOrder.length }} soal · terakhir disimpan {{ tanggalJam(att.updatedAt) }}
+              {{ att.questionOrder.length }} questions · saved {{ tanggalJam(att.updatedAt) }}
             </template>
           </p>
         </div>
@@ -487,7 +493,7 @@ function scorePct(a: Attempt): string {
                 : { name: 'take', params: { attemptId: att.id } }
             "
           >
-            {{ att.status === 'SUBMITTED' ? 'Lihat hasil' : 'Lanjutkan' }}
+            {{ att.status === 'SUBMITTED' ? 'Review' : 'Resume' }}
           </AppButton>
         </div>
       </li>
@@ -496,21 +502,21 @@ function scorePct(a: Attempt): string {
 
   <AppModal
     v-model:open="resetModalOpen"
-    title="Reset sesi ini?"
-    description="Seluruh jawaban sementara di sesi yang belum dikumpulkan akan dihapus sehingga kamu bisa memulai dari awal."
+    title="Reset this session?"
+    description="All unsaved answers in this in-progress attempt will be cleared so you can start over."
     :busy="resettingAttempt"
   >
     <template #footer>
       <AppButton variant="secondary" :disabled="resettingAttempt" @click="resetModalOpen = false">
-        Batal
+        Cancel
       </AppButton>
       <AppButton
         variant="destructive"
         :loading="resettingAttempt"
-        loading-text="Mereset…"
+        loading-text="Resetting…"
         @click="confirmResetAttempt"
       >
-        Reset Sesi
+        Reset Session
       </AppButton>
     </template>
   </AppModal>

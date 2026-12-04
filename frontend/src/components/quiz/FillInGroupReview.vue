@@ -42,10 +42,10 @@ const correctCount = computed(() => blankRows.value.filter((r) => r.correct).len
   <div class="fig-rev">
     <div class="fig-rev__bar">
       <span class="t-body-sm">
-        Benar <strong>{{ correctCount }}</strong> dari <strong>{{ question.blanks.length }}</strong> isian
+        <strong>{{ correctCount }}</strong> of <strong>{{ question.blanks.length }}</strong> blanks correct
       </span>
       <button type="button" class="fig-rev__toggle" @click="showTable = !showTable">
-        <span>{{ showTable ? 'Sembunyikan tabel rincian' : 'Lihat tabel rincian' }}</span>
+        <span>{{ showTable ? 'Hide breakdown table' : 'View breakdown table' }}</span>
         <ChevronUp v-if="showTable" :size="15" :stroke-width="2" />
         <ChevronDown v-else :size="15" :stroke-width="2" />
       </button>
@@ -136,9 +136,9 @@ const correctCount = computed(() => blankRows.value.filter((r) => r.correct).len
         <thead>
           <tr>
             <th>#</th>
-            <th>Kode Isian</th>
-            <th>Jawaban Kamu</th>
-            <th>Kunci</th>
+            <th>Blank ID</th>
+            <th>Your Answer</th>
+            <th>Answer Key</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -150,7 +150,7 @@ const correctCount = computed(() => blankRows.value.filter((r) => r.correct).len
             <td><strong><RichContent :content="row.expectedDisplay" inline /></strong></td>
             <td>
               <span class="status-tag" :class="row.correct ? 'status-tag--ok' : 'status-tag--bad'">
-                {{ row.correct ? 'Benar' : row.ratio > 0 ? 'Sebagian' : row.answered ? 'Salah' : 'Kosong' }}
+                {{ row.correct ? 'Correct' : row.ratio > 0 ? 'Partial' : row.answered ? 'Incorrect' : 'Empty' }}
               </span>
             </td>
           </tr>

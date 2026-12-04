@@ -16,7 +16,7 @@ const emit = defineEmits<{ update: [value: TfAnswer] }>()
 const reasonError = computed(() => {
   if (props.answer.value !== false) return ''
   if (props.answer.reason.trim()) return ''
-  return 'Alasan wajib diisi.'
+  return 'A reason is required when selecting False.'
 })
 
 function choose(val: boolean) {
@@ -38,7 +38,7 @@ defineExpose({ selectByNumber })
 
 <template>
   <div class="tf">
-    <div class="tf__choices" role="radiogroup" aria-label="Pilih Benar atau Salah">
+    <div class="tf__choices" role="radiogroup" aria-label="Select True or False">
       <label class="tf__card" :class="{ 'tf__card--selected': answer.value === true }">
         <input
           type="radio"
@@ -49,7 +49,7 @@ defineExpose({ selectByNumber })
           @change="choose(true)"
         />
         <span class="tf__key" aria-hidden="true">1</span>
-        <span class="tf__label">Benar</span>
+        <span class="tf__label">True</span>
       </label>
 
       <label class="tf__card" :class="{ 'tf__card--selected': answer.value === false }">
@@ -62,15 +62,15 @@ defineExpose({ selectByNumber })
           @change="choose(false)"
         />
         <span class="tf__key" aria-hidden="true">2</span>
-        <span class="tf__label">Salah</span>
+        <span class="tf__label">False</span>
       </label>
     </div>
 
     <div v-if="answer.value === false" class="tf__reason">
       <TextareaField
         :model-value="answer.reason"
-        label="Alasan"
-        placeholder="Tulis alasan…"
+        label="Reason"
+        placeholder="Explain why this statement is false…"
         :rows="3"
         :required="true"
         :disabled="disabled"

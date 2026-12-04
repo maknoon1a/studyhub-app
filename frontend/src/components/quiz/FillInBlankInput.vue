@@ -53,8 +53,8 @@ function toggleCheckbox(optId: string) {
         type="text"
         :inputmode="blank.inputType === 'number' ? 'decimal' : 'text'"
         :disabled="disabled"
-        :placeholder="blank.inputType === 'number' ? '0' : 'isi…'"
-        :aria-label="`Isian ${blank.id}`"
+        :placeholder="blank.inputType === 'number' ? '0' : 'type…'"
+        :aria-label="`Blank ${blank.id}`"
         class="blank-input"
         :class="[
           blank.inputType === 'number' ? 'blank-input--num' : 'blank-input--text',
@@ -66,7 +66,7 @@ function toggleCheckbox(optId: string) {
     </span>
     <span v-if="isInvalidNumber" class="blank-warn" role="alert">
       <AlertCircle :size="13" :stroke-width="2" aria-hidden="true" />
-      Bukan angka
+      Not a number
     </span>
   </span>
 
@@ -79,12 +79,12 @@ function toggleCheckbox(optId: string) {
     <select
       :value="strValue"
       :disabled="disabled"
-      :aria-label="`Pilihan ${blank.id}`"
+      :aria-label="`Choice ${blank.id}`"
       class="blank-select"
       :class="{ 'blank-select--compact': compact }"
       @change="emit('update', ($event.target as HTMLSelectElement).value)"
     >
-      <option value="">— Pilih —</option>
+      <option value="">— Select —</option>
       <option v-for="opt in blank.options ?? []" :key="opt.id" :value="opt.id">
         {{ opt.label }}
       </option>
@@ -96,7 +96,7 @@ function toggleCheckbox(optId: string) {
     v-else-if="blank.inputType === 'radio' && isStackedRadio"
     class="blank-stack"
     role="radiogroup"
-    :aria-label="`Pilihan ${blank.id}`"
+    :aria-label="`Choice ${blank.id}`"
   >
     <label
       v-for="opt in blank.options ?? []"
@@ -122,7 +122,7 @@ function toggleCheckbox(optId: string) {
     v-else-if="blank.inputType === 'radio'"
     class="blank-radio-group"
     role="radiogroup"
-    :aria-label="`Pilihan ${blank.id}`"
+    :aria-label="`Choice ${blank.id}`"
   >
     <label
       v-for="opt in blank.options ?? []"
@@ -148,9 +148,9 @@ function toggleCheckbox(optId: string) {
     v-else-if="blank.inputType === 'checkbox'"
     class="blank-stack"
     role="group"
-    :aria-label="`Pilihan jamak ${blank.id}`"
+    :aria-label="`Multi-select ${blank.id}`"
   >
-    <p class="stack-hint">Pilih semua yang benar.</p>
+    <p class="stack-hint">Select all that apply.</p>
     <label
       v-for="opt in blank.options ?? []"
       :key="opt.id"

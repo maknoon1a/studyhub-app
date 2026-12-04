@@ -15,6 +15,7 @@ public final class CourseDtos {
 			String name,
 			List<CourseSectionDto> sections,
 			boolean active,
+			boolean inBuiltin,
 			int sortOrder,
 			Instant createdAt,
 			Instant updatedAt
@@ -23,15 +24,37 @@ public final class CourseDtos {
 	public record CreateCourseRequest(
 			String code,
 			String name,
-			List<CourseSectionDto> sections
+			List<CourseSectionDto> sections,
+			Boolean syncToBuiltin
 	) {}
 
 	public record UpdateCourseRequest(
 			String code,
 			String name,
 			List<CourseSectionDto> sections,
-			Boolean active
+			Boolean active,
+			Boolean syncToBuiltin
 	) {}
 
 	public record ToggleCourseActiveRequest(boolean active) {}
+
+	public record BuiltinCourseCatalogDto(
+			String code,
+			String slug,
+			String name,
+			List<CourseSectionDto> sections,
+			int packageCount,
+			int questionCount,
+			boolean installed,
+			boolean active
+	) {}
+
+	public record InstallBuiltinsRequest(List<String> codes) {}
+
+	public record InstallBuiltinsResult(
+			int coursesAdded,
+			int coursesActivated,
+			int packagesAdded,
+			List<CourseDto> courses
+	) {}
 }

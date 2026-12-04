@@ -76,6 +76,19 @@ const html = computed(() => renderRichHtml(props.content, props.inline))
   border: 0;
   background: transparent;
 }
+.rich :deep(hr) {
+  margin: var(--space-5) 0;
+  border: 0;
+  border-top: 1px solid var(--border-default);
+}
+.rich :deep(blockquote) {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--action-primary);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+}
 .rich :deep(.math-block) {
   margin: var(--space-3) 0;
   padding: var(--space-2) 0;

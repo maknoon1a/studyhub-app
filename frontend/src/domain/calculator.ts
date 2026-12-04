@@ -36,7 +36,7 @@ function tokenize(input: string): Token[] {
         }
       }
       const num = Number(clean.slice(i, j))
-      if (!Number.isFinite(num)) throw new Error('Angka tidak valid')
+      if (!Number.isFinite(num)) throw new Error('Invalid number')
       tokens.push({ type: 'num', value: num })
       i = j
       continue
@@ -63,14 +63,14 @@ function tokenize(input: string): Token[] {
       i++
       continue
     }
-    throw new Error(`Karakter tidak dikenali: "${ch}"`)
+    throw new Error(`Unrecognized character: "${ch}"`)
   }
   return tokens
 }
 
 export function evaluateExpression(expr: string, angleUnit: 'rad' | 'deg' = 'rad'): number {
   const tokens = tokenize(expr)
-  if (tokens.length === 0) throw new Error('Ekspresi kosong')
+  if (tokens.length === 0) throw new Error('Empty expression')
   let pos = 0
 
   const peek = () => tokens[pos]
@@ -97,7 +97,7 @@ export function evaluateExpression(expr: string, angleUnit: 'rad' | 'deg' = 'rad
       if (t?.type === 'op' && (t.value === '*' || t.value === '/')) {
         consume()
         const right = parsePower()
-        if (t.value === '/' && right === 0) throw new Error('Pembagian dengan nol')
+        if (t.value === '/' && right === 0) throw new Error('Division by zero')
         left = t.value === '*' ? left * right : left / right
       } else if (t?.type === 'lparen' || t?.type === 'id') {
         // Implicit multiplication: 2(3+4) or 2pi
@@ -132,20 +132,20 @@ export function evaluateExpression(expr: string, angleUnit: 'rad' | 'deg' = 'rad
 
   function parsePrimary(): number {
     const t = consume()
-    if (!t) throw new Error('Ekspresi belum lengkap')
+    if (!t) throw new Error('Incomplete expression')
     if (t.type === 'num') return t.value
     if (t.type === 'lparen') {
       const val = parseAddSub()
-      if (consume()?.type !== 'rparen') throw new Error('Kurung tutup ")" belum lengkap')
+      if (consume()?.type !== 'rparen') throw new Error('Missing closing parenthesis ")"')
       return val
     }
     if (t.type === 'id') {
       if (t.value === 'pi') return Math.PI
       if (t.value === 'e') return Math.E
-      if (peek()?.type !== 'lparen') throw new Error(`Gunakan kurung untuk fungsi ${t.value}(...)`)
+      if (peek()?.type !== 'lparen') throw new Error(`Use parentheses for function ${t.value}(...)`)
       consume()
       const arg = parseAddSub()
-      if (consume()?.type !== 'rparen') throw new Error(`Kurung tutup untuk ${t.value}(...) hilang`)
+      if (consume()?.type !== 'rparen') throw new Error(`Missing closing parenthesis for ${t.value}(...)`)
       switch (t.value) {
         case 'sin':
           return Math.sin(toRad(arg))
@@ -154,27 +154,27 @@ export function evaluateExpression(expr: string, angleUnit: 'rad' | 'deg' = 'rad
         case 'tan':
           return Math.tan(toRad(arg))
         case 'ln':
-          if (arg <= 0) throw new Error('Domain ln(x) harus x > 0')
+          if (arg <= 0) throw new Error('ln(x) requires x > 0')
           return Math.log(arg)
         case 'log':
-          if (arg <= 0) throw new Error('Domain log(x) harus x > 0')
+          if (arg <= 0) throw new Error('log(x) requires x > 0')
           return Math.log10(arg)
         case 'exp':
           return Math.exp(arg)
         case 'sqrt':
-          if (arg < 0) throw new Error('Domain sqrt(x) harus x >= 0')
+          if (arg < 0) throw new Error('sqrt(x) requires x >= 0')
           return Math.sqrt(arg)
         case 'abs':
           return Math.abs(arg)
         default:
-          throw new Error(`Fungsi "${t.value}" tidak dikenal`)
+          throw new Error(`Unknown function "${t.value}"`)
       }
     }
-    throw new Error('Sintaks tidak valid')
+    throw new Error('Invalid syntax')
   }
 
   const result = parseAddSub()
-  if (pos < tokens.length) throw new Error('Terdapat token sisa di akhir ekspresi')
-  if (!Number.isFinite(result)) throw new Error('Hasil tidak terhingga (NaN/Infinity)')
+  if (pos < tokens.length) throw new Error('Unexpected trailing tokens')
+  if (!Number.isFinite(result)) throw new Error('Non-finite result (NaN/Infinity)')
   return result
 }

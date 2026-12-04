@@ -41,6 +41,17 @@ public class UserEntity {
 	@Column(name = "password_hash", nullable = false, length = 128)
 	private String passwordHash;
 
+	@Column(nullable = false, columnDefinition = "boolean not null default true")
+	@Builder.Default
+	private boolean active = true;
+
+	@Column(name = "logged_out", nullable = false, columnDefinition = "boolean not null default false")
+	@Builder.Default
+	private boolean loggedOut = false;
+
+	@Column(name = "last_seen_at")
+	private Instant lastSeenAt;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 

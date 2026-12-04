@@ -17,6 +17,12 @@ public class GlobalExceptionHandler {
 				.body(BaseResponse.error(401, ex.getMessage(), null));
 	}
 
+	@ExceptionHandler(ForbiddenException.class)
+	public ResponseEntity<BaseResponse<Object>> handleForbidden(ForbiddenException ex) {
+		return ResponseEntity.status(HttpStatus.FORBIDDEN)
+				.body(BaseResponse.error(403, ex.getMessage(), null));
+	}
+
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<BaseResponse<Object>> handleNotFound(ResourceNotFoundException ex) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -41,12 +47,12 @@ public class GlobalExceptionHandler {
 		ex.getBindingResult().getFieldErrors()
 				.forEach(err -> fieldErrors.put(err.getField(), err.getDefaultMessage()));
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-				.body(BaseResponse.error(400, "Validasi gagal", fieldErrors));
+				.body(BaseResponse.error(400, "Validation failed", fieldErrors));
 	}
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<BaseResponse<Object>> handleUnexpected(Exception ex) {
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-				.body(BaseResponse.error(500, ex.getMessage() != null ? ex.getMessage() : "Kesalahan internal server", null));
+				.body(BaseResponse.error(500, ex.getMessage() != null ? ex.getMessage() : "Internal server error", null));
 	}
 }

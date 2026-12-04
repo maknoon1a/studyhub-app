@@ -33,10 +33,10 @@ const history = ref<{ expr: string; result: string }[]>([])
 
 const availableTabs = computed<{ id: DrawerToolTab; label: string; icon: typeof NotebookPen }[]>(() => {
   const list: { id: DrawerToolTab; label: string; icon: typeof NotebookPen }[] = [
-    { id: 'scratchpad', label: 'Coretan', icon: NotebookPen },
+    { id: 'scratchpad', label: 'Scratchpad', icon: NotebookPen },
   ]
-  if (props.showCalculator) list.push({ id: 'calculator', label: 'Kalkulator', icon: Calculator })
-  if (props.cheatSheet) list.push({ id: 'cheatsheet', label: 'Rumus', icon: BookOpen })
+  if (props.showCalculator) list.push({ id: 'calculator', label: 'Calculator', icon: Calculator })
+  if (props.cheatSheet) list.push({ id: 'cheatsheet', label: 'Formulas', icon: BookOpen })
   return list
 })
 
@@ -74,16 +74,16 @@ function runCalc() {
     calcResult.value = formatted
     history.value = [{ expr: expr.value, result: formatted }, ...history.value.slice(0, 9)]
   } catch (e) {
-    calcError.value = e instanceof Error ? e.message : 'Ekspresi tidak valid'
+    calcError.value = e instanceof Error ? e.message : 'Invalid expression'
   }
 }
 
 async function copyValue(value: string) {
   try {
     await navigator.clipboard.writeText(value)
-    toast.success(`Disalin: ${value}`)
+    toast.success(`Copied: ${value}`)
   } catch {
-    toast.error('Gagal menyalin ke clipboard.')
+    toast.error('Failed to copy to clipboard.')
   }
 }
 
@@ -124,7 +124,7 @@ function onNumKey(key: string) {
     class="drawer"
     :class="{ 'drawer--open': open }"
     :inert="!open"
-    aria-label="Alat bantu pengerjaan"
+    aria-label="Practice helper tools"
   >
     <header class="drawer__head">
       <div class="drawer__tabs" role="tablist">
@@ -142,27 +142,27 @@ function onNumKey(key: string) {
           <span>{{ tab.label }}</span>
         </button>
       </div>
-      <button type="button" class="drawer__close" aria-label="Tutup panel alat bantu" @click="emit('close')">
+      <button type="button" class="drawer__close" aria-label="Close tools drawer" @click="emit('close')">
         <X :size="20" :stroke-width="1.75" />
       </button>
     </header>
 
     <div class="drawer__body">
       <div v-if="activeTab === 'scratchpad'" class="tool-pane">
-        <p class="t-caption t-secondary">Soal {{ questionNumber }}</p>
+        <p class="t-caption t-secondary">Question {{ questionNumber }}</p>
         <textarea
           :value="scratchpadText"
           class="scratch-area"
           rows="14"
-          placeholder="Tulis coretan sementara…"
-          aria-label="Catatan coretan soal"
+          placeholder="Jot down rough work or notes…"
+          aria-label="Question scratchpad notes"
           @input="emit('update:scratchpadText', ($event.target as HTMLTextAreaElement).value)"
         />
       </div>
 
       <div v-else-if="activeTab === 'calculator'" class="tool-pane">
         <div class="calc__top">
-          <span class="t-caption t-secondary">Kalkulator Ilmiah</span>
+          <span class="t-caption t-secondary">Scientific Calculator</span>
           <div class="calc__unit">
             <button
               type="button"
@@ -189,14 +189,14 @@ function onNumKey(key: string) {
             type="text"
             class="calc__input"
             placeholder="1/(1+exp(-0.68))"
-            aria-label="Ekspresi kalkulator"
+            aria-label="Calculator expression"
           />
           <div class="calc__output">
             <span v-if="calcError" class="calc__err">{{ calcError }}</span>
             <template v-else-if="calcResult">
               <strong class="calc__val">{{ calcResult }}</strong>
-              <button type="button" class="calc__copy" aria-label="Salin hasil" @click="copyValue(calcResult)">
-                <Copy :size="14" :stroke-width="2" /> Salin
+              <button type="button" class="calc__copy" aria-label="Copy result" @click="copyValue(calcResult)">
+                <Copy :size="14" :stroke-width="2" /> Copy
               </button>
             </template>
           </div>
@@ -227,14 +227,14 @@ function onNumKey(key: string) {
             {{ k === '*' ? '×' : k === '/' ? '÷' : k === 'ANS' ? 'Ans' : k }}
           </button>
           <button type="button" class="calc__key calc__key--util" @click="clearCalc">C</button>
-          <button type="button" class="calc__key calc__key--util" aria-label="Hapus karakter" @click="backspace">
+          <button type="button" class="calc__key calc__key--util" aria-label="Delete character" @click="backspace">
             <Delete :size="16" :stroke-width="2" />
           </button>
           <button type="button" class="calc__key calc__key--eq" @click="runCalc">=</button>
         </div>
 
         <div v-if="history.length" class="calc__hist">
-          <p class="t-caption t-secondary">Riwayat hitungan</p>
+          <p class="t-caption t-secondary">Calculation history</p>
           <ul>
             <li v-for="(item, idx) in history" :key="idx">
               <button type="button" class="calc__hist-btn" @click="expr = item.expr">

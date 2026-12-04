@@ -5,7 +5,7 @@ import { CircleX, Eye, EyeOff } from 'lucide-vue-next'
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'password' | 'email' | 'number' | 'tel' | 'date' | 'month' | 'search'
+    type?: 'text' | 'password' | 'email' | 'number' | 'tel' | 'date' | 'time' | 'month' | 'search'
     helper?: string
     error?: string
     optional?: boolean
@@ -75,7 +75,7 @@ defineExpose({ focus: () => inputRef.value?.focus() })
         v-if="type === 'password'"
         type="button"
         class="field__toggle"
-        :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+        :aria-label="showPassword ? 'Hide password' : 'Show password'"
         :aria-pressed="showPassword"
         :disabled="disabled"
         @click="showPassword = !showPassword"

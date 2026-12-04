@@ -30,7 +30,7 @@ const toast = useToast()
       <button
         type="button"
         class="toast__close"
-        aria-label="Tutup pemberitahuan"
+        aria-label="Dismiss notification"
         @click="toast.dismiss(item.id)"
       >
         <X :size="20" :stroke-width="1.75" aria-hidden="true" />

@@ -13,12 +13,102 @@ export interface AuthUser {
   id: string
   username: string
   displayName: string
+  owner: boolean
   createdAt: string
 }
 
 export interface AuthResponse {
   token: string
   user: AuthUser
+}
+
+export interface AuthConfig {
+  registrationOpen: boolean
+}
+
+export interface PresenceSummary {
+  totalUsers: number
+  activeUsers: number
+  onlineUsers: number
+}
+
+export interface AdminUserCard {
+  id: string
+  username: string
+  displayName: string
+  owner: boolean
+  active: boolean
+  online: boolean
+  lastSeenAt: string | null
+  createdAt: string
+}
+
+export interface AdminUsersOverview {
+  totalUsers: number
+  onlineUsers: number
+  activeUsers: number
+  inactiveUsers: number
+  users: AdminUserCard[]
+}
+
+export interface AdminUserCourseItem {
+  id: string
+  code: string
+  name: string
+  active: boolean
+  sectionCount: number
+  packageCount: number
+}
+
+export interface AdminUserAttemptItem {
+  attemptId: string
+  packageId: string
+  packageTitle: string
+  course: string
+  section: string
+  status: 'IN_PROGRESS' | 'SUBMITTED'
+  scoreEarned: number | null
+  scoreMax: number | null
+  scorePercent: number | null
+  elapsedSeconds: number
+  updatedAt: string
+  submittedAt: string | null
+}
+
+export interface AdminUserDetail {
+  id: string
+  username: string
+  displayName: string
+  owner: boolean
+  active: boolean
+  online: boolean
+  lastSeenAt: string | null
+  createdAt: string
+  totalCourses: number
+  totalPackages: number
+  completedAttempts: number
+  inProgressAttempts: number
+  averageScorePercent: number | null
+  courses: AdminUserCourseItem[]
+  attempts: AdminUserAttemptItem[]
+}
+
+export interface BuiltinCourseCatalogItem {
+  code: string
+  slug: string
+  name: string
+  sections: CourseSectionPayload[]
+  packageCount: number
+  questionCount: number
+  installed: boolean
+  active: boolean
+}
+
+export interface InstallBuiltinsResult {
+  coursesAdded: number
+  coursesActivated: number
+  packagesAdded: number
+  courses: CourseConfig[]
 }
 
 export interface CourseSectionPayload {
@@ -30,6 +120,7 @@ export interface CreateCoursePayload {
   code: string
   name: string
   sections: CourseSectionPayload[]
+  syncToBuiltin?: boolean
 }
 
 export interface UpdateCoursePayload {
@@ -37,6 +128,7 @@ export interface UpdateCoursePayload {
   name?: string
   sections?: CourseSectionPayload[]
   active?: boolean
+  syncToBuiltin?: boolean
 }
 
 export interface CreateAttemptPayload {
@@ -142,9 +234,25 @@ export interface DashboardWeakTopic {
 export interface ExamDateItem {
   id: string
   course: string
-  section: string
+  examType: string
   label: string
   date: string
+  time?: string
+  note?: string
+}
+
+export interface StudyPlanItem {
+  id: string
+  date: string
+  startTime?: string
+  endTime?: string
+  course: string
+  section: string
+  packageId: string
+  packageTitle: string
+  note?: string
+  done: boolean
+  createdAt: string
 }
 
 export interface DashboardData {
@@ -163,6 +271,7 @@ export interface MediaAssetItem {
   sizeBytes: number
   reference: string
   url: string
+  builtIn: boolean
   createdAt: string
 }
 
@@ -174,43 +283,76 @@ export interface RestoreSummary {
 }
 
 export const studyHubApi = {
+  authConfig: () => unwrap<AuthConfig>(api.get('/api/auth/config')),
   register: (payload: { username: string; displayName: string; password: string }) =>
     unwrap<AuthResponse>(api.post('/api/auth/register', payload)),
   login: (payload: { username: string; password: string }) =>
     unwrap<AuthResponse>(api.post('/api/auth/login', payload)),
   me: () => unwrap<AuthUser>(api.get('/api/auth/me')),
+  ping: () => unwrap<PresenceSummary>(api.post('/api/auth/ping')),
+  presence: () => unwrap<PresenceSummary>(api.get('/api/auth/presence')),
   logout: () => unwrap<void>(api.post('/api/auth/logout')),
 
+  // Owner-only user management
+  adminListUsers: () => unwrap<AdminUsersOverview>(api.get('/api/admin/users')),
+  adminGetUserDetail: (userId: string) =>
+    unwrap<AdminUserDetail>(api.get(`/api/admin/users/${encodeURIComponent(userId)}`)),
+  adminSetUserActive: (userId: string, active: boolean) =>
+    unwrap<AdminUserCard>(api.patch(`/api/admin/users/${encodeURIComponent(userId)}/active`, { active })),
+  adminUpdateUserPassword: (userId: string, newPassword: string) =>
+    unwrap<void>(api.put(`/api/admin/users/${encodeURIComponent(userId)}/password`, { newPassword })),
+  adminExportUserBackup: (userId: string) =>
+    unwrap<Record<string, unknown>>(api.get(`/api/admin/users/${encodeURIComponent(userId)}/export`)),
+
   listCourses: () => unwrap<CourseConfig[]>(api.get('/api/courses')),
+  listBuiltinCourses: () => unwrap<BuiltinCourseCatalogItem[]>(api.get('/api/courses/builtins')),
+  installBuiltins: (codes?: string[]) =>
+    unwrap<InstallBuiltinsResult>(api.post('/api/courses/builtins/install', codes ? { codes } : {})),
+  removeBuiltinCourse: (code: string) =>
+    unwrap<void>(api.delete(`/api/courses/builtins/${encodeURIComponent(code)}`)),
   createCourse: (payload: CreateCoursePayload) =>
     unwrap<CourseConfig>(api.post('/api/courses', payload)),
   updateCourse: (id: string, payload: UpdateCoursePayload) =>
     unwrap<CourseConfig>(api.put(`/api/courses/${encodeURIComponent(id)}`, payload)),
   setCourseActive: (id: string, active: boolean) =>
     unwrap<CourseConfig>(api.patch(`/api/courses/${encodeURIComponent(id)}/active`, { active })),
+  deleteCourse: (id: string) =>
+    unwrap<void>(api.delete(`/api/courses/${encodeURIComponent(id)}`)),
 
   getDashboard: () => unwrap<DashboardData>(api.get('/api/dashboard')),
 
   listPackages: (course?: string, section?: string) =>
     unwrap<PackageSummary[]>(api.get('/api/packages', { params: { course, section } })),
   getPackage: (id: string) => unwrap<PackageDetail>(api.get(`/api/packages/${id}`)),
-  importPackages: (packages: Package[]) =>
-    unwrap<PackageDetail[]>(api.post('/api/packages/import', packages)),
-  updatePackage: (id: string, payload: Package) =>
-    unwrap<PackageDetail>(api.put(`/api/packages/${id}`, payload)),
-  deletePackage: (id: string) => unwrap<void>(api.delete(`/api/packages/${id}`)),
+  importPackages: (packages: Package[], syncToBuiltin = false) =>
+    unwrap<PackageDetail[]>(
+      api.post('/api/packages/import', packages, { params: syncToBuiltin ? { syncToBuiltin: true } : undefined }),
+    ),
+  updatePackage: (id: string, payload: Package, syncToBuiltin = false) =>
+    unwrap<PackageDetail>(
+      api.put(`/api/packages/${id}`, payload, { params: syncToBuiltin ? { syncToBuiltin: true } : undefined }),
+    ),
+  deletePackage: (id: string, syncToBuiltin = false) =>
+    unwrap<void>(
+      api.delete(`/api/packages/${id}`, { params: syncToBuiltin ? { syncToBuiltin: true } : undefined }),
+    ),
 
   listAssets: () => unwrap<MediaAssetItem[]>(api.get('/api/assets')),
-  uploadAsset: (file: File, name?: string) => {
+  uploadAsset: (file: File, name?: string, asBuiltin = false) => {
     const form = new FormData()
     form.append('file', file)
     if (name?.trim()) form.append('name', name.trim())
+    if (asBuiltin) form.append('asBuiltin', 'true')
     return unwrap<MediaAssetItem>(
       api.post('/api/assets', form, { headers: { 'Content-Type': 'multipart/form-data' } }),
     )
   },
-  deleteAsset: (name: string) =>
-    unwrap<void>(api.delete(`/api/assets/${encodeURIComponent(name)}`)),
+  deleteAsset: (name: string, builtIn = false) =>
+    unwrap<void>(
+      api.delete(`/api/assets/${encodeURIComponent(name)}`, {
+        params: builtIn ? { builtIn: true } : undefined,
+      }),
+    ),
 
   listAttempts: (packageId?: string) =>
     unwrap<Attempt[]>(api.get('/api/attempts', { params: { packageId } })),

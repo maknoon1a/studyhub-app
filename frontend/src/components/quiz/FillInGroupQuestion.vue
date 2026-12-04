@@ -40,7 +40,7 @@ function resetBlanks() {
   <div class="fig">
     <div class="fig__meta">
       <span class="t-caption t-secondary">
-        {{ filledCount }}/{{ question.blanks.length }} terisi
+        {{ filledCount }}/{{ question.blanks.length }} filled
       </span>
       <button
         v-if="!disabled && filledCount > 0"
@@ -49,7 +49,7 @@ function resetBlanks() {
         @click="resetBlanks"
       >
         <RotateCcw :size="13" :stroke-width="2" aria-hidden="true" />
-        Reset Isian
+        Reset Blanks
       </button>
     </div>
 

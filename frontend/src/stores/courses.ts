@@ -58,6 +58,13 @@ export const useCoursesStore = defineStore('courses', () => {
     if (sectionId === 'latihan-scele') return 'Latihan SCELE'
     if (sectionId === 'latihan-slide') return 'Latihan Slide'
     if (sectionId === 'worksheet') return 'Worksheet'
+    if (sectionId === 'performance') return 'Performance'
+    if (sectionId === 'grammar') return 'Grammar'
+    if (sectionId === 'structure-written') return 'Structure & Written Expression'
+    if (sectionId === 'reading') return 'Reading'
+    if (sectionId === 'vocabulary') return 'Academic Vocabulary'
+    if (sectionId === 'writing') return 'Academic Writing'
+    if (sectionId === 'tryout') return 'Tryout TOEFL'
     return sectionId.toUpperCase()
   }
 
@@ -79,6 +86,11 @@ export const useCoursesStore = defineStore('courses', () => {
     return updated
   }
 
+  async function deleteCourse(id: string) {
+    await studyHubApi.deleteCourse(id)
+    items.value = items.value.filter((c) => c.id !== id)
+  }
+
   return {
     items,
     loaded,
@@ -93,6 +105,7 @@ export const useCoursesStore = defineStore('courses', () => {
     createCourse,
     updateCourse,
     setCourseActive,
+    deleteCourse,
   }
 })
 

@@ -41,19 +41,19 @@ async function submit() {
   errorMsg.value = ''
   const username = form.username.trim().toLowerCase()
   if (!username) {
-    errorMsg.value = 'Username wajib diisi.'
+    errorMsg.value = 'Username is required.'
     return
   }
-  if (isRegister.value && !/^[a-z0-9._-]{3,32}$/.test(username)) {
-    errorMsg.value = 'Username harus 3–32 karakter (huruf kecil, angka, titik, garis bawah, atau strip).'
+  if (isRegister.value && (username.length < 3 || username.length > 32 || /\s/.test(username))) {
+    errorMsg.value = 'Username must be 3–32 characters with no spaces.'
     return
   }
   if (form.password.length < 6) {
-    errorMsg.value = 'Password minimal 6 karakter.'
+    errorMsg.value = 'Password must be at least 6 characters.'
     return
   }
   if (isRegister.value && form.password !== form.confirmPassword) {
-    errorMsg.value = 'Konfirmasi password tidak cocok.'
+    errorMsg.value = 'Passwords do not match.'
     return
   }
 
@@ -61,17 +61,17 @@ async function submit() {
   try {
     if (isRegister.value) {
       await auth.register(username, form.displayName.trim() || username, form.password)
-      toast.success('Akun berhasil dibuat. Semua paket latihan siap digunakan.')
+      toast.success('Account created. Add your courses from Settings to get started.')
     } else {
       await auth.login(username, form.password)
-      toast.success('Selamat datang kembali!')
+      toast.success('Welcome back!')
     }
     const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
       ? route.query.redirect
       : '/'
     await router.replace(redirect)
   } catch (e) {
-    errorMsg.value = parseApiError(e, isRegister.value ? 'Pendaftaran gagal.' : 'Login gagal.').message
+    errorMsg.value = parseApiError(e, isRegister.value ? 'Sign up failed.' : 'Sign in failed.').message
   } finally {
     submitting.value = false
   }
@@ -85,7 +85,7 @@ async function submit() {
         <LogoMark />
       </div>
 
-      <div class="auth-tabs" role="tablist" aria-label="Autentikasi">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication">
         <button
           type="button"
           role="tab"
@@ -94,7 +94,7 @@ async function submit() {
           :class="{ 'auth-tab--active': !isRegister }"
           @click="switchMode('login')"
         >
-          Masuk
+          Sign In
         </button>
         <button
           type="button"
@@ -104,24 +104,24 @@ async function submit() {
           :class="{ 'auth-tab--active': isRegister }"
           @click="switchMode('register')"
         >
-          Daftar Akun
+          Sign Up
         </button>
       </div>
 
       <header class="auth-card__head">
         <h1 id="auth-heading" class="t-h3">
-          {{ isRegister ? 'Buat Akun Baru' : 'Masuk ke Study Hub' }}
+          {{ isRegister ? 'Create Account' : 'Sign in to Study Hub' }}
         </h1>
         <p class="t-body-sm t-secondary">
           {{
             isRegister
-              ? 'Username unik untuk menyimpan seluruh paket soal & progres latihanmu.'
-              : 'Lanjutkan latihan soal dan progres belajarmu.'
+              ? 'Create your workspace and choose courses or built-in packs anytime.'
+              : 'Pick up right where you left off.'
           }}
         </p>
       </header>
 
-      <AppAlert v-if="errorMsg" tone="error" :title="isRegister ? 'Gagal mendaftar' : 'Gagal masuk'">
+      <AppAlert v-if="errorMsg" tone="error" :title="isRegister ? 'Could not create account' : 'Sign in failed'">
         {{ errorMsg }}
       </AppAlert>
 
@@ -129,25 +129,26 @@ async function submit() {
         <TextField
           v-model="form.username"
           label="Username"
-          placeholder="cth. alwfi"
+          placeholder="e.g. alex"
           autocomplete="username"
-          :hint="isRegister ? '3–32 karakter unik: huruf kecil, angka, titik, _ atau -' : undefined"
+          :helper="isRegister ? 'Minimum 3 characters, no spaces' : undefined"
           required
         />
 
         <TextField
           v-if="isRegister"
           v-model="form.displayName"
-          label="Nama tampilan (opsional)"
-          placeholder="cth. Alwfi"
+          label="Display name"
+          placeholder="e.g. Alex"
           autocomplete="name"
+          optional
         />
 
         <TextField
           v-model="form.password"
           label="Password"
           type="password"
-          placeholder="Minimal 6 karakter"
+          placeholder="At least 6 characters"
           :autocomplete="isRegister ? 'new-password' : 'current-password'"
           required
         />
@@ -155,9 +156,9 @@ async function submit() {
         <TextField
           v-if="isRegister"
           v-model="form.confirmPassword"
-          label="Ulangi password"
+          label="Confirm password"
           type="password"
-          placeholder="Ketik ulang password"
+          placeholder="Re-enter password"
           autocomplete="new-password"
           required
         />
@@ -167,9 +168,9 @@ async function submit() {
           class="auth-submit"
           :icon="isRegister ? UserPlus : LogIn"
           :loading="submitting"
-          :loading-text="isRegister ? 'Menyiapkan akun & paket soal…' : 'Memeriksa…'"
+          :loading-text="isRegister ? 'Creating account…' : 'Signing in…'"
         >
-          {{ isRegister ? 'Daftar & Mulai Belajar' : 'Masuk' }}
+          {{ isRegister ? 'Create Account' : 'Sign In' }}
         </AppButton>
       </form>
     </section>

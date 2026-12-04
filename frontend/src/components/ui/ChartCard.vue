@@ -24,7 +24,7 @@ const tableId = useId()
         @click="showTable = !showTable"
       >
         <Table2 :size="16" :stroke-width="1.75" aria-hidden="true" />
-        {{ showTable ? 'Lihat grafik' : 'Lihat sebagai tabel' }}
+        {{ showTable ? 'View chart' : 'View as table' }}
       </button>
     </header>
     <div v-show="!showTable" class="chart-card__body"><slot /></div>

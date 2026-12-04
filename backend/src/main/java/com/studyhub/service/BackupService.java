@@ -37,7 +37,11 @@ public class BackupService {
 
 	@Transactional(readOnly = true)
 	public Map<String, Object> exportBackup() {
-		String userId = AuthContext.requireUserId();
+		return exportBackupForUser(AuthContext.requireUserId());
+	}
+
+	@Transactional(readOnly = true)
+	public Map<String, Object> exportBackupForUser(String userId) {
 
 		List<Map<String, Object>> courses = courseRepository
 				.findByOwnerUserIdOrderBySortOrderAscCreatedAtAsc(userId)
@@ -146,10 +150,10 @@ public class BackupService {
 	public Map<String, Integer> restoreBackup(JsonNode root) {
 		String userId = AuthContext.requireUserId();
 		if (root == null || !root.isObject()) {
-			throw new IllegalArgumentException("Format file backup tidak valid (bukan objek JSON).");
+			throw new IllegalArgumentException("Invalid backup file format (expected a JSON object).");
 		}
 		if (!root.has("packages")) {
-			throw new IllegalArgumentException("File backup tidak memiliki field 'packages'.");
+			throw new IllegalArgumentException("Backup file is missing the required 'packages' field.");
 		}
 
 		// Clear ONLY current user's records inside one transaction
@@ -273,7 +277,7 @@ public class BackupService {
 				String name = n.path("name").asString("").trim();
 				String b64 = n.path("dataBase64").asString("");
 				if (name.isEmpty() || b64.isEmpty()) continue;
-				if (assetRepository.findByName(name).isPresent()) continue;
+				if (assetRepository.findByOwnerUserIdAndName(userId, name).isPresent()) continue;
 				byte[] data = Base64.getDecoder().decode(b64);
 				assets.add(MediaAssetEntity.builder()
 						.id("ast-" + shortId())

@@ -24,11 +24,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <aside class="nav-card" :class="embedded ? 'nav-card--embedded' : 'panel'" aria-label="Navigator soal">
+  <aside class="nav-card" :class="embedded ? 'nav-card--embedded' : 'panel'" aria-label="Question navigator">
     <div class="nav-card__head">
-      <h2 v-if="!embedded" class="t-h5">Navigator Soal</h2>
+      <h2 v-if="!embedded" class="t-h5">Question Navigator</h2>
       <span class="t-caption t-secondary">
-        {{ slots.filter((s) => s.state === 'answered').length }}/{{ slots.length }} selesai
+        {{ slots.filter((s) => s.state === 'answered').length }}/{{ slots.length }} answered
       </span>
     </div>
 
@@ -43,7 +43,7 @@ const emit = defineEmits<{
           { 'nav-tile--current': slot.index === currentIndex, 'nav-tile--flagged': slot.flagged },
         ]"
         :aria-current="slot.index === currentIndex ? 'step' : undefined"
-        :aria-label="`Soal ${slot.index + 1}, ${slot.state === 'answered' ? 'terjawab' : slot.state === 'partial' ? 'sebagian' : slot.state === 'missing_reason' ? 'butuh alasan' : 'belum dijawab'}${slot.flagged ? ', ditandai' : ''}`"
+        :aria-label="`Question ${slot.index + 1}, ${slot.state === 'answered' ? 'answered' : slot.state === 'partial' ? 'partial' : slot.state === 'missing_reason' ? 'needs reason' : 'unanswered'}${slot.flagged ? ', flagged' : ''}`"
         @click="emit('jump', slot.index)"
       >
         <span>{{ slot.index + 1 }}</span>
@@ -52,14 +52,14 @@ const emit = defineEmits<{
     </div>
 
     <ul class="nav-legend" aria-hidden="true">
-      <li><span class="dot dot--answered" /> Terjawab</li>
-      <li><span class="dot dot--partial" /> Sebagian</li>
-      <li><span class="dot dot--unanswered" /> Belum</li>
-      <li><span class="dot dot--flagged" /> Flag</li>
+      <li><span class="dot dot--answered" /> Answered</li>
+      <li><span class="dot dot--partial" /> Partial</li>
+      <li><span class="dot dot--unanswered" /> Unanswered</li>
+      <li><span class="dot dot--flagged" /> Flagged</li>
     </ul>
 
     <AppButton :icon="Send" size="sm" block :disabled="disabled" @click="emit('submit')">
-      Kumpulkan
+      Submit
     </AppButton>
   </aside>
 </template>

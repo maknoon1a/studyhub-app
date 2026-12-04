@@ -9,5 +9,6 @@ public record MediaAssetDto(
 		long sizeBytes,
 		String reference,
 		String url,
+		boolean builtIn,
 		Instant createdAt
 ) {}
