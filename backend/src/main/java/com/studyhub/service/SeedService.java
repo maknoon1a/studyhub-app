@@ -210,7 +210,9 @@ public class SeedService {
 					boolean titleRenameFix =
 							existing.getTitle().startsWith("Latihan SCELE ") && title.startsWith("Latihan Generated ");
 					boolean contentUpgrade =
-							("tenses".equals(section) || id.startsWith("jarkom-bab-security-"))
+							("tenses".equals(section)
+									|| id.startsWith("jarkom-bab-security-")
+									|| id.startsWith("kasdad-uas-"))
 									&& (!qNode.equals(existingQ)
 											|| !title.equals(existing.getTitle())
 											|| !desc.equals(existing.getDescription()));

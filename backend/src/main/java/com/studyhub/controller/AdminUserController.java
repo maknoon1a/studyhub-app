@@ -9,6 +9,7 @@ import com.studyhub.dto.AdminUserDtos.UpdateUserPasswordRequest;
 import com.studyhub.service.AdminUserService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,5 +57,11 @@ public class AdminUserController {
 	@GetMapping("/{userId}/export")
 	public BaseResponse<Map<String, Object>> exportUserBackup(@PathVariable String userId) {
 		return BaseResponse.ok(adminUserService.exportUserBackup(userId));
+	}
+
+	@DeleteMapping("/{userId}")
+	public BaseResponse<Void> deleteUser(@PathVariable String userId) {
+		adminUserService.deleteUser(userId);
+		return BaseResponse.ok("User account permanently deleted.", null);
 	}
 }

@@ -304,6 +304,8 @@ export const studyHubApi = {
     unwrap<void>(api.put(`/api/admin/users/${encodeURIComponent(userId)}/password`, { newPassword })),
   adminExportUserBackup: (userId: string) =>
     unwrap<Record<string, unknown>>(api.get(`/api/admin/users/${encodeURIComponent(userId)}/export`)),
+  adminDeleteUser: (userId: string) =>
+    unwrap<void>(api.delete(`/api/admin/users/${encodeURIComponent(userId)}`)),
 
   listCourses: () => unwrap<CourseConfig[]>(api.get('/api/courses')),
   listBuiltinCourses: () => unwrap<BuiltinCourseCatalogItem[]>(api.get('/api/courses/builtins')),

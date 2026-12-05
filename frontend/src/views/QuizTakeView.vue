@@ -26,6 +26,7 @@ import {
   asTfAnswer,
   getQuestionAnswerState,
   gradeAttempt,
+  isOptionalEssay,
 } from '@/domain/grading'
 import { computeTimerSnapshot, resumeTimerState } from '@/domain/timer'
 import { useCoursesStore } from '@/stores/courses'
@@ -127,11 +128,21 @@ const navSlots = computed<NavSlot[]>(() =>
 
 const currentSlot = computed(() => navSlots.value[currentIndex.value] ?? null)
 
+const hasAutoGraded = computed(() => orderedQuestions.value.some((q) => q.type !== 'essay'))
+
 const unansweredRequiredSlots = computed(() =>
-  navSlots.value.filter((s) => s.state === 'unanswered' && orderedQuestions.value[s.index]?.type !== 'essay'),
+  navSlots.value.filter((s) => {
+    const q = orderedQuestions.value[s.index]
+    return s.state === 'unanswered' && (!q || !isOptionalEssay(q, hasAutoGraded.value))
+  }),
 )
 const optionalEssayCount = computed(
-  () => orderedQuestions.value.filter((q) => q.type === 'essay').length,
+  () => orderedQuestions.value.filter((q) => isOptionalEssay(q, hasAutoGraded.value)).length,
+)
+const scoredEssayCount = computed(
+  () =>
+    orderedQuestions.value.filter((q) => q.type === 'essay' && !isOptionalEssay(q, hasAutoGraded.value))
+      .length,
 )
 const hasSelfGradeItems = computed(
   () => orderedQuestions.value.some((q) => q.type === 'essay' || q.type === 'true_false'),
@@ -673,8 +684,12 @@ watch(attemptId, () => {
             </div>
             <div class="info-card__meta">
               <AppBadge :tone="statusBadgeInfo.tone" :label="statusBadgeInfo.label" />
-              <p v-if="currentQuestion.type === 'essay'" class="t-caption t-secondary">
+              <p v-if="isOptionalEssay(currentQuestion, hasAutoGraded)" class="t-caption t-secondary">
                 <strong>Optional · Not scored</strong>
+              </p>
+              <p v-else-if="currentQuestion.type === 'essay'" class="t-body-sm">
+                <strong>{{ currentQuestion.points }} pts</strong>
+                <span class="t-caption t-secondary"> · Self-graded</span>
               </p>
               <p v-else class="t-body-sm">
                 <strong>{{ currentQuestion.points }} pts</strong>
@@ -737,6 +752,7 @@ watch(attemptId, () => {
                   v-else-if="currentQuestion.type === 'essay'"
                   :question="currentQuestion"
                   :answer="asEssayAnswer(answers[currentQuestion.id])"
+                  :optional="isOptionalEssay(currentQuestion, hasAutoGraded)"
                   @update="updateAnswer(currentQuestion.id, $event)"
                 />
                 <FillInGroupQuestion
@@ -866,7 +882,10 @@ watch(attemptId, () => {
             tone="info"
             title="Self-grade after submitting"
           >
-            <p>
+            <p v-if="scoredEssayCount > 0">
+              This set includes <strong>{{ scoredEssayCount }} scored essay{{ scoredEssayCount === 1 ? '' : 's' }}</strong> that count toward your total score once self-graded against the official rubric on the Results page.
+            </p>
+            <p v-else>
               True/False points count your <strong>True/False choice only</strong> (not your reason), and essays are <strong>optional</strong> (excluded from your total score). Review and self-grade both on the Results page.
             </p>
           </AppAlert>

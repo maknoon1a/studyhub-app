@@ -1,5 +1,6 @@
 package com.studyhub.service;
 
+import com.studyhub.auth.AuthContext;
 import com.studyhub.auth.OwnerPolicy;
 import com.studyhub.common.JsonCodec;
 import com.studyhub.common.ResourceNotFoundException;
@@ -12,6 +13,8 @@ import com.studyhub.model.PracticePackageEntity;
 import com.studyhub.model.QuizAttemptEntity;
 import com.studyhub.model.UserCourseEntity;
 import com.studyhub.model.UserEntity;
+import com.studyhub.repository.AppPreferenceRepository;
+import com.studyhub.repository.MediaAssetRepository;
 import com.studyhub.repository.PracticePackageRepository;
 import com.studyhub.repository.QuizAttemptRepository;
 import com.studyhub.repository.UserCourseRepository;
@@ -22,10 +25,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AdminUserService {
@@ -34,6 +39,8 @@ public class AdminUserService {
 	private final UserCourseRepository courseRepository;
 	private final PracticePackageRepository packageRepository;
 	private final QuizAttemptRepository attemptRepository;
+	private final AppPreferenceRepository preferenceRepository;
+	private final MediaAssetRepository mediaAssetRepository;
 	private final AuthService authService;
 	private final BackupService backupService;
 	private final OwnerPolicy ownerPolicy;
@@ -201,5 +208,22 @@ public class AdminUserService {
 			throw new ResourceNotFoundException("User not found.");
 		}
 		return backupService.exportBackupForUser(userId);
+	}
+
+	@Transactional
+	public void deleteUser(String userId) {
+		ownerPolicy.requireOwner();
+		UserEntity user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
+		if (ownerPolicy.isOwner(user.getUsername()) || user.getId().equals(AuthContext.requireUserId())) {
+			throw new IllegalArgumentException("The owner account cannot be deleted.");
+		}
+		attemptRepository.deleteByOwnerUserId(userId);
+		packageRepository.deleteByOwnerUserId(userId);
+		courseRepository.deleteByOwnerUserId(userId);
+		preferenceRepository.deleteByOwnerUserId(userId);
+		mediaAssetRepository.deleteByOwnerUserId(userId);
+		userRepository.delete(user);
+		log.info("Owner permanently deleted user account: @{} ({})", user.getUsername(), userId);
 	}
 }

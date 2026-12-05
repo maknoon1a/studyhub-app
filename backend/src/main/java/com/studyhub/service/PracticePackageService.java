@@ -217,7 +217,7 @@ public class PracticePackageService {
 
 		if (questions.isArray()) {
 			questionCount = questions.size();
-			double nonEssayPoints = 0;
+			double scoredPoints = 0;
 			int nonEssayCount = 0;
 			for (JsonNode q : questions) {
 				String type = q.path("type").asString("");
@@ -225,13 +225,16 @@ public class PracticePackageService {
 				double pts = q.path("points").asDouble(0);
 				totalPoints += pts;
 				if (!"essay".equals(type)) {
-					nonEssayPoints += pts;
+					scoredPoints += pts;
 					nonEssayCount++;
+				} else if (q.path("scored").asBoolean(false)) {
+					scoredPoints += pts;
 				}
 			}
-			// Optional essays do not count toward total package score when auto-graded questions exist
+			// Optional essays do not count toward total package score when auto-graded questions exist,
+			// while explicitly scored essays (e.g. official UAS essays) always count.
 			if (nonEssayCount > 0) {
-				totalPoints = nonEssayPoints;
+				totalPoints = scoredPoints;
 			}
 		}
 

@@ -245,6 +245,16 @@ export function gradeQuestion(
   return q.difficulty ? { ...res, difficulty: q.difficulty } : res
 }
 
+export function isEssayScored(q: Question, hasAutoGraded: boolean): boolean {
+  if (q.type !== 'essay') return true
+  if (q.scored !== undefined) return q.scored
+  return !hasAutoGraded
+}
+
+export function isOptionalEssay(q: Question, hasAutoGraded: boolean): boolean {
+  return q.type === 'essay' && !isEssayScored(q, hasAutoGraded)
+}
+
 export function gradeAttempt(
   questions: Question[],
   answers: Record<string, AnswerValue>,
@@ -262,8 +272,9 @@ export function gradeAttempt(
     const qs = gradeQuestion(q, answers[q.id], selfGrades[q.id])
     perQuestion.push(qs)
 
-    // Essays are optional and self-graded only — exclude them from total score whenever auto-graded questions exist.
-    if (q.type === 'essay' && hasAutoGraded) {
+    // Optional essays are excluded from total score whenever auto-graded questions exist;
+    // explicitly scored essays (e.g. official UAS essays) always count toward total score.
+    if (isOptionalEssay(q, hasAutoGraded)) {
       continue
     }
 

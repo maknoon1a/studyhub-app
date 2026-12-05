@@ -1994,7 +1994,8 @@
         ],
         "placeholder": "Tuliskan jawaban bagian (a) pasangan learning rate dengan warna kurva, lalu bagian (b) penjelasan untuk masing-masing pasangan...",
         "minRows": 10,
-        "explanation": "Learning rate mengatur besar langkah pembaruan parameter $w \\leftarrow w - \\eta \\nabla L$: terlalu besar (0.1, hijau) menyebabkan osilasi/overshooting; terlalu kecil (0.001, biru) membuat konvergensi sangat lambat; tepat (0.01, oranye) turun cepat dan stabil ke minimum."
+        "explanation": "Learning rate mengatur besar langkah pembaruan parameter $w \\leftarrow w - \\eta \\nabla L$: terlalu besar (0.1, hijau) menyebabkan osilasi/overshooting; terlalu kecil (0.001, biru) membuat konvergensi sangat lambat; tepat (0.01, oranye) turun cepat dan stabil ke minimum.",
+        "scored": true
       }
     ]
   },
@@ -4299,7 +4300,8 @@
           "Memilih Fitur B sebagai fitur kedua yang dihapus (2.5 poin).",
           "Menjelaskan alasan penghapusan Fitur B berbasis bukti tabel: Missing Ratio paling tinggi (0.30 / 30%) dan Chi-Square rendah (2.8, terendah kedua) (2.5 poin)."
         ],
-        "explanation": "Fitur A (`IG=0.85, Chi2=12.5`) dan E (`IG=0.35, Missing=0.00, Chi2=6.7`) jelas paling informatif dan wajib dipertahankan. Fitur D jelas terburuk pada hampir semua metrik (`IG=0.08, Var=0.015, Chi2=1.1`), sedangkan di antara B dan C, B memiliki tingkat data hilang paling tinggi (`30%`) dan dependensi Chi-Square terendah kedua (`2.8`), sehingga dua fitur yang paling tepat dihapus adalah **D** dan **B**."
+        "explanation": "Fitur A (`IG=0.85, Chi2=12.5`) dan E (`IG=0.35, Missing=0.00, Chi2=6.7`) jelas paling informatif dan wajib dipertahankan. Fitur D jelas terburuk pada hampir semua metrik (`IG=0.08, Var=0.015, Chi2=1.1`), sedangkan di antara B dan C, B memiliki tingkat data hilang paling tinggi (`30%`) dan dependensi Chi-Square terendah kedua (`2.8`), sehingga dua fitur yang paling tepat dihapus adalah **D** dan **B**.",
+        "scored": true
       },
       {
         "id": "q20",
@@ -4324,7 +4326,8 @@
           "Menyimpulkan Model A lebih baik dengan dukungan angka perbandingan Recall (0.50 vs 0.25) dan F1-score (0.37 vs 0.34) (1.5 poin).",
           "Mengusulkan strategi ensemble/voting yang konkret dan relevan dengan memanfaatkan kelebihan Model A (Recall tinggi) dan Model B (Precision tinggi), misalnya weighted soft voting, triase bertingkat, OR-voting berprioritas, atau stacking berbiaya asimetris (2 poin)."
         ],
-        "explanation": "Pada deteksi risiko bunuh diri dengan prevalensi $1.2\\%$, meminimalkan False Negative (memaksimalkan Recall) sangat krusial, sehingga Model A ($\\text{Recall}=0.50, F_1=0.37$) lebih baik dari Model B. Keduanya dapat digabungkan dengan *weighted soft voting*, *stacking*, atau sistem triase bertingkat (Model A untuk menjaga sensitivitas skrining, Model B untuk menandai prioritas intervensi berpresisi tinggi)."
+        "explanation": "Pada deteksi risiko bunuh diri dengan prevalensi $1.2\\%$, meminimalkan False Negative (memaksimalkan Recall) sangat krusial, sehingga Model A ($\\text{Recall}=0.50, F_1=0.37$) lebih baik dari Model B. Keduanya dapat digabungkan dengan *weighted soft voting*, *stacking*, atau sistem triase bertingkat (Model A untuk menjaga sensitivitas skrining, Model B untuk menandai prioritas intervensi berpresisi tinggi).",
+        "scored": true
       },
       {
         "id": "q21",
@@ -4527,7 +4530,8 @@
           "Menyatakan secara eksplisit bahwa hasilnya SAMA (1 poin).",
           "Menjelaskan penyebab hasil sama: dominasi skala fitur Jumlah SKS (tanpa standarisasi) yang memisahkan dengan jelas kelompok SKS banyak (18–21) dan SKS sedikit (12) (2 poin)."
         ],
-        "explanation": "Baik K-Means maupun Agglomerative Complete Linkage menghasilkan dua cluster yang sama persis: `{Ani, Budi, Citra, Fika}` (SKS 18–21, IPK tinggi) dan `{Dita, Edi}` (SKS 12, IPK rendah), karena tanpa standarisasi, fitur Jumlah SKS mendominasi jarak Manhattan dan membentuk dua kelompok yang terpisah jauh."
+        "explanation": "Baik K-Means maupun Agglomerative Complete Linkage menghasilkan dua cluster yang sama persis: `{Ani, Budi, Citra, Fika}` (SKS 18–21, IPK tinggi) dan `{Dita, Edi}` (SKS 12, IPK rendah), karena tanpa standarisasi, fitur Jumlah SKS mendominasi jarak Manhattan dan membentuk dua kelompok yang terpisah jauh.",
+        "scored": true
       },
       {
         "id": "q23",
@@ -4567,7 +4571,8 @@
           "Update bobot ($\\alpha = 0.1$): $w_0 = 0 - 0.1(-13) = 1.3$, $w_1 = 1 - 0.1(44) = -3.4$, $w_2 = 0.5 - 0.1(-74) = 7.9$.",
           "Ridge Regression menambahkan penalti L2 ($\\lambda\\|\\vec{w}\\|_2^2$) yang menyusutkan bobot mendekati nol, menurunkan *variance*, dan menaikkan *bias*.",
           "Rumus update Ridge: $w_j \\leftarrow w_j - \\alpha\\left[\\sum_{i=1}^{n}(h_{\\vec{w}}(\\vec{x}^{(i)}) - y^{(i)}) x_j^{(i)} + 2\\lambda w_j\\right]$."
-        ]
+        ],
+        "scored": true
       }
     ]
   },

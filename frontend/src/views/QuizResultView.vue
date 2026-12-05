@@ -26,7 +26,7 @@ import {
   type Question,
   type QuestionType,
 } from '@/schemas/question.schema'
-import { asEssayAnswer, asFigAnswer, asMcAnswer, asTfAnswer, gradeAttempt } from '@/domain/grading'
+import { asEssayAnswer, asFigAnswer, asMcAnswer, asTfAnswer, gradeAttempt, isOptionalEssay } from '@/domain/grading'
 import { computeTryoutToeflScore, isEnglishTryout } from '@/domain/toeflScoring'
 import { useCoursesStore } from '@/stores/courses'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
@@ -161,14 +161,22 @@ const prepRoute = computed(() => {
 
 const hasAutoGraded = computed(() => orderedQuestions.value.some((q) => q.type !== 'essay'))
 
+const questionById = computed(() => new Map(orderedQuestions.value.map((q) => [q.id, q])))
+
+function isOptionalQuestion(q: Question | undefined): boolean {
+  return !!q && isOptionalEssay(q, hasAutoGraded.value)
+}
+
 const scoredQuestions = computed(() =>
-  hasAutoGraded.value
-    ? orderedQuestions.value.filter((q) => q.type !== 'essay')
-    : orderedQuestions.value,
+  orderedQuestions.value.filter((q) => !isOptionalQuestion(q)),
 )
 
 const optionalEssayCount = computed(() =>
-  hasAutoGraded.value ? orderedQuestions.value.filter((q) => q.type === 'essay').length : 0,
+  orderedQuestions.value.filter((q) => isOptionalQuestion(q)).length,
+)
+
+const scoredEssayCount = computed(() =>
+  orderedQuestions.value.filter((q) => q.type === 'essay' && !isOptionalQuestion(q)).length,
 )
 
 const hasTrueFalse = computed(() => orderedQuestions.value.some((q) => q.type === 'true_false'))
@@ -176,7 +184,7 @@ const hasTrueFalse = computed(() => orderedQuestions.value.some((q) => q.type ==
 const statusCounts = computed(() => {
   const counts = { correct: 0, partial: 0, wrong: 0, unanswered: 0, pending: 0 }
   for (const qs of liveGraded.value?.breakdown.perQuestion ?? []) {
-    if (hasAutoGraded.value && qs.type === 'essay') continue
+    if (isOptionalQuestion(questionById.value.get(qs.questionId))) continue
     counts[qs.status]++
   }
   return counts
@@ -216,7 +224,7 @@ const flaggedSet = computed(() => new Set(attempt.value?.flags ?? []))
 
 const incorrectQuestionIds = computed(() =>
   (liveGraded.value?.breakdown.perQuestion ?? [])
-    .filter((qs) => !(hasAutoGraded.value && qs.type === 'essay') && qs.status !== 'correct')
+    .filter((qs) => !isOptionalQuestion(questionById.value.get(qs.questionId)) && qs.status !== 'correct')
     .map((qs) => qs.questionId),
 )
 
@@ -267,7 +275,7 @@ const filteredItems = computed(() =>
   reviewItems.value.filter((item) => {
     if (typeFilter.value && item.question.type !== typeFilter.value) return false
     if (statusFilter.value === 'incorrect') {
-      return !(hasAutoGraded.value && item.question.type === 'essay') && item.score?.status !== 'correct'
+      return !isOptionalQuestion(item.question) && item.score?.status !== 'correct'
     }
     if (statusFilter.value === 'flagged') {
       return item.flagged
@@ -332,9 +340,14 @@ async function setSelfGrade(questionId: string, value: SelfGradeValue) {
           : 'Reason self-grade saved (Needs review — does not affect total score).',
       )
     } else {
-      toast.success(
-        `Essay self-grade saved (${Math.round(value * 100)}% — optional, excluded from total score).`,
-      )
+      const targetQ = questionById.value.get(questionId)
+      if (isOptionalQuestion(targetQ)) {
+        toast.success(
+          `Essay self-grade saved (${Math.round(value * 100)}% — optional, excluded from total score).`,
+        )
+      } else {
+        toast.success(`Essay self-grade saved (${Math.round(value * 100)}% — total score updated).`)
+      }
     }
   } catch (e) {
     selfGrades.value = prev
@@ -420,7 +433,10 @@ function resetFilters() {
       "
     >
       <p>
-        <template v-if="hasTrueFalse && optionalEssayCount > 0">
+        <template v-if="scoredEssayCount > 0">
+          This exam includes <strong>{{ scoredEssayCount }} scored essay question{{ scoredEssayCount === 1 ? '' : 's' }}</strong> that count toward your final score. Self-grade your responses against the official rubric below to update your score.
+        </template>
+        <template v-else-if="hasTrueFalse && optionalEssayCount > 0">
           True/False scoring counts your <strong>True/False choice only</strong> (written reasons are not auto-graded), and
           <strong>{{ optionalEssayCount }} essay question{{ optionalEssayCount === 1 ? '' : 's' }}</strong> are optional and excluded from your total score. Review and self-grade both below.
         </template>
@@ -473,7 +489,13 @@ function resetFilters() {
       <StatCard
         label="Score"
         :value="`${angka(liveGraded.scoreEarned)} / ${angka(liveGraded.scoreMax)}`"
-        :caption="optionalEssayCount > 0 ? 'auto-graded points (essays excluded)' : 'points'"
+        :caption="
+          optionalEssayCount > 0
+            ? 'auto-graded points (essays excluded)'
+            : statusCounts.pending > 0
+              ? `${statusCounts.pending} essay pending self-grade`
+              : 'points'
+        "
       />
       <StatCard
         label="Percentage"
@@ -488,7 +510,7 @@ function resetFilters() {
       <StatCard
         label="Correct"
         :value="`${statusCounts.correct} / ${scoredQuestions.length}`"
-        :caption="`${statusCounts.partial} partial · ${statusCounts.wrong + statusCounts.unanswered} incorrect${optionalEssayCount > 0 ? ` · ${optionalEssayCount} optional essay${optionalEssayCount === 1 ? '' : 's'}` : ''}`"
+        :caption="`${statusCounts.partial} partial · ${statusCounts.wrong + statusCounts.unanswered} incorrect${statusCounts.pending > 0 ? ` · ${statusCounts.pending} pending` : ''}${optionalEssayCount > 0 ? ` · ${optionalEssayCount} optional essay${optionalEssayCount === 1 ? '' : 's'}` : ''}`"
       />
     </section>
 
@@ -600,7 +622,7 @@ function resetFilters() {
           <div class="rev-card__tags">
             <span class="rev-num">Question {{ item.index + 1 }}</span>
             <AppBadge
-              v-if="item.question.type === 'essay' && hasAutoGraded"
+              v-if="isOptionalQuestion(item.question)"
               tone="neutral"
               label="Optional · Not in total score"
             />
@@ -620,7 +642,7 @@ function resetFilters() {
               <Flag :size="13" :stroke-width="2" aria-hidden="true" /> Flagged
             </span>
           </div>
-          <strong v-if="item.question.type === 'essay' && hasAutoGraded" class="rev-points rev-points--opt">
+          <strong v-if="isOptionalQuestion(item.question)" class="rev-points rev-points--opt">
             Self-grade only
           </strong>
           <strong v-else class="rev-points">
@@ -791,7 +813,9 @@ function resetFilters() {
               <p v-if="asEssayAnswer(attempt.answers[item.question.id]).text.trim()" class="tf-box__text essay-pre">
                 {{ asEssayAnswer(attempt.answers[item.question.id]).text }}
               </p>
-              <p v-else class="tf-box__empty">Skipped (optional essay).</p>
+              <p v-else class="tf-box__empty">
+                {{ isOptionalQuestion(item.question) ? 'Skipped (optional essay).' : 'Not answered (0 pts).' }}
+              </p>
             </div>
             <div class="tf-box tf-box--ref">
               <p class="tf-box__label">Reference Answer / Rubric</p>
@@ -810,7 +834,13 @@ function resetFilters() {
           >
             <div class="self-grade__info">
               <HelpCircle :size="18" :stroke-width="2" aria-hidden="true" />
-              <p class="t-label">Self-grade essay (optional — excluded from total score)</p>
+              <p class="t-label">
+                {{
+                  isOptionalQuestion(item.question)
+                    ? 'Self-grade essay (optional — excluded from total score)'
+                    : `Self-grade essay (counts toward total score · max ${angka(item.question.points)} pts)`
+                }}
+              </p>
             </div>
             <div class="self-grade__btns">
               <button

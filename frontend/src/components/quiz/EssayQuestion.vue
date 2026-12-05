@@ -4,11 +4,17 @@ import { Info } from 'lucide-vue-next'
 import type { EssayQuestion } from '@/schemas/question.schema'
 import type { EssayAnswer } from '@/schemas/attempt.schema'
 
-const props = defineProps<{
-  question: EssayQuestion
-  answer: EssayAnswer
-  disabled?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    question: EssayQuestion
+    answer: EssayAnswer
+    disabled?: boolean
+    optional?: boolean
+  }>(),
+  {
+    optional: true,
+  },
+)
 
 const emit = defineEmits<{ update: [value: EssayAnswer] }>()
 
@@ -26,21 +32,31 @@ function onInput(event: Event) {
 
 <template>
   <div class="essay">
-    <p class="essay__notice" role="note">
+    <p class="essay__notice" :class="{ 'essay__notice--scored': !optional }" role="note">
       <Info :size="15" :stroke-width="2" aria-hidden="true" />
-      <span>
+      <span v-if="optional">
         <strong>Optional essay</strong> — excluded from your total score. Write a response if you'd like to practice, then self-grade it against the reference rubric on the Results page.
+      </span>
+      <span v-else>
+        <strong>Scored essay ({{ question.points }} pts)</strong> — counts toward your total score. Write your complete response here, then self-grade it against the official rubric on the Results page.
       </span>
     </p>
     <div class="essay__meta">
-      <span class="t-caption t-secondary">Optional essay response (self-graded at the end)</span>
+      <span class="t-caption t-secondary">
+        {{ optional ? 'Optional essay response (self-graded at the end)' : 'Scored essay response (self-graded against rubric at the end)' }}
+      </span>
       <span class="t-caption t-secondary">{{ wordCount }} words</span>
     </div>
     <textarea
       :value="answer.text"
       :rows="question.minRows ?? 7"
       :disabled="disabled"
-      :placeholder="question.placeholder ?? 'Write your optional answer and explanation here…'"
+      :placeholder="
+        question.placeholder ??
+        (optional
+          ? 'Write your optional answer and explanation here…'
+          : 'Write your full answer and reasoning here…')
+      "
       aria-label="Essay response"
       class="essay__area"
       @input="onInput"
@@ -66,6 +82,11 @@ function onInput(event: Event) {
   font-size: 13px;
   line-height: 19px;
   color: var(--text-secondary);
+}
+.essay__notice--scored {
+  border-color: var(--action-primary);
+  background: var(--action-primary-subtle);
+  color: var(--text-primary);
 }
 .essay__notice svg {
   flex: none;

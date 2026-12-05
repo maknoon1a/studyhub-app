@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
   BookOpen,
   Download,
   History,
   KeyRound,
+  Trash2,
   UserCheck,
   UserX,
 } from 'lucide-vue-next'
@@ -25,6 +26,7 @@ import StatCard from '@/components/ui/StatCard.vue'
 import TextField from '@/components/ui/TextField.vue'
 
 const route = useRoute()
+const router = useRouter()
 const breadcrumb = useBreadcrumb()
 const toast = useToast()
 
@@ -41,6 +43,15 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const pwError = ref('')
 const savingPw = ref(false)
+
+const deleteModalOpen = ref(false)
+const deleteConfirmText = ref('')
+const deletingUser = ref(false)
+
+const canConfirmDelete = computed(() => {
+  if (!detail.value) return false
+  return deleteConfirmText.value.trim().toLowerCase() === detail.value.username.toLowerCase()
+})
 
 async function load() {
   loading.value = true
@@ -132,6 +143,28 @@ async function submitPassword() {
     savingPw.value = false
   }
 }
+
+function openDeleteModal() {
+  if (!detail.value || detail.value.owner) return
+  deleteConfirmText.value = ''
+  deleteModalOpen.value = true
+}
+
+async function confirmDeleteUser() {
+  if (!detail.value || detail.value.owner || !canConfirmDelete.value || deletingUser.value) return
+  deletingUser.value = true
+  try {
+    const username = detail.value.username
+    await studyHubApi.adminDeleteUser(detail.value.id)
+    deleteModalOpen.value = false
+    toast.success(`Account @${username} permanently deleted.`)
+    await router.replace({ name: 'admin-users' })
+  } catch (e) {
+    toast.error(parseApiError(e, 'Failed to delete user account.').message)
+  } finally {
+    deletingUser.value = false
+  }
+}
 </script>
 
 <template>
@@ -192,12 +225,21 @@ async function submitPassword() {
         <AppButton
           v-if="!detail.owner"
           size="sm"
-          :variant="detail.active ? 'destructive' : 'primary'"
+          :variant="detail.active ? 'secondary' : 'primary'"
           :icon="detail.active ? UserX : UserCheck"
           :loading="togglingActive"
           @click="toggleActive"
         >
           {{ detail.active ? 'Deactivate Account' : 'Reactivate Account' }}
+        </AppButton>
+        <AppButton
+          v-if="!detail.owner"
+          size="sm"
+          variant="destructive"
+          :icon="Trash2"
+          @click="openDeleteModal"
+        >
+          Delete Account
         </AppButton>
       </div>
     </section>
@@ -311,6 +353,48 @@ async function submitPassword() {
         </AppButton>
         <AppButton :loading="savingPw" loading-text="Saving…" @click="submitPassword">
           Save Password
+        </AppButton>
+      </template>
+    </AppModal>
+
+    <!-- Delete Account Confirmation Modal -->
+    <AppModal
+      v-model:open="deleteModalOpen"
+      :title="`Delete @${detail.username} permanently?`"
+      description="This action cannot be undone. Consider exporting their JSON backup first."
+      :busy="deletingUser"
+    >
+      <div class="pw-form">
+        <AppAlert tone="error" title="Permanent data removal">
+          <p>
+            Deleting <strong>@{{ detail.username }}</strong> will permanently erase
+            <strong>{{ detail.totalCourses }}</strong> courses,
+            <strong>{{ detail.totalPackages }}</strong> packages,
+            <strong>{{ detail.completedAttempts + detail.inProgressAttempts }}</strong> practice attempts,
+            and all saved preferences &amp; study plans.
+          </p>
+        </AppAlert>
+        <TextField
+          v-model="deleteConfirmText"
+          :label="`Type ${detail.username} to confirm`"
+          :placeholder="detail.username"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <template #footer>
+        <AppButton variant="secondary" :disabled="deletingUser" @click="deleteModalOpen = false">
+          Cancel
+        </AppButton>
+        <AppButton
+          variant="destructive"
+          :icon="Trash2"
+          :loading="deletingUser"
+          loading-text="Deleting…"
+          :disabled="!canConfirmDelete"
+          @click="confirmDeleteUser"
+        >
+          Delete Permanently
         </AppButton>
       </template>
     </AppModal>

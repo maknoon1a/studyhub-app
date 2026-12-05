@@ -22,6 +22,7 @@ import {
   formatUserBlankAnswer,
   gradeAttempt,
   gradeBlank,
+  isOptionalEssay,
 } from '@/domain/grading'
 import { parseFillInTemplate } from '@/domain/templateParser'
 import { useCoursesStore } from '@/stores/courses'
@@ -108,11 +109,11 @@ const scoreById = computed(() => {
 
 const hasAutoGraded = computed(() => orderedQuestions.value.some((q) => q.type !== 'essay'))
 const optionalEssayCount = computed(() =>
-  hasAutoGraded.value ? orderedQuestions.value.filter((q) => q.type === 'essay').length : 0,
+  orderedQuestions.value.filter((q) => isOptionalEssay(q, hasAutoGraded.value)).length,
 )
 const totalPoints = computed(() =>
   orderedQuestions.value.reduce((s, q) => {
-    if (hasAutoGraded.value && q.type === 'essay') return s
+    if (isOptionalEssay(q, hasAutoGraded.value)) return s
     return s + q.points
   }, 0),
 )
@@ -476,7 +477,8 @@ watch(() => [route.params.packageId, route.params.attemptId], load)
             </div>
 
             <div class="pq-right">
-              <strong v-if="q.type === 'essay'" class="pq-pts">Optional · Self-grade</strong>
+              <strong v-if="isOptionalEssay(q, hasAutoGraded)" class="pq-pts">Optional · Self-grade</strong>
+              <strong v-else-if="q.type === 'essay'" class="pq-pts">{{ angka(q.points) }} pts · Self-grade</strong>
               <template v-else-if="mode === 'result' && scoreById.get(q.id)">
                 <span class="pq-status" :class="`pq-status--${scoreById.get(q.id)!.status}`">
                   {{ resultStatusLabel(scoreById.get(q.id)!.status) }}

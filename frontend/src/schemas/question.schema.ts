@@ -64,6 +64,7 @@ export const essayQuestionSchema = z.object({
   rubricPoints: z.array(z.string().min(1)).optional(),
   placeholder: z.string().optional(),
   minRows: z.number().int().min(3).max(20).optional(),
+  scored: z.boolean().optional(),
 })
 
 export const questionSchema = z.discriminatedUnion('type', [

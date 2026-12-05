@@ -19,6 +19,7 @@ import type { Attempt, AttemptConfig } from '@/schemas/attempt.schema'
 import { DIFFICULTY_LABEL, QUESTION_TYPE_LABEL, type QuestionType } from '@/schemas/question.schema'
 import { studyHubApi } from '@/api/studyHub'
 import { computeTryoutScoreForAttempt } from '@/domain/toeflScoring'
+import { isOptionalEssay } from '@/domain/grading'
 import { useToast } from '@/composables/useToast'
 import { parseApiError } from '@/utils/apiError'
 import { angka, durasi, persen, tanggalJam } from '@/utils/format'
@@ -147,11 +148,14 @@ const typeCounts = computed(() => {
 
 const hasAutoGraded = computed(() => props.pkg.questions.some((q) => q.type !== 'essay'))
 const optionalEssayCount = computed(() =>
-  hasAutoGraded.value ? props.pkg.questions.filter((q) => q.type === 'essay').length : 0,
+  props.pkg.questions.filter((q) => isOptionalEssay(q, hasAutoGraded.value)).length,
+)
+const scoredEssayCount = computed(() =>
+  props.pkg.questions.filter((q) => q.type === 'essay' && !isOptionalEssay(q, hasAutoGraded.value)).length,
 )
 const totalPoints = computed(() =>
   props.pkg.questions.reduce((s, q) => {
-    if (hasAutoGraded.value && q.type === 'essay') return s
+    if (isOptionalEssay(q, hasAutoGraded.value)) return s
     return s + q.points
   }, 0),
 )
@@ -316,6 +320,9 @@ function scorePct(a: Attempt): string {
             <span v-if="optionalEssayCount > 0" class="t-body-sm t-secondary">
               (+{{ optionalEssayCount }} optional essay{{ optionalEssayCount > 1 ? 's' : '' }})
             </span>
+            <span v-else-if="scoredEssayCount > 0 && hasAutoGraded" class="t-body-sm t-secondary">
+              (incl. {{ scoredEssayCount }} scored essay{{ scoredEssayCount > 1 ? 's' : '' }})
+            </span>
           </dd>
         </div>
         <div>
@@ -349,7 +356,7 @@ function scorePct(a: Attempt): string {
           <li><strong>Fill in the Blank:</strong> partial credit per blank; commas and minus signs are auto-normalized.</li>
           <li><strong>Multiple Choice:</strong> multi-select questions are graded proportionally with penalties for wrong choices (min. 0).</li>
           <li><strong>True / False:</strong> scored 100% on your True or False choice; optional justification can be self-graded on the results page.</li>
-          <li><strong>Essay:</strong> optional in mixed packages and excluded from the total score; self-grade against the reference answer at the end.</li>
+          <li><strong>Essay:</strong> official UAS essays count toward the total score (self-graded against the rubric); bonus essays in mixed practice sets are optional and excluded from the total score.</li>
         </ul>
       </details>
     </section>

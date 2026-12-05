@@ -92,7 +92,7 @@ onMounted(load)
       <Users :size="16" aria-hidden="true" /> No registered users yet.
     </p>
     <p class="t-caption t-secondary owner-hint">
-      <Shield :size="13" aria-hidden="true" /> Open any user card to disable an account, export their JSON backup, reset their password, or inspect practice activity.
+      <Shield :size="13" aria-hidden="true" /> Open any user card to disable or delete an account, export their JSON backup, reset their password, or inspect practice activity.
     </p>
   </template>
 </template>
