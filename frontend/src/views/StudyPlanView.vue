@@ -5,8 +5,10 @@ import {
   CalendarCheck2,
   Check,
   Clock,
+  GripVertical,
   Pencil,
   Plus,
+  RotateCcw,
   Trash2,
   X,
 } from 'lucide-vue-next'
@@ -39,7 +41,15 @@ interface PlanGroup {
   subtitle?: string
   showItemDate: boolean
   tone: 'error' | 'warning' | 'info' | 'success'
+  targetDate?: string
+  acceptsExternalDrop: boolean
   items: StudyPlanItem[]
+}
+
+interface DropTarget {
+  groupKey: string
+  targetItemId: string | null
+  position: 'before' | 'after' | 'end'
 }
 
 const toast = useToast()
@@ -53,6 +63,13 @@ const packages = ref<PackageSummary[]>([])
 
 const statusFilter = ref<'all' | 'pending' | 'done'>('all')
 const courseFilter = ref<string>('all')
+
+const draggingId = ref<string | null>(null)
+const draggingFromGroup = ref<string | null>(null)
+const dropTarget = ref<DropTarget | null>(null)
+const touchDragging = ref(false)
+let saveChain: Promise<void> = Promise.resolve()
+let saveSeq = 0
 
 const modalOpen = ref(false)
 const editingId = ref<string | null>(null)
@@ -100,29 +117,61 @@ function normalizePlans(raw: unknown): StudyPlanItem[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-    .map((item) => ({
-      id: String(item.id ?? ''),
-      date: String(item.date ?? ''),
-      startTime: item.startTime ? String(item.startTime) : undefined,
-      endTime: item.endTime ? String(item.endTime) : undefined,
-      course: String(item.course ?? '').toUpperCase(),
-      section: String(item.section ?? ''),
-      packageId: String(item.packageId ?? ''),
-      packageTitle: String(item.packageTitle ?? ''),
-      note: item.note ? String(item.note) : undefined,
-      done: Boolean(item.done),
-      createdAt: String(item.createdAt ?? new Date().toISOString()),
-    }))
+    .map((item) => {
+      const parsedOrder =
+        typeof item.order === 'number' && Number.isFinite(item.order) ? item.order : undefined
+      return {
+        id: String(item.id ?? ''),
+        date: String(item.date ?? ''),
+        startTime: item.startTime ? String(item.startTime) : undefined,
+        endTime: item.endTime ? String(item.endTime) : undefined,
+        course: String(item.course ?? '').toUpperCase(),
+        section: String(item.section ?? ''),
+        packageId: String(item.packageId ?? ''),
+        packageTitle: String(item.packageTitle ?? ''),
+        note: item.note ? String(item.note) : undefined,
+        done: Boolean(item.done),
+        order: parsedOrder,
+        createdAt: String(item.createdAt ?? new Date().toISOString()),
+      }
+    })
     .filter((item) => item.id && item.date && item.packageId)
 }
 
-function sortPlans(list: StudyPlanItem[]): StudyPlanItem[] {
-  return [...list].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) ||
-      (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99') ||
-      a.createdAt.localeCompare(b.createdAt),
+function defaultPlanCompare(a: StudyPlanItem, b: StudyPlanItem): number {
+  return (
+    a.date.localeCompare(b.date) ||
+    (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99') ||
+    a.createdAt.localeCompare(b.createdAt)
   )
+}
+
+function sortPlans(list: StudyPlanItem[]): StudyPlanItem[] {
+  return [...list].sort((a, b) => {
+    const byDate = a.date.localeCompare(b.date)
+    if (byDate !== 0) return byDate
+    const aHas = typeof a.order === 'number'
+    const bHas = typeof b.order === 'number'
+    if (aHas && bHas && a.order !== b.order) return a.order! - b.order!
+    if (aHas !== bHas) return aHas ? -1 : 1
+    return defaultPlanCompare(a, b)
+  })
+}
+
+function sortGroupItems(items: StudyPlanItem[], groupKey: string): StudyPlanItem[] {
+  const hasCustomOrder = items.some((i) => typeof i.order === 'number')
+  if (!hasCustomOrder) {
+    const sorted = [...items].sort(defaultPlanCompare)
+    return groupKey === 'done' ? sorted.reverse() : sorted
+  }
+  return [...items].sort((a, b) => {
+    const aHas = typeof a.order === 'number'
+    const bHas = typeof b.order === 'number'
+    if (aHas && bHas && a.order !== b.order) return a.order! - b.order!
+    if (aHas !== bHas) return aHas ? -1 : 1
+    const cmp = defaultPlanCompare(a, b)
+    return groupKey === 'done' ? -cmp : cmp
+  })
 }
 
 async function load() {
@@ -276,6 +325,16 @@ const filteredPlans = computed(() =>
   }),
 )
 
+function groupKeyForItem(item: StudyPlanItem): string {
+  if (item.done) return 'done'
+  if (item.date < today.value) return 'overdue'
+  if (item.date === today.value) return 'today'
+  if (item.date === tomorrow.value) return 'tomorrow'
+  return `date-${item.date}`
+}
+
+const hasAnyCustomOrder = computed(() => plans.value.some((p) => typeof p.order === 'number'))
+
 const groupedPlans = computed<PlanGroup[]>(() => {
   const overdue: StudyPlanItem[] = []
   const forToday: StudyPlanItem[] = []
@@ -306,7 +365,8 @@ const groupedPlans = computed<PlanGroup[]>(() => {
       title: 'Overdue',
       showItemDate: true,
       tone: 'error',
-      items: overdue,
+      acceptsExternalDrop: false,
+      items: sortGroupItems(overdue, 'overdue'),
     })
   }
   if (forToday.length > 0) {
@@ -316,7 +376,9 @@ const groupedPlans = computed<PlanGroup[]>(() => {
       subtitle: formatShortDate(today.value),
       showItemDate: false,
       tone: 'warning',
-      items: forToday,
+      targetDate: today.value,
+      acceptsExternalDrop: true,
+      items: sortGroupItems(forToday, 'today'),
     })
   }
   if (forTomorrow.length > 0) {
@@ -326,7 +388,9 @@ const groupedPlans = computed<PlanGroup[]>(() => {
       subtitle: formatShortDate(tomorrow.value),
       showItemDate: false,
       tone: 'info',
-      items: forTomorrow,
+      targetDate: tomorrow.value,
+      acceptsExternalDrop: true,
+      items: sortGroupItems(forTomorrow, 'tomorrow'),
     })
   }
 
@@ -334,12 +398,15 @@ const groupedPlans = computed<PlanGroup[]>(() => {
   for (const dateStr of sortedFutureDates) {
     const items = futureByDate.get(dateStr) ?? []
     if (items.length > 0) {
+      const key = `date-${dateStr}`
       groups.push({
-        key: `date-${dateStr}`,
+        key,
         title: formatGroupDateHeading(dateStr),
         showItemDate: false,
         tone: 'info',
-        items,
+        targetDate: dateStr,
+        acceptsExternalDrop: true,
+        items: sortGroupItems(items, key),
       })
     }
   }
@@ -350,7 +417,8 @@ const groupedPlans = computed<PlanGroup[]>(() => {
       title: 'Completed',
       showItemDate: true,
       tone: 'success',
-      items: completed.reverse(),
+      acceptsExternalDrop: true,
+      items: sortGroupItems(completed, 'done'),
     })
   }
 
@@ -406,14 +474,48 @@ async function persistPlans(next: StudyPlanItem[], successMsg?: string) {
   saving.value = true
   try {
     const sorted = sortPlans(next)
-    await studyHubApi.putPreference('study_plan', sorted)
-    plans.value = sorted
+    const seq = ++saveSeq
+    await (saveChain = saveChain.then(async () => {
+      await studyHubApi.putPreference('study_plan', sorted)
+    }))
+    if (seq === saveSeq) {
+      plans.value = sorted
+    }
     if (successMsg) toast.success(successMsg)
   } catch (e) {
     toast.error(parseApiError(e, 'Failed to save study plan.').message)
   } finally {
     saving.value = false
   }
+}
+
+function persistPlansOptimistic(
+  next: StudyPlanItem[],
+  previous: StudyPlanItem[],
+  successMsg?: string,
+) {
+  const sorted = sortPlans(next)
+  plans.value = sorted
+  if (successMsg) toast.success(successMsg)
+  const seq = ++saveSeq
+  saveChain = saveChain
+    .then(async () => {
+      await studyHubApi.putPreference('study_plan', sorted)
+    })
+    .catch((e) => {
+      if (seq === saveSeq) {
+        plans.value = previous
+      }
+      toast.error(parseApiError(e, 'Failed to save custom order.').message)
+    })
+}
+
+function nextOrderForDate(dateStr: string): number | undefined {
+  const siblings = plans.value.filter((p) => !p.done && p.date === dateStr)
+  const ordered = siblings.filter((p) => typeof p.order === 'number')
+  if (ordered.length === 0) return undefined
+  const maxOrder = Math.max(...ordered.map((p) => p.order!))
+  return maxOrder + 1
 }
 
 async function submitForm() {
@@ -426,24 +528,26 @@ async function submitForm() {
       toast.error('Selected package not found.')
       return
     }
-    const next = plans.value.map((p) =>
-      p.id === editingId.value
-        ? {
-            ...p,
-            date: form.date,
-            startTime: form.startTime.trim() || undefined,
-            endTime: form.endTime.trim() || undefined,
-            course: pkg.course,
-            section: pkg.section,
-            packageId: pkg.id,
-            packageTitle: pkg.title,
-            note: form.note.trim() || undefined,
-          }
-        : p,
-    )
+    const next = plans.value.map((p) => {
+      if (p.id !== editingId.value) return p
+      const dateChanged = p.date !== form.date
+      return {
+        ...p,
+        date: form.date,
+        startTime: form.startTime.trim() || undefined,
+        endTime: form.endTime.trim() || undefined,
+        course: pkg.course,
+        section: pkg.section,
+        packageId: pkg.id,
+        packageTitle: pkg.title,
+        note: form.note.trim() || undefined,
+        order: dateChanged ? nextOrderForDate(form.date) : p.order,
+      }
+    })
     await persistPlans(next, 'Study plan updated.')
   } else {
     const baseMs = Date.now()
+    const baseOrder = nextOrderForDate(form.date)
     const createdList: StudyPlanItem[] = validSelectedSlots.value.map((slot, index) => {
       const pkg = packageMap.value.get(slot.packageId)!
       return {
@@ -457,6 +561,7 @@ async function submitForm() {
         packageTitle: pkg.title,
         note: form.note.trim() || undefined,
         done: false,
+        order: baseOrder !== undefined ? baseOrder + index : undefined,
         createdAt: new Date(baseMs + index).toISOString(),
       }
     })
@@ -470,13 +575,284 @@ async function submitForm() {
 }
 
 async function toggleDone(item: StudyPlanItem) {
-  const next = plans.value.map((p) => (p.id === item.id ? { ...p, done: !p.done } : p))
+  const nextDone = !item.done
+  let nextOrder: number | undefined
+  if (nextDone) {
+    const completed = plans.value.filter((p) => p.done && typeof p.order === 'number')
+    if (completed.length > 0) {
+      nextOrder = Math.min(...completed.map((p) => p.order!)) - 1
+    }
+  } else {
+    nextOrder = nextOrderForDate(item.date)
+  }
+  const next = plans.value.map((p) =>
+    p.id === item.id ? { ...p, done: nextDone, order: nextOrder } : p,
+  )
   await persistPlans(next)
 }
 
 async function removePlan(item: StudyPlanItem) {
   const next = plans.value.filter((p) => p.id !== item.id)
   await persistPlans(next, 'Study session removed.')
+}
+
+function resetCustomOrder() {
+  if (!hasAnyCustomOrder.value) return
+  const previous = plans.value
+  const next = plans.value.map((p) => ({ ...p, order: undefined }))
+  persistPlansOptimistic(next, previous, 'Study plan order reset to default.')
+}
+
+function canDropIntoGroup(sourceGroupKey: string | null, group: PlanGroup): boolean {
+  if (!sourceGroupKey) return false
+  return sourceGroupKey === group.key || group.acceptsExternalDrop
+}
+
+function clearDragState() {
+  draggingId.value = null
+  draggingFromGroup.value = null
+  dropTarget.value = null
+  touchDragging.value = false
+}
+
+function commitDrop(target: DropTarget | null) {
+  const sourceId = draggingId.value
+  const sourceGroupKey = draggingFromGroup.value
+  clearDragState()
+  if (!sourceId || !sourceGroupKey || !target) return
+
+  const dragged = plans.value.find((p) => p.id === sourceId)
+  const targetGroup = groupedPlans.value.find((g) => g.key === target.groupKey)
+  if (!dragged || !targetGroup) return
+  if (!canDropIntoGroup(sourceGroupKey, targetGroup)) return
+
+  const sameGroup = sourceGroupKey === targetGroup.key
+
+  // Build full (unfiltered) ordered list for the target group so hidden filtered items keep relative order.
+  const fullTargetBefore = sortGroupItems(
+    plans.value.filter((p) => groupKeyForItem(p) === targetGroup.key),
+    targetGroup.key,
+  )
+  const targetWithoutDragged = fullTargetBefore.filter((p) => p.id !== dragged.id)
+
+  let insertIdx = targetWithoutDragged.length
+  if (target.targetItemId && target.position !== 'end') {
+    const idx = targetWithoutDragged.findIndex((p) => p.id === target.targetItemId)
+    if (idx !== -1) {
+      insertIdx = target.position === 'before' ? idx : idx + 1
+    }
+  }
+
+  const movedItem: StudyPlanItem = sameGroup
+    ? { ...dragged }
+    : targetGroup.key === 'done'
+      ? { ...dragged, done: true }
+      : { ...dragged, date: targetGroup.targetDate!, done: false }
+
+  const fullTargetAfter = [...targetWithoutDragged]
+  fullTargetAfter.splice(insertIdx, 0, movedItem)
+
+  // Skip no-op drop (same group and identical sequence).
+  if (
+    sameGroup &&
+    fullTargetBefore.length === fullTargetAfter.length &&
+    fullTargetBefore.every((item, i) => item.id === fullTargetAfter[i]?.id)
+  ) {
+    return
+  }
+
+  const updatedById = new Map<string, StudyPlanItem>()
+  fullTargetAfter.forEach((item, index) => {
+    updatedById.set(item.id, { ...item, order: index })
+  })
+
+  // Keep source group's custom order cleanly sequential if an item left it.
+  if (!sameGroup) {
+    const sourceRemaining = sortGroupItems(
+      plans.value.filter((p) => p.id !== dragged.id && groupKeyForItem(p) === sourceGroupKey),
+      sourceGroupKey,
+    )
+    if (sourceRemaining.some((p) => typeof p.order === 'number')) {
+      sourceRemaining.forEach((item, index) => {
+        updatedById.set(item.id, { ...item, order: index })
+      })
+    }
+  }
+
+  const previous = plans.value
+  const next = plans.value.map((p) => updatedById.get(p.id) ?? p)
+
+  let moveMsg: string | undefined
+  if (!sameGroup) {
+    moveMsg =
+      targetGroup.key === 'done'
+        ? 'Session moved to Completed.'
+        : `Session moved to ${targetGroup.title}.`
+  }
+
+  persistPlansOptimistic(next, previous, moveMsg)
+}
+
+function onDragStart(e: DragEvent, item: StudyPlanItem, groupKey: string) {
+  const targetEl = e.target as HTMLElement | null
+  if (targetEl?.closest('a, button:not(.drag-handle)')) {
+    e.preventDefault()
+    return
+  }
+  draggingId.value = item.id
+  draggingFromGroup.value = groupKey
+  dropTarget.value = null
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', item.id)
+  }
+}
+
+function onCardDragOver(e: DragEvent, item: StudyPlanItem, group: PlanGroup) {
+  if (!draggingId.value) return
+  if (!canDropIntoGroup(draggingFromGroup.value, group)) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (e.dataTransfer) {
+    e.dataTransfer.dropEffect = 'move'
+  }
+  if (item.id === draggingId.value) {
+    dropTarget.value = null
+    return
+  }
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const position: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+  if (
+    dropTarget.value?.groupKey !== group.key ||
+    dropTarget.value?.targetItemId !== item.id ||
+    dropTarget.value?.position !== position
+  ) {
+    dropTarget.value = { groupKey: group.key, targetItemId: item.id, position }
+  }
+}
+
+function onGroupDragOver(e: DragEvent, group: PlanGroup) {
+  if (!draggingId.value) return
+  if (!canDropIntoGroup(draggingFromGroup.value, group)) return
+  e.preventDefault()
+  if (e.dataTransfer) {
+    e.dataTransfer.dropEffect = 'move'
+  }
+  if (dropTarget.value?.groupKey !== group.key || dropTarget.value?.position !== 'end') {
+    dropTarget.value = { groupKey: group.key, targetItemId: null, position: 'end' }
+  }
+}
+
+function onGroupDragLeave(e: DragEvent, groupKey: string) {
+  const container = e.currentTarget as HTMLElement | null
+  const related = e.relatedTarget as Node | null
+  if (container && related && container.contains(related)) return
+  if (dropTarget.value?.groupKey === groupKey) {
+    dropTarget.value = null
+  }
+}
+
+function onCardDrop(e: DragEvent, item: StudyPlanItem, group: PlanGroup) {
+  e.preventDefault()
+  e.stopPropagation()
+  if (!draggingId.value || !canDropIntoGroup(draggingFromGroup.value, group)) {
+    clearDragState()
+    return
+  }
+  if (item.id === draggingId.value) {
+    clearDragState()
+    return
+  }
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const position: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+  commitDrop({ groupKey: group.key, targetItemId: item.id, position })
+}
+
+function onGroupDrop(e: DragEvent, group: PlanGroup) {
+  e.preventDefault()
+  if (!draggingId.value || !canDropIntoGroup(draggingFromGroup.value, group)) {
+    clearDragState()
+    return
+  }
+  const target =
+    dropTarget.value && dropTarget.value.groupKey === group.key
+      ? dropTarget.value
+      : { groupKey: group.key, targetItemId: null, position: 'end' as const }
+  commitDrop(target)
+}
+
+function onDragEnd() {
+  clearDragState()
+}
+
+function onHandleTouchStart(e: TouchEvent, item: StudyPlanItem, groupKey: string) {
+  if (e.touches.length !== 1) return
+  touchDragging.value = true
+  draggingId.value = item.id
+  draggingFromGroup.value = groupKey
+  dropTarget.value = null
+}
+
+function onHandleTouchMove(e: TouchEvent) {
+  if (!touchDragging.value || !draggingId.value || e.touches.length !== 1) return
+  e.preventDefault()
+  const touch = e.touches[0]!
+  const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null
+  if (!el) return
+
+  const cardEl = el.closest('[data-plan-id]') as HTMLElement | null
+  if (cardEl) {
+    const targetId = cardEl.dataset.planId ?? ''
+    const groupKey = cardEl.dataset.groupKey ?? ''
+    const group = groupedPlans.value.find((g) => g.key === groupKey)
+    if (!group || !canDropIntoGroup(draggingFromGroup.value, group)) {
+      dropTarget.value = null
+      return
+    }
+    if (targetId === draggingId.value) {
+      dropTarget.value = null
+      return
+    }
+    const rect = cardEl.getBoundingClientRect()
+    const position: 'before' | 'after' =
+      touch.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+    dropTarget.value = { groupKey, targetItemId: targetId, position }
+    return
+  }
+
+  const groupEl = el.closest('[data-group-container]') as HTMLElement | null
+  if (groupEl) {
+    const groupKey = groupEl.dataset.groupContainer ?? ''
+    const group = groupedPlans.value.find((g) => g.key === groupKey)
+    if (group && canDropIntoGroup(draggingFromGroup.value, group)) {
+      dropTarget.value = { groupKey, targetItemId: null, position: 'end' }
+      return
+    }
+  }
+  dropTarget.value = null
+}
+
+function onHandleTouchEnd() {
+  if (!touchDragging.value) return
+  commitDrop(dropTarget.value)
+}
+
+function onHandleKeydown(e: KeyboardEvent, item: StudyPlanItem, group: PlanGroup) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+  e.preventDefault()
+  const visibleIdx = group.items.findIndex((i) => i.id === item.id)
+  if (visibleIdx === -1) return
+  const neighborIdx = e.key === 'ArrowUp' ? visibleIdx - 1 : visibleIdx + 1
+  const neighbor = group.items[neighborIdx]
+  if (!neighbor) return
+
+  draggingId.value = item.id
+  draggingFromGroup.value = group.key
+  commitDrop({
+    groupKey: group.key,
+    targetItemId: neighbor.id,
+    position: e.key === 'ArrowUp' ? 'before' : 'after',
+  })
 }
 </script>
 
@@ -519,6 +895,23 @@ async function removePlan(item: StudyPlanItem) {
       <SelectField v-model="statusFilter" label="Status" :options="STATUS_FILTER_OPTIONS" />
     </section>
 
+    <!-- Drag hint + optional Reset order -->
+    <div v-if="groupedPlans.length > 0 && plans.length > 1" class="reorder-bar">
+      <span class="reorder-bar__hint">
+        <GripVertical :size="14" :stroke-width="2" aria-hidden="true" />
+        Drag cards to customize order or move across dates
+      </span>
+      <button
+        v-if="hasAnyCustomOrder"
+        type="button"
+        class="reorder-bar__reset"
+        @click="resetCustomOrder"
+      >
+        <RotateCcw :size="13" :stroke-width="2" aria-hidden="true" />
+        Reset order
+      </button>
+    </div>
+
     <!-- Empty state -->
     <section v-if="groupedPlans.length === 0" class="panel empty-state">
       <CalendarCheck2 :size="32" :stroke-width="1.5" class="empty-state__icon" aria-hidden="true" />
@@ -531,7 +924,22 @@ async function removePlan(item: StudyPlanItem) {
 
     <!-- Grouped schedule list: Overdue, Today, Tomorrow, each planned date, Completed -->
     <div v-else class="plan-groups">
-      <section v-for="group in groupedPlans" :key="group.key" class="plan-group">
+      <section
+        v-for="group in groupedPlans"
+        :key="group.key"
+        :data-group-container="group.key"
+        class="plan-group"
+        :class="{
+          'plan-group--drop-active':
+            Boolean(draggingId) &&
+            dropTarget?.groupKey === group.key &&
+            draggingFromGroup !== group.key &&
+            group.acceptsExternalDrop,
+        }"
+        @dragover="onGroupDragOver($event, group)"
+        @dragleave="onGroupDragLeave($event, group.key)"
+        @drop="onGroupDrop($event, group)"
+      >
         <header class="plan-group__head">
           <div class="plan-group__titles">
             <h2 class="t-h4">{{ group.title }}</h2>
@@ -543,13 +951,55 @@ async function removePlan(item: StudyPlanItem) {
           />
         </header>
 
-        <ul class="plan-list">
+        <TransitionGroup
+          name="plan-list"
+          tag="ul"
+          class="plan-list"
+          :class="{
+            'plan-list--drop-end':
+              Boolean(draggingId) &&
+              dropTarget?.groupKey === group.key &&
+              dropTarget?.position === 'end',
+          }"
+        >
           <li
             v-for="item in group.items"
             :key="item.id"
+            :data-plan-id="item.id"
+            :data-group-key="group.key"
             class="panel plan-card"
-            :class="{ 'plan-card--done': item.done }"
+            :class="{
+              'plan-card--done': item.done,
+              'plan-card--dragging': draggingId === item.id,
+              'plan-card--drop-before':
+                dropTarget?.groupKey === group.key &&
+                dropTarget?.targetItemId === item.id &&
+                dropTarget?.position === 'before',
+              'plan-card--drop-after':
+                dropTarget?.groupKey === group.key &&
+                dropTarget?.targetItemId === item.id &&
+                dropTarget?.position === 'after',
+            }"
+            draggable="true"
+            @dragstart="onDragStart($event, item, group.key)"
+            @dragover="onCardDragOver($event, item, group)"
+            @drop="onCardDrop($event, item, group)"
+            @dragend="onDragEnd"
           >
+            <button
+              type="button"
+              class="drag-handle"
+              :aria-label="`Drag to reorder ${packageMap.get(item.packageId)?.title ?? item.packageTitle}. Use Up or Down arrow keys to move.`"
+              title="Drag to reorder (or press ↑ / ↓)"
+              @keydown="onHandleKeydown($event, item, group)"
+              @touchstart="onHandleTouchStart($event, item, group.key)"
+              @touchmove="onHandleTouchMove($event)"
+              @touchend="onHandleTouchEnd"
+              @touchcancel="onHandleTouchEnd"
+            >
+              <GripVertical :size="16" :stroke-width="2" aria-hidden="true" />
+            </button>
+
             <button
               type="button"
               class="check-btn"
@@ -631,7 +1081,7 @@ async function removePlan(item: StudyPlanItem) {
               </button>
             </div>
           </li>
-        </ul>
+        </TransitionGroup>
       </section>
     </div>
 
@@ -758,6 +1208,41 @@ async function removePlan(item: StudyPlanItem) {
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
 }
+.reorder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 2px;
+}
+.reorder-bar__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+.reorder-bar__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.reorder-bar__reset:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-sunken);
+}
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -778,6 +1263,12 @@ async function removePlan(item: StudyPlanItem) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.plan-group--drop-active {
+  background: var(--action-primary-subtle);
+  box-shadow: 0 0 0 8px var(--action-primary-subtle);
 }
 .plan-group__head {
   display: flex;
@@ -799,6 +1290,7 @@ async function removePlan(item: StudyPlanItem) {
   color: var(--text-tertiary);
 }
 .plan-list {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -806,12 +1298,30 @@ async function removePlan(item: StudyPlanItem) {
   flex-direction: column;
   gap: var(--space-3);
 }
+.plan-list--drop-end::after {
+  content: '';
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--action-primary);
+}
+.plan-list-move {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .plan-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  transition: border-color 140ms ease;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-3);
+  cursor: grab;
+  transition: border-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+}
+.plan-card:hover {
+  border-color: var(--border-strong);
+}
+.plan-card:active {
+  cursor: grabbing;
 }
 .plan-card--done {
   opacity: 0.72;
@@ -819,6 +1329,56 @@ async function removePlan(item: StudyPlanItem) {
 .plan-card--done .plan-card__title {
   text-decoration: line-through;
   color: var(--text-secondary);
+}
+.plan-card--dragging {
+  opacity: 0.42;
+  border-style: dashed;
+  border-color: var(--action-primary);
+}
+.plan-card--drop-before::before,
+.plan-card--drop-after::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--action-primary);
+  pointer-events: none;
+  z-index: 2;
+}
+.plan-card--drop-before::before {
+  top: -8px;
+}
+.plan-card--drop-after::after {
+  bottom: -8px;
+}
+.drag-handle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: grab;
+  touch-action: none;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: var(--text-primary);
+  background: var(--bg-sunken);
+  outline: none;
+}
+.drag-handle:focus-visible {
+  box-shadow: 0 0 0 2px var(--action-primary);
+}
+.drag-handle:active {
+  cursor: grabbing;
 }
 .check-btn {
   flex: none;

@@ -252,6 +252,7 @@ export interface StudyPlanItem {
   packageTitle: string
   note?: string
   done: boolean
+  order?: number
   createdAt: string
 }
 
