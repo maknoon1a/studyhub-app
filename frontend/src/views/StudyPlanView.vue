@@ -8,6 +8,7 @@ import {
   GripVertical,
   Pencil,
   Plus,
+  Printer,
   RotateCcw,
   Trash2,
   X,
@@ -859,6 +860,20 @@ function onHandleKeydown(e: KeyboardEvent, item: StudyPlanItem, group: PlanGroup
 <template>
   <PageHeader title="Study Plan" subtitle="Schedule your practice sessions and stay on pace for exam day.">
     <template #actions>
+      <AppButton
+        v-if="plans.length > 0"
+        variant="secondary"
+        :icon="Printer"
+        :to="{
+          name: 'print-study-plan',
+          query: {
+            ...(courseFilter !== 'all' ? { course: courseFilter } : {}),
+            ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
+          },
+        }"
+      >
+        Print Checklist
+      </AppButton>
       <AppButton :icon="Plus" @click="openAddModal">Add Session</AppButton>
     </template>
   </PageHeader>

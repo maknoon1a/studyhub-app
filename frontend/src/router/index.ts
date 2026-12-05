@@ -77,6 +77,12 @@ const router = createRouter({
       meta: { title: 'PDF Result Preview', bareLayout: true },
     },
     {
+      path: '/print/study-plan',
+      name: 'print-study-plan',
+      component: () => import('@/views/PrintStudyPlanView.vue'),
+      meta: { title: 'Print Study Plan Checklist', bareLayout: true },
+    },
+    {
       path: '/import',
       name: 'import',
       component: () => import('@/views/ImportView.vue'),

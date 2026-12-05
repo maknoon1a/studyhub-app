@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
+  ArrowLeft,
   BookOpen,
   Calculator,
   Check,
@@ -9,6 +10,7 @@ import {
   ChevronRight,
   Flag,
   LayoutGrid,
+  LogOut,
   NotebookPen,
   Play,
   Send,
@@ -26,6 +28,7 @@ import {
   gradeAttempt,
 } from '@/domain/grading'
 import { computeTimerSnapshot, resumeTimerState } from '@/domain/timer'
+import { useCoursesStore } from '@/stores/courses'
 import { useToast } from '@/composables/useToast'
 import { useAttemptLock } from '@/composables/useAttemptLock'
 import { parseApiError } from '@/utils/apiError'
@@ -46,6 +49,7 @@ import TakeToolDrawer, { type DrawerToolTab } from '@/components/quiz/TakeToolDr
 
 const route = useRoute()
 const router = useRouter()
+const coursesStore = useCoursesStore()
 const toast = useToast()
 
 const attemptId = computed(() => String(route.params.attemptId))
@@ -75,6 +79,10 @@ const mobileNavOpen = ref(false)
 const submitModalOpen = ref(false)
 const timeUpModalOpen = ref(false)
 const submitting = ref(false)
+const leaveModalOpen = ref(false)
+const leaving = ref(false)
+const allowLeave = ref(false)
+const pendingLeavePath = ref<string | null>(null)
 
 const mcRef = ref<InstanceType<typeof MultipleChoiceQuestion> | null>(null)
 const tfRef = ref<InstanceType<typeof TrueFalseQuestion> | null>(null)
@@ -83,6 +91,7 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null
 let saveInFlight = false
 let saveQueued = false
 let saveQueuedForce = false
+let activeSavePromise: Promise<void> | null = null
 const draftKey = computed(() => `studyhub:draft:${attemptId.value}`)
 
 interface LocalDraft {
@@ -195,43 +204,49 @@ async function persistNow(forceOverwrite = false) {
 
   saveInFlight = true
   saveState.value = 'saving'
-  try {
-    const updated = await studyHubApi.autosaveAttempt(attempt.value.id, {
-      expectedRevision: revision.value,
-      forceOverwrite,
-      currentIndex: currentIndex.value,
-      answers: answers.value,
-      flags: flags.value,
-      scratchpad: scratchpad.value,
-      endsAt: endsAt.value,
-      pausedAt: pausedAt.value,
-      totalPausedMs: totalPausedMs.value,
-      elapsedSeconds: currentElapsedSeconds(),
-    })
-    revision.value = updated.revision
-    remoteConflict.value = false
-    saveState.value = 'saved'
-    saveLocalDraft()
-  } catch (e) {
-    const info = parseApiError(e)
-    if (info.status === 409) {
-      remoteConflict.value = true
-      saveState.value = 'error'
-    } else {
-      saveState.value = 'error'
+  let run: Promise<void> | null = null
+  run = (async () => {
+    try {
+      const updated = await studyHubApi.autosaveAttempt(attempt.value!.id, {
+        expectedRevision: revision.value,
+        forceOverwrite,
+        currentIndex: currentIndex.value,
+        answers: answers.value,
+        flags: flags.value,
+        scratchpad: scratchpad.value,
+        endsAt: endsAt.value,
+        pausedAt: pausedAt.value,
+        totalPausedMs: totalPausedMs.value,
+        elapsedSeconds: currentElapsedSeconds(),
+      })
+      revision.value = updated.revision
+      remoteConflict.value = false
+      saveState.value = 'saved'
+      saveLocalDraft()
+    } catch (e) {
+      const info = parseApiError(e)
+      if (info.status === 409) {
+        remoteConflict.value = true
+        saveState.value = 'error'
+      } else {
+        saveState.value = 'error'
+      }
+    } finally {
+      saveInFlight = false
+      if (activeSavePromise === run) activeSavePromise = null
+      if (saveQueued && !remoteConflict.value) {
+        const nextForce = saveQueuedForce
+        saveQueued = false
+        saveQueuedForce = false
+        void persistNow(nextForce)
+      } else {
+        saveQueued = false
+        saveQueuedForce = false
+      }
     }
-  } finally {
-    saveInFlight = false
-    if (saveQueued && !remoteConflict.value) {
-      const nextForce = saveQueuedForce
-      saveQueued = false
-      saveQueuedForce = false
-      void persistNow(nextForce)
-    } else {
-      saveQueued = false
-      saveQueuedForce = false
-    }
-  }
+  })()
+  activeSavePromise = run
+  await run
 }
 
 function scheduleAutosave() {
@@ -246,6 +261,9 @@ function scheduleAutosave() {
 async function load() {
   loading.value = true
   loadError.value = ''
+  allowLeave.value = false
+  leaveModalOpen.value = false
+  pendingLeavePath.value = null
   try {
     const att = await studyHubApi.getAttempt(attemptId.value)
     if (att.status === 'SUBMITTED') {
@@ -361,6 +379,81 @@ function requestSubmit() {
   submitModalOpen.value = true
 }
 
+const backDestination = computed(() => {
+  if (pkg.value) {
+    const slug = coursesStore.findCourse(pkg.value.course)?.slug ?? pkg.value.course.toLowerCase()
+    return {
+      name: 'section-detail',
+      params: { course: slug, section: pkg.value.section, packageId: pkg.value.id },
+    }
+  }
+  return { name: 'dashboard' }
+})
+
+function requestLeave() {
+  if (submitting.value || leaving.value) return
+  pendingLeavePath.value = null
+  leaveModalOpen.value = true
+}
+
+function cancelLeave() {
+  if (leaving.value) return
+  pendingLeavePath.value = null
+  leaveModalOpen.value = false
+}
+
+async function confirmLeave() {
+  if (leaving.value) return
+  leaving.value = true
+  try {
+    if (attempt.value && attempt.value.status === 'IN_PROGRESS' && !showConflictBanner.value) {
+      if (attempt.value.config.allowPause && !pausedAt.value) {
+        pausedAt.value = new Date().toISOString()
+      }
+      saveLocalDraft()
+      if (saveTimer) {
+        clearTimeout(saveTimer)
+        saveTimer = null
+      }
+      if (activeSavePromise) {
+        await activeSavePromise
+      }
+      await persistNow(false)
+    }
+    lock.stop()
+    allowLeave.value = true
+    leaveModalOpen.value = false
+    toast.success('Progress saved — you can continue anytime.')
+    const target = pendingLeavePath.value
+    pendingLeavePath.value = null
+    if (target) {
+      await router.push(target)
+    } else {
+      await router.push(backDestination.value)
+    }
+  } catch (e) {
+    toast.error(parseApiError(e, 'Failed to save progress before leaving.').message)
+  } finally {
+    leaving.value = false
+  }
+}
+
+onBeforeRouteLeave((to) => {
+  if (
+    allowLeave.value ||
+    submitting.value ||
+    !attempt.value ||
+    attempt.value.status !== 'IN_PROGRESS' ||
+    to.name === 'result' ||
+    to.name === 'login'
+  ) {
+    return true
+  }
+  pendingLeavePath.value = to.fullPath
+  leaveModalOpen.value = true
+  return false
+})
+
 async function finalizeSubmit(autoFromTimer = false) {
   if (!attempt.value || !pkg.value || submitting.value) return
   if (!autoFromTimer && missingReasonSlots.value.length > 0) {
@@ -382,6 +475,7 @@ async function finalizeSubmit(autoFromTimer = false) {
     })
     clearLocalDraft()
     lock.stop()
+    allowLeave.value = true
     submitModalOpen.value = false
     timeUpModalOpen.value = false
     toast.success(autoFromTimer ? 'Time is up — answers submitted automatically.' : 'Answers submitted.')
@@ -411,7 +505,14 @@ function onKeydown(event: KeyboardEvent) {
     drawerOpen.value = false
     return
   }
-  if (submitModalOpen.value || timeUpModalOpen.value || mobileNavOpen.value || drawerOpen.value || isPaused.value) {
+  if (
+    submitModalOpen.value ||
+    leaveModalOpen.value ||
+    timeUpModalOpen.value ||
+    mobileNavOpen.value ||
+    drawerOpen.value ||
+    isPaused.value
+  ) {
     return
   }
   if (isTypingTarget(event.target)) return
@@ -476,11 +577,23 @@ watch(attemptId, () => {
       <div v-else-if="attempt && pkg && currentQuestion" class="take">
         <header class="take-bar panel">
           <div class="take-bar__left">
-            <p class="take-bar__title">{{ pkg.title }}</p>
-            <p class="t-caption t-secondary">
-              Question {{ currentIndex + 1 }}/{{ orderedQuestions.length }} ·
-              {{ answeredSlots.length }} answered
-            </p>
+            <button
+              type="button"
+              class="tool-btn back-btn"
+              aria-label="Back to package"
+              :disabled="submitting || leaving"
+              @click="requestLeave"
+            >
+              <ArrowLeft :size="16" :stroke-width="2" aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <div class="take-bar__info">
+              <p class="take-bar__title">{{ pkg.title }}</p>
+              <p class="t-caption t-secondary">
+                Question {{ currentIndex + 1 }}/{{ orderedQuestions.length }} ·
+                {{ answeredSlots.length }} answered
+              </p>
+            </div>
           </div>
 
           <div class="take-bar__right">
@@ -773,6 +886,64 @@ watch(attemptId, () => {
           </template>
         </AppModal>
 
+        <!-- Leave / Save & Continue Later Confirmation Modal -->
+        <AppModal
+          v-model:open="leaveModalOpen"
+          title="Leave practice session?"
+          description="Your progress is kept safe so you can pick up right where you left off later."
+          :busy="leaving"
+        >
+          <dl class="submit-stats">
+            <div>
+              <dt>Answered</dt>
+              <dd>{{ answeredSlots.length }}/{{ orderedQuestions.length }}</dd>
+            </div>
+            <div>
+              <dt>Remaining</dt>
+              <dd>{{ orderedQuestions.length - answeredSlots.length }}</dd>
+            </div>
+            <div>
+              <dt>Flagged</dt>
+              <dd>{{ flaggedSlots.length }}</dd>
+            </div>
+          </dl>
+
+          <AppAlert
+            v-if="attempt.config.allowPause"
+            tone="info"
+            title="Saved &amp; timer paused automatically"
+          >
+            <p>
+              All answers, flags, and scratchpad notes will be saved and your timer will pause while
+              you're away. Resume anytime from the package page or Dashboard.
+            </p>
+          </AppAlert>
+          <AppAlert
+            v-else
+            tone="warning"
+            title="Saved · Timer continues running"
+          >
+            <p>
+              All answers, flags, and scratchpad notes will be saved so you can resume later, but
+              pause is disabled for this session so the timer will keep counting down.
+            </p>
+          </AppAlert>
+
+          <template #footer>
+            <AppButton variant="secondary" :disabled="leaving" @click="cancelLeave">
+              Continue Practice
+            </AppButton>
+            <AppButton
+              :icon="LogOut"
+              :loading="leaving"
+              loading-text="Saving…"
+              @click="confirmLeave"
+            >
+              Save &amp; Leave
+            </AppButton>
+          </template>
+        </AppModal>
+
         <!-- Time-Up Auto-Submit Modal -->
         <AppModal
           v-model:open="timeUpModalOpen"
@@ -818,9 +989,19 @@ watch(attemptId, () => {
 }
 .take-bar__left {
   display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.take-bar__info {
+  display: flex;
   flex-direction: column;
   min-width: 0;
-  flex: 1 1 220px;
+  flex: 1 1 auto;
+}
+.back-btn {
+  flex: none;
 }
 .take-bar__title {
   font-size: 15px;
