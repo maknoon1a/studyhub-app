@@ -209,9 +209,12 @@ public class SeedService {
 					int existingQCount = existingQ.isArray() ? existingQ.size() : 0;
 					boolean titleRenameFix =
 							existing.getTitle().startsWith("Latihan SCELE ") && title.startsWith("Latihan Generated ");
-					boolean tensesContentUpgrade =
-							"tenses".equals(section) && !qNode.equals(existingQ);
-					if (seedQCount > existingQCount || titleRenameFix || tensesContentUpgrade) {
+					boolean contentUpgrade =
+							("tenses".equals(section) || id.startsWith("jarkom-bab-security-"))
+									&& (!qNode.equals(existingQ)
+											|| !title.equals(existing.getTitle())
+											|| !desc.equals(existing.getDescription()));
+					if (seedQCount > existingQCount || titleRenameFix || contentUpgrade) {
 						existing.setTitle(title);
 						existing.setDescription(desc);
 						existing.setSuggestedMinutes(minutes);

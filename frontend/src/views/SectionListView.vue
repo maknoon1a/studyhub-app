@@ -288,12 +288,13 @@ const STATUS_OPTIONS = [
 .pkg-groups {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--space-10);
+  margin-top: var(--space-2);
 }
 .pkg-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 .pkg-group__head {
   display: flex;
