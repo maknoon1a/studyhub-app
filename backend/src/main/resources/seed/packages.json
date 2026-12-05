@@ -30334,6 +30334,3824 @@
     ]
   },
   {
+    "id": "jarkom-uas-2024-2025-ganjil",
+    "course": "JARKOMDAT",
+    "section": "latihan-uas",
+    "title": "UAS Tahun Ajaran 2024/2025 Ganjil",
+    "description": "Naskah resmi Ujian Akhir Semester (UAS) Jaringan Komputer dan Komunikasi Data Fasilkom UI Tahun Ajaran 2024/2025 Ganjil (11 Desember 2024, 9 soal, 100 poin). Mencakup troubleshooting LAN & konflik IP, Ethernet Switch & ARP, VLSM & perancangan subnetting IPv4, analisis paket NAT pada Wireshark, notasi kriptografi simetris/asimetris/signature, serta enkripsi dan dekripsi RSA.",
+    "suggestedMinutes": 100,
+    "topics": [
+      "Troubleshooting Jaringan & IP",
+      "Link Layer & Ethernet Switch",
+      "Subnetting & VLSM",
+      "NAT & Analisis Paket (Wireshark)",
+      "Kriptografi & Keamanan Jaringan",
+      "Kriptografi RSA"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": false,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "points": 3,
+        "topic": "Troubleshooting Jaringan & IP",
+        "tags": [
+          "lan",
+          "ip-conflict",
+          "troubleshooting",
+          "static-ip",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "easy",
+        "stem": "Sebuah kantor kecil memiliki 15 komputer yang terhubung dalam jaringan lokal (LAN) menggunakan switch. Untuk mengakses internet, jaringan menggunakan router yang terhubung ke ISP. Setiap komputer dikonfigurasi secara manual dengan alamat IP dalam subnet `192.168.1.0/24`, dan router memiliki alamat IP `192.168.1.1` sebagai gateway default.\n\nMasalah terjadi ketika tiga komputer baru ditambahkan ke jaringan, tetapi tidak dapat mengakses internet meskipun sudah diberi alamat IP, subnet mask, dan gateway default yang sesuai. Setelah investigasi, ditemukan bahwa komputer lama tetap berfungsi normal, dan switch serta router tidak menunjukkan tanda-tanda kerusakan.\n\nLangkah apa yang paling mungkin menyelesaikan masalah ini, dan apa penyebabnya?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Menambahkan switch tambahan ke jaringan untuk mengurangi beban perangkat yang sudah ada."
+          },
+          {
+            "id": "b",
+            "text": "Mengganti switch dengan model yang mendukung lebih banyak perangkat, karena kapasitas port switch mungkin telah habis."
+          },
+          {
+            "id": "c",
+            "text": "Memastikan alamat IP yang diberikan pada komputer baru tidak tumpang tindih dengan alamat IP perangkat lain di jaringan."
+          },
+          {
+            "id": "d",
+            "text": "Mengaktifkan fitur ARP pada router untuk mencegah konflik alamat IP di jaringan."
+          },
+          {
+            "id": "e",
+            "text": "Memperbesar subnet mask menjadi `255.255.0.0` untuk mengakomodasi lebih banyak perangkat."
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Karena seluruh komputer dikonfigurasi alamat IP secara manual (statis), risiko paling umum ketika menambahkan perangkat baru adalah **konflik alamat IP (*IP address conflict*)**—yaitu alamat IP yang diberikan ternyata sudah digunakan oleh salah satu dari 15 komputer lama atau oleh gateway router (`192.168.1.1`). Subnet `192.168.1.0/24` menyediakan $2^8 - 2 = 254$ alamat host usable, jauh melebihi kebutuhan total 19 perangkat (1 router + 15 PC lama + 3 PC baru), sehingga memperbesar subnet menjadi `/16` tidak diperlukan. Switch dan router juga dipastikan normal, sedangkan ARP bertugas memetakan IP ke MAC (bukan mencegah kesalahan konfigurasi IP statis).",
+        "workedSteps": [
+          "Hitung kapasitas alamat usable subnet `192.168.1.0/24`: $2^{32-24} - 2 = 2^8 - 2 = 254$ alamat host, sedangkan total perangkat hanya $1 + 15 + 3 = 19$, sehingga bukan masalah kehabisan IP (eliminasi opsi e).",
+          "Switch dan router tidak menunjukkan kerusakan dan komputer lama bekerja normal, sehingga tidak ada masalah kerusakan atau keterbatasan port switch (eliminasi opsi a dan b).",
+          "ARP (*Address Resolution Protocol*) berfungsi menerjemahkan alamat IP ke alamat MAC pada LAN, bukan fitur router untuk mencegah duplikasi konfigurasi IP manual (eliminasi opsi d).",
+          "Konfigurasi IP secara manual sangat rentan terhadap pemberian alamat IP ganda (*IP conflict*), sehingga langkah tepat adalah memverifikasi bahwa IP ketiga komputer baru unik dan tidak tumpang tindih dengan perangkat lain (opsi c)."
+        ]
+      },
+      {
+        "id": "q2",
+        "type": "multiple_choice",
+        "points": 3,
+        "topic": "Link Layer & Ethernet Switch",
+        "tags": [
+          "switch",
+          "link-layer",
+          "lan",
+          "forwarding",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "easy",
+        "stem": "Sebuah perusahaan ingin membangun jaringan lokal (LAN) di kantornya. Perusahaan ini memiliki berbagai perangkat seperti komputer, printer, dan server yang perlu saling terhubung dengan efisien. Tim IT memutuskan untuk menggunakan switch sebagai perangkat utama dalam jaringan.\n\nSwitch dipilih karena kemampuannya untuk mengoptimalkan pengiriman data dalam jaringan. Berdasarkan pengetahuan Anda tentang fungsi switch, apa keunggulan utama switch dalam mendukung efisiensi jaringan perusahaan?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Switch memungkinkan semua perangkat dalam jaringan berbagi koneksi internet secara merata."
+          },
+          {
+            "id": "b",
+            "text": "Switch mengirimkan data hanya kepada perangkat tujuan, mengurangi lalu lintas yang tidak perlu."
+          },
+          {
+            "id": "c",
+            "text": "Switch menyediakan keamanan jaringan dengan mengenkripsi data yang dikirimkan."
+          },
+          {
+            "id": "d",
+            "text": "Switch menggandakan bandwidth jaringan lokal untuk meningkatkan kecepatan transfer data."
+          },
+          {
+            "id": "e",
+            "text": "Switch dapat mengatur dan mengelola alamat IP perangkat yang terhubung."
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Keunggulan utama Ethernet switch (Layer 2) dibandingkan hub adalah kemampuannya melakukan **selective forwarding (filtering)** menggunakan *switch table* yang dipelajari secara otomatis (*self-learning*). Frame yang diterima hanya diteruskan ke port spesifik tempat alamat MAC tujuan berada, bukan disiarkan (*broadcast/flood*) ke semua port. Hal ini menekan lalu lintas yang tidak perlu serta memisahkan *collision domain* di setiap port.",
+        "workedSteps": [
+          "Switch beroperasi di Layer 2 (Link Layer) dengan memeriksa alamat MAC tujuan pada header frame Ethernet dan mencocokkannya dengan *switch table*.",
+          "Jika entri MAC tujuan sudah tercatat, switch hanya meneruskan frame ke port tujuan tersebut (*unicast forwarding*), sehingga mengurangi lalu lintas berlebih di port lain (opsi b).",
+          "Opsi a (berbagi koneksi internet/QoS) dan e (mengelola alamat IP/DHCP) adalah fungsi Layer 3 / router / DHCP server; opsi c (enkripsi) bukan fungsi dasar switch; opsi d keliru karena switch memisahkan *collision domain* per port tetapi tidak menggandakan kapasitas bandwidth link fisik."
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "multiple_choice",
+        "points": 3,
+        "topic": "Subnetting & VLSM",
+        "tags": [
+          "vlsm",
+          "subnetting",
+          "ipv4",
+          "cidr",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "medium",
+        "stem": "Sebuah perusahaan memiliki jaringan dengan alamat IP `192.168.30.0/24` yang harus dibagi menjadi 4 subnet untuk mendukung beberapa divisi, dengan kebutuhan sebagai berikut:\n\n- **Divisi A:** 40 host\n- **Divisi B:** 25 host\n- **Divisi C:** 15 host\n- **Divisi D:** 10 host\n\nSetelah dilakukan subnetting dengan menggunakan metode VLSM, berapa jumlah total host maksimum yang dapat diakomodir oleh subnet baru (subnet kelima, **Divisi E**) yang ditambahkan pada jaringan tanpa merusak alokasi yang sudah ada?",
+        "options": [
+          {
+            "id": "a",
+            "text": "38"
+          },
+          {
+            "id": "b",
+            "text": "32"
+          },
+          {
+            "id": "c",
+            "text": "30"
+          },
+          {
+            "id": "d",
+            "text": "28"
+          },
+          {
+            "id": "e",
+            "text": "50"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Pada alokasi VLSM dari blok `192.168.30.0/24` (256 alamat): Divisi A (40 host) menggunakan `/26` (`192.168.30.0/26`, 64 IP), Divisi B (25 host) menggunakan `/27` (`192.168.30.64/27`, 32 IP), Divisi C (15 host) wajib menggunakan `/27` (`192.168.30.96/27`, 32 IP — karena `/28` hanya memiliki $2^4 - 2 = 14 < 15$ host usable), dan Divisi D (10 host) menggunakan `/28` (`192.168.30.128/28`, 16 IP). Total terpakai adalah $64 + 32 + 32 + 16 = 144$ IP (`.0`–`.143`), menyisakan 112 IP (`.144`–`.255`).\n\nJumlah host usable pada satu subnet IPv4 selalu memenuhi rumus $2^h - 2$ (yaitu $2, 6, 14, 30, 62, \\dots$), karena 2 alamat dipakai untuk *network address* dan *broadcast address*. Dari kelima pilihan jawaban (`38`, `32`, `30`, `28`, `50`), **hanya `30`** ($2^5 - 2$ untuk subnet `/27`, seperti `192.168.30.160/27`) yang merupakan kapasitas host valid berbentuk $2^h - 2$ dan sesuai dengan kunci resmi UAS. *(Catatan analitis: meskipun secara teoretis ruang sisa `.192/26` mampu menampung 62 host, angka `62` tidak tersedia pada opsi jawaban, sedangkan `32` keliru karena belum dikurangi alamat network dan broadcast.)*",
+        "workedSteps": [
+          "Urutkan kebutuhan host dari terbesar ke terkecil dan tentukan prefix terkecil dengan $2^h - 2 \\ge \\text{kebutuhan}$:",
+          "Divisi A (40 host): $2^6 - 2 = 62 \\ge 40 \\Rightarrow$ `/26` (64 alamat): `192.168.30.0/26` (`.0` – `.63`).",
+          "Divisi B (25 host): $2^5 - 2 = 30 \\ge 25 \\Rightarrow$ `/27` (32 alamat): `192.168.30.64/27` (`.64` – `.95`).",
+          "Divisi C (15 host): karena `/28` hanya memberi $2^4 - 2 = 14 < 15$ host, maka harus memakai `/27` ($2^5 - 2 = 30$ host, 32 alamat): `192.168.30.96/27` (`.96` – `.127`).",
+          "Divisi D (10 host): $2^4 - 2 = 14 \\ge 10 \\Rightarrow$ `/28` (16 alamat): `192.168.30.128/28` (`.128` – `.143`).",
+          "Total ruang terpakai $= 64 + 32 + 32 + 16 = 144$ alamat; ruang tersisa $= 256 - 144 = 112$ alamat (`.144` – `.255`), yang mencakup blok sejajar `.144/28` (14 host), `.160/27` (**30 host**), dan `.192/26` (62 host).",
+          "Periksa kelima opsi terhadap syarat $2^h - 2$: `38` ($+2=40$), `32` ($+2=34$), `30` ($+2=32=2^5$, valid), `28` ($+2=30$), `50` ($+2=52$). Satu-satunya kapasitas host subnet valid pada opsi (dan kunci resmi ujian) adalah **30** (opsi c)."
+        ]
+      },
+      {
+        "id": "q4",
+        "type": "multiple_choice",
+        "points": 3,
+        "topic": "Troubleshooting Jaringan & IP",
+        "tags": [
+          "ip-conflict",
+          "static-ip",
+          "dhcp",
+          "server",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "easy",
+        "stem": "Sebuah perusahaan mengalami gangguan pada jaringan lokalnya, di mana perangkat klien sering gagal mengakses server utama. Setelah dilakukan investigasi, ditemukan bahwa ada perangkat lain dalam jaringan yang menggunakan alamat IP yang sama dengan server, sehingga menyebabkan konflik alamat IP (*IP conflict*).\n\nApa langkah yang paling masuk akal untuk dilakukan perusahaan guna mencegah masalah ini di masa depan, berdasarkan konsep yang sudah dipelajari?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Memasang firewall di server untuk memblokir perangkat lain yang mencoba menggunakan alamat IP yang sama."
+          },
+          {
+            "id": "b",
+            "text": "Menentukan gateway default yang berbeda untuk setiap perangkat klien agar tidak ada perangkat yang menggunakan alamat IP yang sama."
+          },
+          {
+            "id": "c",
+            "text": "Menggunakan enkripsi data untuk melindungi komunikasi antara klien dan server dari serangan."
+          },
+          {
+            "id": "d",
+            "text": "Menggunakan pengaturan alamat IP statis untuk server dan perangkat penting lainnya, sehingga alamat IP tidak dapat digunakan oleh perangkat lain."
+          },
+          {
+            "id": "e",
+            "text": "Mengaktifkan VLAN untuk memisahkan perangkat klien dari server, sehingga konflik alamat IP tidak memengaruhi komunikasi."
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Server utama dan perangkat infrastruktur penting sebaiknya diberikan **alamat IP statis** yang dikecualikan dari rentang dinamis (*DHCP pool*) atau dipetakan melalui *DHCP static reservation*, sehingga tidak ada klien lain yang memperoleh alamat IP yang sama. Firewall tidak mencegah konflik ARP/IP di LAN, gateway berbeda per klien justru merusak routing pada satu subnet, enkripsi tidak berkaitan dengan pengalamatan IP, dan pemisahan VLAN tidak menyelesaikan manajemen pengalamatan IP server.",
+        "workedSteps": [
+          "Identifikasi akar masalah: dua perangkat di subnet yang sama memiliki alamat IP identik (*IP conflict*) sehingga respons ARP saling bertabrakan.",
+          "Praktik standar untuk server adalah menetapkan IP statis khusus (di luar *DHCP pool* atau dengan reservasi MAC-to-IP) agar alamat server tetap dan tidak diberikan ke klien lain (opsi d).",
+          "Opsi a, b, c, dan e tidak mencegah duplikasi alamat IP pada subnet yang sama."
+        ]
+      },
+      {
+        "id": "q5",
+        "type": "multiple_choice",
+        "points": 3,
+        "topic": "Link Layer & Ethernet Switch",
+        "tags": [
+          "switch-table",
+          "arp",
+          "arp-table",
+          "self-learning",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "medium",
+        "stem": "Dalam sebuah jaringan lokal (LAN), terdapat 4 perangkat yang terhubung ke switch. Berikut adalah konfigurasi jaringan:\n\n- **PC A:** IP `192.168.1.10`, MAC `AA:AA:AA:AA:AA:AA`\n- **PC B:** IP `192.168.1.20`, MAC `BB:BB:BB:BB:BB:BB`\n- **PC C:** IP `192.168.1.30`, MAC `CC:CC:CC:CC:CC:CC`\n- **PC D:** IP `192.168.1.40`, MAC `DD:DD:DD:DD:DD:DD`\n\nSaat PC A pertama kali mengirimkan pesan ke PC C, berikut adalah proses yang terjadi:\n1. Switch menerima frame dari PC A dan mencatat alamat MAC-nya ke dalam Switch Table.\n2. Switch tidak menemukan alamat MAC tujuan (`CC:CC:CC:CC:CC:CC`) di Switch Table dan meneruskan frame secara broadcast.\n3. PC C merespons permintaan ARP dari PC A untuk mengirimkan alamat MAC-nya.\n\nSetelah komunikasi pertama berhasil, PC A mengirimkan pesan lagi ke PC C. Bagaimana perilaku switch dan ARP pada komunikasi kedua, dan apa alasannya?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Switch akan meminta ARP ulang ke jaringan untuk memverifikasi alamat MAC PC C sebelum meneruskan frame."
+          },
+          {
+            "id": "b",
+            "text": "Switch akan mengirim frame langsung ke PC C menggunakan informasi dari Switch Table, dan ARP tidak akan digunakan lagi karena alamat MAC PC C sudah disimpan dalam ARP Table PC A."
+          },
+          {
+            "id": "c",
+            "text": "Switch tidak dapat mengirim frame karena informasi alamat MAC PC C telah dihapus dari Switch Table."
+          },
+          {
+            "id": "d",
+            "text": "Switch akan mengirim frame langsung ke PC C, tetapi PC A akan tetap mengirimkan broadcast ARP untuk memverifikasi alamat MAC tujuan."
+          },
+          {
+            "id": "e",
+            "text": "Switch akan meneruskan frame secara broadcast lagi karena Switch Table harus diperbarui setiap kali ada komunikasi baru."
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Setelah komunikasi pertama selesai, dua tabel telah terisi:\n1. **ARP Table di PC A** menyimpan pemetaan `192.168.1.30 -> CC:CC:CC:CC:CC:CC` (selama TTL entri ARP belum habis), sehingga PC A tidak perlu mengirim ARP Request lagi.\n2. **Switch Table** telah mempelajari alamat MAC PC A dan PC C beserta nomor port masing-masing melalui mekanisme *self-learning* saat menerima frame dari keduanya. Akibatnya, pada komunikasi kedua, switch langsung melakukan *unicast forwarding* ke port PC C tanpa *flooding/broadcast*.",
+        "workedSteps": [
+          "Saat PC C membalas ARP Reply pada komunikasi pertama, switch melihat frame masuk dari port PC C dengan Source MAC `CC:CC:CC:CC:CC:CC` dan mencatat entri `(CC:CC:CC:CC:CC:CC, port PC C)` ke dalam Switch Table.",
+          "Saat PC A menerima ARP Reply dari PC C, PC A menyimpan pemetaan `(192.168.1.30 -> CC:CC:CC:CC:CC:CC)` ke dalam ARP Table lokalnya.",
+          "Pada pengiriman pesan kedua ke `192.168.1.30`, PC A langsung mengambil MAC `CC:CC:CC:CC:CC:CC` dari ARP Table (tanpa mengirim ARP Request baru).",
+          "Switch menemukan `CC:CC:CC:CC:CC:CC` di Switch Table dan meneruskan frame langsung (unicast) hanya ke port PC C (opsi b)."
+        ]
+      },
+      {
+        "id": "q6",
+        "type": "fill_in_group",
+        "points": 25,
+        "topic": "NAT & Analisis Paket (Wireshark)",
+        "tags": [
+          "nat",
+          "wireshark",
+          "http",
+          "ip-translation",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "medium",
+        "stem": "Agus merupakan pegawai PT Internet Kencang Sat Set Sejahtera (PT IKSSS), perusahaan penyedia layanan Internet retail. Sebagai karyawan, tentu saja Agus menggunakan produk yang dijual oleh perusahaan tempat dia bekerja. Pada suatu waktu, Agus iseng memasang aplikasi penyadap paket pada router PT IKSSS yang terhubung ke rumah dia. Tangkapan layar dari router PT IKSSS dapat dilihat pada **Capture 1** di bawah ini.\n\nTidak lupa, Agus juga menangkap paket yang keluar dan masuk pada komputer di rumah. Tangkapan layar dari komputer rumah Agus dapat dilihat pada **Capture 2** di bawah ini.",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas24g1-q6-wireshark-isp.png",
+            "alt": "Capture Wireshark sisi router ISP PT IKSSS (71.192.34.104 <-> 64.233.169.104)",
+            "caption": "Capture 1 — Sisi luar router NAT / ISP PT IKSSS (71.192.34.104)"
+          },
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas24g1-q6-wireshark-home.png",
+            "alt": "Capture Wireshark sisi komputer lokal rumah Agus (192.168.1.100 <-> 64.233.169.104)",
+            "caption": "Capture 2 — Sisi jaringan lokal / komputer rumah Agus (192.168.1.100)"
+          }
+        ],
+        "template": "Jawablah pertanyaan-pertanyaan di bawah ini berdasarkan kedua tangkapan layar Wireshark di atas! *(Tuliskan alamat IPv4 lengkap dalam format `a.b.c.d`.)*\n\n1. Alamat IP komputer Agus adalah {{ip_agus}}.\n\n2. Pada saat Agus mengakses suatu website, komputer rumah Agus mengirimkan paket dengan alamat asal (*Source Address*) {{out_src}} dan alamat tujuan (*Destination Address*) {{out_dst}}.\n\n3. Pada sisi lain, website yang diakses oleh Agus mengirimkan paket balasan dengan alamat asal (*Source Address*) {{in_src}} dan alamat tujuan (*Destination Address*) {{in_dst}}.\n\n4. Dari perspektif komputer Agus, pada titik tertentu telah terjadi perubahan pada paket yaitu perubahan alamat {{out_chg_field}} dari {{out_chg_from}} menjadi {{out_chg_to}}.\n\n5. Sementara itu, dari perspektif website yang diakses Agus, pada titik tertentu telah terjadi perubahan pada paket yaitu perubahan alamat {{in_chg_field}} dari {{in_chg_from}} menjadi {{in_chg_to}}.\n\n6. Perubahan antara kedua alamat tersebut tersimpan dengan baik pada {{nat_device}}.",
+        "blanks": [
+          {
+            "id": "ip_agus",
+            "inputType": "text",
+            "answer": "192.168.1.100",
+            "weight": 1
+          },
+          {
+            "id": "out_src",
+            "inputType": "text",
+            "answer": "192.168.1.100",
+            "weight": 1
+          },
+          {
+            "id": "out_dst",
+            "inputType": "text",
+            "answer": "64.233.169.104",
+            "weight": 1
+          },
+          {
+            "id": "in_src",
+            "inputType": "text",
+            "answer": "64.233.169.104",
+            "weight": 1
+          },
+          {
+            "id": "in_dst",
+            "inputType": "text",
+            "answer": "71.192.34.104",
+            "weight": 1
+          },
+          {
+            "id": "out_chg_field",
+            "inputType": "text",
+            "answer": [
+              "asal",
+              "source"
+            ],
+            "weight": 1
+          },
+          {
+            "id": "out_chg_from",
+            "inputType": "text",
+            "answer": "192.168.1.100",
+            "weight": 1
+          },
+          {
+            "id": "out_chg_to",
+            "inputType": "text",
+            "answer": "71.192.34.104",
+            "weight": 1
+          },
+          {
+            "id": "in_chg_field",
+            "inputType": "text",
+            "answer": [
+              "tujuan",
+              "destination"
+            ],
+            "weight": 1
+          },
+          {
+            "id": "in_chg_from",
+            "inputType": "text",
+            "answer": "71.192.34.104",
+            "weight": 1
+          },
+          {
+            "id": "in_chg_to",
+            "inputType": "text",
+            "answer": "192.168.1.100",
+            "weight": 1
+          },
+          {
+            "id": "nat_device",
+            "inputType": "text",
+            "answer": [
+              "router",
+              "router nat",
+              "nat router"
+            ],
+            "weight": 1
+          }
+        ],
+        "explanation": "Kedua tangkapan layar Wireshark memperlihatkan mekanisme **Network Address Translation (NAT)** pada router rumah yang menghubungkan LAN privat Agus dengan jaringan ISP PT IKSSS:\n- **Komputer rumah Agus (IP privat):** `192.168.1.100` (terlihat pada Capture 2 sebagai pengirim `HTTP GET`).\n- **Server website tujuan (IP publik):** `64.233.169.104` (sama di kedua capture).\n- **Antarmuka WAN / IP publik router NAT:** `71.192.34.104` (terlihat pada Capture 1 di sisi ISP).\n\nKetika paket keluar (*outbound*) dari rumah menuju website, router NAT mengubah **alamat asal (*Source Address*)** dari `192.168.1.100` menjadi `71.192.34.104`. Ketika paket balasan (*inbound*, `HTTP/1.1 200 OK`) dikirim oleh website, tujuan awalnya adalah `71.192.34.104`, lalu router NAT mengubah **alamat tujuan (*Destination Address*)** dari `71.192.34.104` menjadi `192.168.1.100` dengan melihat *NAT translation table* yang tersimpan pada **router**.",
+        "workedSteps": [
+          "Identifikasi tiga entitas dari kedua capture Wireshark: IP privat PC Agus = `192.168.1.100` (Capture 2), IP publik router NAT sisi ISP = `71.192.34.104` (Capture 1), dan IP publik web server = `64.233.169.104` (muncul di kedua capture).",
+          "Paket keluar (`GET / HTTP/1.1`) dari komputer rumah Agus (Capture 2): Source = `192.168.1.100`, Destination = `64.233.169.104`.",
+          "Paket balasan (`HTTP/1.1 200 OK`) dari website ke jaringan ISP (Capture 1): Source = `64.233.169.104`, Destination = `71.192.34.104`.",
+          "Bandingkan paket `GET` antara Capture 2 dan Capture 1: terjadi translasi **alamat asal** dari `192.168.1.100` menjadi `71.192.34.104`.",
+          "Bandingkan paket `200 OK` antara Capture 1 dan Capture 2: terjadi translasi **alamat tujuan** dari `71.192.34.104` menjadi `192.168.1.100`.",
+          "Pemetaan translasi `(IP privat, port) <-> (IP publik, port)` disimpan dalam *NAT Translation Table* di **router**."
+        ]
+      },
+      {
+        "id": "q7",
+        "type": "fill_in_group",
+        "points": 30,
+        "topic": "Subnetting & VLSM",
+        "tags": [
+          "subnetting",
+          "vlsm",
+          "cidr",
+          "broadcast",
+          "subnet-mask",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "hard",
+        "stem": "Agus merupakan network engineer dari PT Internet Kencang Sat Set Sejahtera (PT IKSSS). Suatu hari, ada mahasiswa dari Fakultas Ilmu Komputasi Universitas Indomaret (FIKOM UI) yang internship di bawah Agus. Mahasiswa ini diberi tugas oleh Agus untuk merancang tiga subnet untuk klien PT IKSSS dengan hasil sebagai berikut:\n\n- **Subnet A:** `152.118.24.0/27`\n- **Subnet B:** `152.118.24.32/25`\n- **Subnet C:** `152.118.24.160/26`\n\nAgus kemudian meminta mahasiswa intern lain dari Fakultas Ilmu Komputer Universitas Indonesia (FASILKOM UI) untuk memperbaiki rancangan subnetting-nya pada blok `152.118.24.0/24` sesuai kaidah VLSM (alokasi dari ukuran blok terbesar ke terkecil).",
+        "template": "Agus menghela nafas karena dari ketiga subnet yang dirancang, hanya satu subnet yang dapat dipakai (valid secara *network address alignment*) yaitu Subnet {{valid_subnet}}.\n\nBantulah Agus dengan merancang ulang subnetting yang diminta sesuai kaidah VLSM yang diajarkan di FASILKOM UI dengan melengkapi oktet terakhir (`0–255`) pada tabel berikut:\n\n| Subnet | Address | Mask | Dec Mask | Assignable Range | Broadcast |\n| --- | --- | --- | --- | --- | --- |\n| **A** | `152.118.24.`{{a_addr}} | `/27` | `255.255.255.`{{a_mask}} | `152.118.24.`{{a_start}} – `152.118.24.`{{a_end}} | `152.118.24.`{{a_bcast}} |\n| **B** | `152.118.24.`{{b_addr}} | `/25` | `255.255.255.`{{b_mask}} | `152.118.24.`{{b_start}} – `152.118.24.`{{b_end}} | `152.118.24.`{{b_bcast}} |\n| **C** | `152.118.24.`{{c_addr}} | `/26` | `255.255.255.`{{c_mask}} | `152.118.24.`{{c_start}} – `152.118.24.`{{c_end}} | `152.118.24.`{{c_bcast}} |",
+        "blanks": [
+          {
+            "id": "valid_subnet",
+            "inputType": "text",
+            "answer": "A",
+            "weight": 1
+          },
+          {
+            "id": "a_addr",
+            "inputType": "number",
+            "answer": 192,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "a_mask",
+            "inputType": "number",
+            "answer": 224,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "a_start",
+            "inputType": "number",
+            "answer": 193,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "a_end",
+            "inputType": "number",
+            "answer": 222,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "a_bcast",
+            "inputType": "number",
+            "answer": 223,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "b_addr",
+            "inputType": "number",
+            "answer": 0,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "b_mask",
+            "inputType": "number",
+            "answer": 128,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "b_start",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "b_end",
+            "inputType": "number",
+            "answer": 126,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "b_bcast",
+            "inputType": "number",
+            "answer": 127,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_addr",
+            "inputType": "number",
+            "answer": 128,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_mask",
+            "inputType": "number",
+            "answer": 192,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_start",
+            "inputType": "number",
+            "answer": 129,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_end",
+            "inputType": "number",
+            "answer": 190,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_bcast",
+            "inputType": "number",
+            "answer": 191,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Sebuah network address CIDR `/p` valid hanya jika seluruh $(32 - p)$ bit host-nya bernilai `0` (artinya alamat oktet terakhir harus kelipatan ukuran blok $2^{32-p}$):\n- **Subnet A (`152.118.24.0/27`):** ukuran blok $32$; $0 \\bmod 32 = 0 \\Rightarrow$ **VALID**.\n- **Subnet B (`152.118.24.32/25`):** ukuran blok $128$; $32 \\bmod 128 \\ne 0$ (bit host tidak nol; `/25` hanya boleh dimulai di `.0` atau `.128`) $\\Rightarrow$ **TIDAK VALID**.\n- **Subnet C (`152.118.24.160/26`):** ukuran blok $64$; $160 \\bmod 64 = 32 \\ne 0$ (`/26` hanya boleh dimulai di `.0`, `.64`, `.128`, atau `.192`) $\\Rightarrow$ **TIDAK VALID**.\n\nDengan aturan VLSM (alokasi dari blok terbesar ke terkecil agar selalu sejajar dan tanpa celah fragmentasi):\n1. **Subnet B (`/25`, 128 IP):** `152.118.24.0/25`, mask `255.255.255.128`, range `.1` – `.126`, broadcast `.127`.\n2. **Subnet C (`/26`, 64 IP):** `152.118.24.128/26`, mask `255.255.255.192`, range `.129` – `.190`, broadcast `.191`.\n3. **Subnet A (`/27`, 32 IP):** `152.118.24.192/27`, mask `255.255.255.224`, range `.193` – `.222`, broadcast `.223`.",
+        "workedSteps": [
+          "Uji validitas ketiga rancangan awal: `/27` (kelipatan 32): `0 % 32 == 0` (Subnet A valid); `/25` (kelipatan 128): `32 % 128 != 0` (Subnet B tidak valid); `/26` (kelipatan 64): `160 % 64 != 0` (Subnet C tidak valid). Jadi hanya Subnet **A** yang dapat dipakai.",
+          "Urutkan kebutuhan subnet dari blok terbesar ke terkecil: Subnet B (`/25` = 128 IP) → Subnet C (`/26` = 64 IP) → Subnet A (`/27` = 32 IP).",
+          "Alokasi Subnet B (`/25`): Network `152.118.24.0`, Dec Mask `255.255.255.128` ($256 - 128$), Assignable `152.118.24.1` – `152.118.24.126`, Broadcast `152.118.24.127`.",
+          "Alokasi Subnet C (`/26`): Network `152.118.24.128`, Dec Mask `255.255.255.192` ($256 - 64$), Assignable `152.118.24.129` – `152.118.24.190`, Broadcast `152.118.24.191`.",
+          "Alokasi Subnet A (`/27`): Network `152.118.24.192`, Dec Mask `255.255.255.224` ($256 - 32$), Assignable `152.118.24.193` – `152.118.24.222`, Broadcast `152.118.24.223`."
+        ]
+      },
+      {
+        "id": "q8",
+        "type": "fill_in_group",
+        "points": 15,
+        "topic": "Kriptografi & Keamanan Jaringan",
+        "tags": [
+          "cryptography",
+          "symmetric",
+          "public-key",
+          "digital-signature",
+          "mac",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "hard",
+        "stem": "Agus ingin mengerjakan hal baru dan mengambil role *Network Security Engineer* di perusahaan yang sama. Agus me-refresh pengetahuan dia terkait dengan kriptografi. Bantu Agus untuk mencocokkan tujuan dari solusi kriptografi pada bagian kiri dengan notasi kriptografi yang sesuai.\n\nDefinisi dari notasi kriptografi adalah sebagai berikut:\n- `m` = *message*\n- `Ks` = *Symmetric key*\n- `Ks+` = *Sender's public key*\n- `Ks-` = *Sender's private key*\n- `Kr+` = *Receiver's public key*\n- `Kr-` = *Receiver's private key*\n- `H(m)` = *hashed of a message*\n- `MAC` = *Message Authentication Code*",
+        "template": "Pilih notasi kriptografi yang tepat untuk masing-masing tujuan berikut:\n\n1. Memastikan **integritas dan authenticity** sebuah message menggunakan **public key cryptography**:\n{{m1_sig_pk}}\n\n2. Memastikan **kerahasiaan** sebuah message menggunakan **kombinasi dari symmetric dan public key cryptography**:\n{{m2_conf_hybrid}}\n\n3. Memastikan **integritas dan authenticity** sebuah message menggunakan **message digest dan public key cryptography**:\n{{m3_sig_digest}}\n\n4. Memastikan **integritas dan authenticity** sebuah message menggunakan **symmetric key cryptography**:\n{{m4_mac_sym}}\n\n5. Memastikan **kerahasiaan** sebuah message menggunakan **public key cryptography**:\n{{m5_conf_pk}}\n\n6. Memastikan **kerahasiaan, integritas dan authenticity** sebuah message menggunakan **kombinasi dari symmetric dan public key cryptography**:\n{{m6_cia_hybrid}}",
+        "blanks": [
+          {
+            "id": "m1_sig_pk",
+            "inputType": "select",
+            "answer": "sig_pk",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m2_conf_hybrid",
+            "inputType": "select",
+            "answer": "conf_hybrid",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m3_sig_digest",
+            "inputType": "select",
+            "answer": "sig_digest",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m4_mac_sym",
+            "inputType": "select",
+            "answer": "mac_sym",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m5_conf_pk",
+            "inputType": "select",
+            "answer": "conf_pk",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m6_cia_hybrid",
+            "inputType": "select",
+            "answer": "cia_hybrid",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "cia_hybrid_wrong",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), H(m), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          }
+        ],
+        "explanation": "Prinsip utama membedakan tujuan keamanan kriptografi:\n- **Kerahasiaan (*confidentiality*):** enkripsi dengan kunci publik penerima (`Kr+`) atau dengan kunci sesi simetris (`Ks`) yang dikirim terenkripsi oleh `Kr+(Ks)`.\n- **Integritas & autentisitas (*integrity & authenticity*):** ditandatangani dengan kunci privat pengirim (`Ks-`)—langsung pada pesan `Ks-(m)` atau lebih efisien pada *message digest* `Ks-(H(m))`—atau memakai kunci simetris bersama melalui `MAC(Ks, m)`.\n- **Perhatikan jebakan pada nomor 6:** opsi pengecoh mencampurkan `Ks-(H(m))` di sisi Sender tetapi memverifikasi `Ks-(m)` (bukan `H(m)`) di sisi Receiver sehingga tidak konsisten, sedangkan soal nomor 6 meminta kombinasi simetris + public key (tanpa *message digest*) yang konsisten antara pengirim dan penerima: `Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )`.",
+        "workedSteps": [
+          "No. 1 (Integritas + authenticity, public key): pengirim menandatangani pesan langsung dengan kunci privatnya `Ks-(m)`; penerima memverifikasi `m = Ks+(Ks-(m))`.",
+          "No. 2 (Kerahasiaan, hybrid simetris + public key): pesan dienkripsi cepat dengan `Ks(m)`, lalu kunci sesi `Ks` dikirim terenkripsi dengan kunci publik penerima `Kr+(Ks)`; penerima membuka `Ks` memakai `Kr-` lalu mendekripsi `Ks(m)`.",
+          "No. 3 (Integritas + authenticity, message digest + public key): pengirim mengirim `m` dan tanda tangan digest `Ks-(H(m))`; penerima menghitung `H(m)` dan memverifikasi `H(m) = Ks+(Ks-(H(m)))`.",
+          "No. 4 (Integritas + authenticity, simetris): cukup menggunakan Message Authentication Code `MAC(Ks, m)`.",
+          "No. 5 (Kerahasiaan, public key murni): pengirim mengenkripsi `m` dengan kunci publik penerima `Kr+(m)`; hanya penerima dengan `Kr-` yang bisa mendekripsi `Kr-(Kr+(m))`.",
+          "No. 6 (Kerahasiaan + integritas + authenticity, hybrid): pengirim menandatangani `m` menjadi `(m, Ks-(m))`, mengenkripsinya dengan kunci simetris `Ks(m, Ks-(m))`, dan membungkus kunci sesi dengan `Kr+(Ks)`; penerima membuka `Ks` dengan `Kr-`, mendekripsi payload dengan `Ks`, lalu memverifikasi `m = Ks+(Ks-(m))`."
+        ]
+      },
+      {
+        "id": "q9",
+        "type": "fill_in_group",
+        "points": 15,
+        "topic": "Kriptografi RSA",
+        "tags": [
+          "rsa",
+          "asymmetric",
+          "modular-arithmetic",
+          "ascii",
+          "uas-2024-ganjil"
+        ],
+        "difficulty": "hard",
+        "stem": "Jawablah pertanyaan berikut ini mengenai pembangkitan kunci, enkripsi, dan dekripsi **RSA** dengan dua bilangan prima $p = 5$ dan $q = 11$.",
+        "template": "### Bagian 1 — Pembangkitan Kunci Publik & Enkripsi\nDiketahui nilai bilangan prima $p = 5$ dan $q = 11$.\n\n1. Berapa nilai $n$ (perkalian prima) = {{rsa_n}}\n2. Berapa nilai $e$ (eksponen publik terkecil $e > 1$ yang koprima dengan $z$) = {{rsa_e}}\n\nRepresentasi pesan string `\"jarkom\"` dalam kode ASCII: `j=106`, `a=97`, `r=114`, `k=107`, `o=111`, `m=109`.\n\n3. Berapa nilai pesan terenkripsi $C$ untuk string `\"jarkom\"` (enkripsi setiap kode ASCII dengan $C_i = M_i^e \\bmod n$, lalu gabungkan seluruh angka hasil tanpa koma; contoh format: `3145994`) = {{rsa_cipher_jarkom}}\n\n### Bagian 2 — Kunci Privat & Dekripsi\nUntuk melakukan dekripsi pesan tersebut Anda memerlukan kunci privat $(d, n)$ dan parameter $z = \\phi(n)$. Diketahui nilai $p = 5$ dan $q = 11$, dengan pesan terenkripsi $C = [4, 3, 15, 4]$ *(dikoreksi dari errata naskah asli `[45, 18, 12, 18]` agar valid didekripsi ke rentang huruf kecil ASCII `a–z` pada $n = 55$)*. *(Catatan: karena $n = 55 < 97$, setiap residu $r = C_i^d \\bmod 55$ dipetakan ke satu-satunya kode ASCII huruf kecil `97–122` yang kongruen dengan $r \\pmod{55}$.)*\n\n4. Berapa kunci privat ($d$) = {{rsa_d}}\n5. Berapa nilai ($z$) = {{rsa_z}}\n\nBerikut adalah kode ASCII untuk huruf kecil:\n`a=97; b=98; c=99; d=100; e=101; f=102; g=103; h=104; i=105; j=106; k=107; l=108; m=109; n=110; o=111; p=112; q=113; r=114; s=115; t=116; u=117; v=118; w=119; x=120; y=121; z=122`\n\n6. String apa yang dimaksud oleh enkripsi $C$ = {{rsa_plaintext}}",
+        "blanks": [
+          {
+            "id": "rsa_n",
+            "inputType": "number",
+            "answer": 55,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "rsa_e",
+            "inputType": "number",
+            "answer": 3,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "rsa_cipher_jarkom",
+            "inputType": "text",
+            "answer": "463928154",
+            "weight": 1
+          },
+          {
+            "id": "rsa_d",
+            "inputType": "number",
+            "answer": 27,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "rsa_z",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "rsa_plaintext",
+            "inputType": "text",
+            "answer": "hash",
+            "weight": 1
+          }
+        ],
+        "explanation": "Dengan $p = 5$ dan $q = 11$:\n- $n = p \\times q = 5 \\times 11 = 55$.\n- $z = (p - 1)(q - 1) = 4 \\times 10 = 40$.\n- Eksponen publik terkecil $e > 1$ yang koprima dengan $z = 40$ adalah $e = 3$ (karena $\\gcd(3, 40) = 1$).\n- Kunci privat $d$ memenuhi $e \\cdot d \\equiv 1 \\pmod{40} \\Rightarrow 3d \\equiv 1 \\pmod{40} \\Rightarrow d = 27$ (karena $3 \\times 27 = 81 = 2 \\times 40 + 1$).\n\nEnkripsi `\"jarkom\"` ($M = [106, 97, 114, 107, 111, 109]$) dengan $C_i = M_i^3 \\bmod 55$ menghasilkan $[46, 3, 9, 28, 1, 54]$, sehingga digabung tanpa koma menjadi **`463928154`**.\n\nDekripsi $C = [4, 3, 15, 4]$ dengan $r_i = C_i^{27} \\bmod 55$ menghasilkan residu $[49, 42, 5, 49]$. Karena 26 huruf kecil ASCII (`97–122`) bersifat bijektif modulo 55 (residu `42–54` ditambah $55$ untuk `a–m`; residu `0–12` ditambah $110$ untuk `n–z`), diperoleh $[49+55, 42+55, 5+110, 49+55] = [104, 97, 115, 104] \\rightarrow$ **`hash`**.\n\n*(Catatan errata naskah asli: pada PDF ujian resmi tercantum $C = [45, 18, 12, 18]$ dengan kunci `hash`, namun secara matematis $18^{27} \\bmod 55 = 17$ dan $12^{27} \\bmod 55 = 23$ tidak memiliki huruf kecil ASCII yang kongruen mod 55—bahkan posisi ke-1 dan ke-3 bernilai sama `18`, bukan posisi ke-0 dan ke-3 seperti huruf `h` pada `hash`. Oleh karena itu vektor ciphertext dikoreksi menjadi $C = [4, 3, 15, 4]$ agar dapat diselesaikan secara akurat dan konsisten dengan kunci `hash`, sekaligus mengingatkan pentingnya syarat RSA $M < n$ pada implementasi nyata.)*",
+        "workedSteps": [
+          "Hitung modulus $n = p \\times q = 5 \\times 11 = 55$ dan totien Euler $z = (p-1)(q-1) = 4 \\times 10 = 40$.",
+          "Pilih eksponen publik terkecil $e > 1$ dengan $\\gcd(e, 40) = 1$: $e = 2$ tidak koprima ($\\gcd(2,40)=2$), $e = 3$ koprima ($\\gcd(3,40)=1$) $\\Rightarrow e = 3$.",
+          "Cari kunci privat $d$ sedemikian sehingga $3d \\equiv 1 \\pmod{40}$: uji kelipatan $40k + 1$ yang habis dibagi 3 $\\Rightarrow 40(2) + 1 = 81 = 3 \\times 27 \\Rightarrow d = 27$.",
+          "Enkripsi tiap karakter `jarkom` dengan $C_i = M_i^3 \\bmod 55$:\n- `j` ($106 \\equiv 51 \\pmod{55}$): $51^3 \\bmod 55 = (-4)^3 \\bmod 55 = -64 \\bmod 55 = 46$\n- `a` ($97 \\equiv 42 \\pmod{55}$): $42^3 \\bmod 55 = (-13)^3 \\bmod 55 = -2197 \\bmod 55 = 3$\n- `r` ($114 \\equiv 4 \\pmod{55}$): $4^3 \\bmod 55 = 64 \\bmod 55 = 9$\n- `k` ($107 \\equiv 52 \\pmod{55}$): $52^3 \\bmod 55 = (-3)^3 \\bmod 55 = -27 \\bmod 55 = 28$\n- `o` ($111 \\equiv 1 \\pmod{55}$): $1^3 \\bmod 55 = 1$\n- `m` ($109 \\equiv 54 \\equiv -1 \\pmod{55}$): $(-1)^3 \\bmod 55 = 54$\nGabungkan tanpa koma: `463928154`.",
+          "Dekripsi $C = [4, 3, 15, 4]$ dengan $r_i = C_i^{27} \\bmod 55$:\n- $4^{27} \\bmod 55 = 49 \\rightarrow 49 + 55 = 104 =$ `h`\n- $3^{27} \\bmod 55 = 42 \\rightarrow 42 + 55 = 97 =$ `a`\n- $15^{27} \\bmod 55 = 5 \\rightarrow 5 + 110 = 115 =$ `s`\n- $4^{27} \\bmod 55 = 49 \\rightarrow 49 + 55 = 104 =$ `h`\nDiperoleh string plaintext: **`hash`**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jarkom-uas-2023-2024-ganjil",
+    "course": "JARKOMDAT",
+    "section": "latihan-uas",
+    "title": "UAS Tahun Ajaran 2023/2024 Ganjil",
+    "description": "Naskah resmi UAS Jaringan Komputer & Komunikasi Data (Fasilkom UI, 13 Desember 2023) — 22 soal, 100 poin, 120 menit. Mencakup Routing Control Plane (OSPF, BGP, Route Oscillations, SDN), Link Layer & LAN (Multiple Access, CSMA/CD, CRC, VLAN), Shortest Path & Average Delay per-Link dari R3, Switch Self-Learning & Forwarding Tables (SW1–SW8), Kriptografi (RSA & ROT10), serta Network Security (CIA, Certificate Authority, Firewall, Digital Signature & Hash).",
+    "suggestedMinutes": 120,
+    "topics": [
+      "Inter-AS & Intra-AS Routing",
+      "Link-State Routing",
+      "SDN Control Plane",
+      "Link Layer & Multiple Access",
+      "Error Detection (CRC)",
+      "VLANs",
+      "Dijkstra & Shortest Path",
+      "Ethernet Switch Learning & Forwarding",
+      "Kriptografi RSA & ROT10",
+      "Network Security"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": false,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Inter-AS & Intra-AS Routing",
+        "tags": [
+          "ospf",
+          "inter-as",
+          "link-state",
+          "routing"
+        ],
+        "difficulty": "easy",
+        "stem": "Salah satu alasan mengapa OSPF sangat susah untuk dipergunakan sebagai *inter-AS routing protocol* adalah?",
+        "options": [
+          {
+            "id": "a",
+            "text": "OSPF menggunakan algoritma Dijkstra untuk menemukan *shortest path*"
+          },
+          {
+            "id": "b",
+            "text": "OSPF tidak terlalu reaktif terhadap perubahan pada network"
+          },
+          {
+            "id": "c",
+            "text": "OSPF tidak dapat dikonfigurasi oleh provider"
+          },
+          {
+            "id": "d",
+            "text": "OSPF perlu informasi dari seluruh node pada network"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "OSPF adalah protokol *link-state* (intra-AS) yang mensyaratkan setiap router memiliki peta topologi global lengkap (Link-State Database) dari seluruh node dan link dalam jaringan melalui *flooding* pesan LSA. Pada skala *inter-AS* (seluruh Internet yang terdiri dari puluhan ribu AS milik berbagai ISP/organisasi), kebutuhan informasi topologi dari seluruh node tidak skalabel dan melanggar otonomi/privasi kebijakan tiap AS, sehingga digunakan BGP (*path-vector*) untuk routing antar-AS."
+      },
+      {
+        "id": "q2",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Link-State Routing",
+        "tags": [
+          "link-state",
+          "route-oscillation",
+          "link-cost"
+        ],
+        "difficulty": "easy",
+        "stem": "Masalah *route oscillations* yang terjadi pada *link-state routing protocol* disebabkan oleh?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Penggunaan *traffic volume* sebagai *link cost*"
+          },
+          {
+            "id": "b",
+            "text": "Topologi jaringan yang terlalu kompleks"
+          },
+          {
+            "id": "c",
+            "text": "Algoritma Dijkstra tidak dapat menemukan *shortest path*"
+          },
+          {
+            "id": "d",
+            "text": "Efek dari *broadcast* informasi *link state* oleh setiap node"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Jika *link cost* pada protokol *link-state* bergantung pada beban/volume trafik (*traffic volume* / *congestion-sensitive cost*), maka seluruh router yang menjalankan Dijkstra secara periodik akan serentak memindahkan trafik ke jalur yang sedang kosong. Akibatnya jalur baru langsung padat sementara jalur lama menjadi kosong, sehingga pada putaran berikutnya trafik berbalik arah secara berulang-ulang (*route oscillations*)."
+      },
+      {
+        "id": "q3",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Inter-AS & Intra-AS Routing",
+        "tags": [
+          "bgp",
+          "inter-as",
+          "routing"
+        ],
+        "difficulty": "easy",
+        "stem": "Mengapa hanya terdapat satu *inter-AS routing protocol* yaitu BGP?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Untuk memastikan setiap provider menggunakan protokol yang sama"
+          },
+          {
+            "id": "b",
+            "text": "BGP sangat akurat sehingga susah untuk digantikan"
+          },
+          {
+            "id": "c",
+            "text": "Semua benar"
+          },
+          {
+            "id": "d",
+            "text": "Perlu waktu yang lama untuk mengembangkan *inter-AS routing protocol* baru"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Di dalam satu Autonomous System (*intra-AS*), setiap organisasi/ISP bebas memilih protokol routing internalnya (misalnya OSPF, IS-IS, atau RIP). Namun, agar seluruh AS yang dikelola berbagai provider berbeda di Internet dapat saling terhubung dan bertukar informasi reachability prefix secara interoperabel, diperlukan tepat satu protokol standar *inter-AS* yang digunakan bersama oleh semua provider, yaitu BGP (*Border Gateway Protocol*)."
+      },
+      {
+        "id": "q4",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "SDN Control Plane",
+        "tags": [
+          "openflow",
+          "firewall",
+          "ssh",
+          "match-action"
+        ],
+        "difficulty": "easy",
+        "stem": "Manakah *rule* berikut yang dapat digunakan untuk memblokir (*block*) koneksi SSH ke jaringan internal `192.168.0.1/24`?",
+        "options": [
+          {
+            "id": "a",
+            "text": "`Match -> src-IP: *.*.*.*; dst-IP: 192.168.0.*; port: 22;` / `Action -> Drop`"
+          },
+          {
+            "id": "b",
+            "text": "`Match -> src-IP: *.*.*.*; dst-IP: 192.168.0.*; port: 21;` / `Action -> Drop`"
+          },
+          {
+            "id": "c",
+            "text": "`Match -> src-IP: *.*.*.*; dst-IP: 192.168.0.*; port: 21;` / `Action -> Forward`"
+          },
+          {
+            "id": "d",
+            "text": "`Match -> src-IP: *.*.*.*; dst-IP: 192.168.0.*; port: 22;` / `Action -> Forward`"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Layanan SSH (*Secure Shell*) menggunakan port TCP standar **22** (sedangkan port **21** adalah FTP control). Untuk memblokir seluruh koneksi SSH yang ditujukan ke subnet internal `192.168.0.0/24` (`dst-IP: 192.168.0.*`) dari sumber mana pun (`src-IP: *.*.*.*`), aturan *match-action* harus mencocokkan `port: 22` dengan aksi `Action -> Drop`."
+      },
+      {
+        "id": "q5",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "SDN Control Plane",
+        "tags": [
+          "sdn",
+          "controller",
+          "northbound",
+          "southbound",
+          "openflow"
+        ],
+        "difficulty": "easy",
+        "stem": "Pernyataan yang **SALAH** terkait SDN controller adalah?",
+        "options": [
+          {
+            "id": "a",
+            "text": "SDN controller bertugas mengelola *network state information*"
+          },
+          {
+            "id": "b",
+            "text": "SDN controller dapat diimplementasikan sebagai *distributed system*"
+          },
+          {
+            "id": "c",
+            "text": "SDN controller berkomunikasi dengan *network control application* via *southbound API*"
+          },
+          {
+            "id": "d",
+            "text": "SDN controller berkomunikasi dengan *data plane* menggunakan OpenFlow"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Dalam arsitektur SDN, komunikasi antara **SDN controller** dan lapisan atas (**network control applications**) menggunakan **northbound API** (seperti REST API), **bukan** *southbound API*. *Southbound API* (contohnya OpenFlow) digunakan oleh SDN controller untuk berkomunikasi ke bawah dengan perangkat *data plane* (switch/router). Pernyataan lainnya benar: SDN controller mengelola *network state information*, berkomunikasi dengan *data plane* memakai OpenFlow, dan secara fisik dapat diimplementasikan sebagai *distributed system* demi skalabilitas dan reliabilitas."
+      },
+      {
+        "id": "q6",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Link Layer & Multiple Access",
+        "tags": [
+          "link-layer",
+          "shared-medium",
+          "p2p-ethernet",
+          "broadcast"
+        ],
+        "difficulty": "easy",
+        "stem": "Link berikut yang **TIDAK** tergolong ke dalam *shared medium* adalah?",
+        "options": [
+          {
+            "id": "a",
+            "text": "4G LTE dan 5G NR"
+          },
+          {
+            "id": "b",
+            "text": "802.11 wireless LAN"
+          },
+          {
+            "id": "c",
+            "text": "P2P Ethernet"
+          },
+          {
+            "id": "d",
+            "text": "Bluetooth"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Terdapat dua tipe link pada lapisan *link layer*: *point-to-point* (satu pengirim dan satu penerima pada kanal dedikasi) dan *broadcast / shared medium* (banyak node berbagi media transmisi bersama). Media nirkabel seperti 4G LTE/5G NR, 802.11 Wi-Fi, dan Bluetooth semuanya merupakan *shared medium* (spektrum radio bersama). Sebaliknya, **P2P (Point-to-Point) Ethernet** menghubungkan dua perangkat secara langsung pada link dedikasi (full-duplex), sehingga bukan *shared medium*."
+      },
+      {
+        "id": "q7",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Link Layer & Multiple Access",
+        "tags": [
+          "mac",
+          "tdma",
+          "channel-partitioning"
+        ],
+        "difficulty": "easy",
+        "stem": "TDMA adalah *MAC protocol* yang tergolong ke dalam kelas (kategori)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Random access"
+          },
+          {
+            "id": "b",
+            "text": "Taking turns"
+          },
+          {
+            "id": "c",
+            "text": "Medium access"
+          },
+          {
+            "id": "d",
+            "text": "Channel partitioning"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Protokol *Multiple Access* (MAC) dikelompokkan menjadi 3 kelas utama: (1) **Channel partitioning** (membagi kanal berdasarkan waktu/frekuensi/kode: **TDMA**, FDMA, CDMA), (2) **Random access** (ALOHA, Slotted ALOHA, CSMA, CSMA/CD, CSMA/CA), dan (3) **Taking turns** (Polling, Token Passing). TDMA (*Time Division Multiple Access*) membagi akses kanal ke dalam slot waktu tetap, sehingga termasuk kategori **Channel partitioning**."
+      },
+      {
+        "id": "q8",
+        "type": "true_false",
+        "points": 2,
+        "topic": "Link Layer & Multiple Access",
+        "tags": [
+          "csma-cd",
+          "jam-signal",
+          "collision"
+        ],
+        "difficulty": "easy",
+        "stem": "Pada protokol CSMA/CD, suatu node akan mengirimkan *jam signal* ketika mendeteksi node lain sedang melakukan transmisi dengan tujuan menggagalkan transmisi node tersebut.",
+        "correctAnswer": false,
+        "referenceReason": "Salah. Pada CSMA/CD, ketika node mendeteksi saluran sedang sibuk sebelum mengirim (*carrier sensing*), node hanya menunda pengiriman dan tidak mengirim *jam signal*. *Jam signal* (48 bit) hanya dikirim setelah terjadi tabrakan (*collision*) saat transmisi berlangsung, agar seluruh node lain yang terlibat juga mendeteksi kolisi tersebut dan segera berhenti bertransmisi.",
+        "explanation": "Pernyataan ini **Salah (False)**. Mekanisme CSMA/CD bekerja dalam dua tahap: (1) *Carrier Sense* — sebelum mengirim, node mendengarkan kanal; jika ada node lain yang sedang bertransmisi, node ini menunggu hingga kanal kosong (tidak mengganggu atau menggagalkan transmisi node lain); (2) *Collision Detection* — jika dua node telanjur mengirim bersamaan dan terjadi kolisi, barulah node menghentikan transmisi frame dan mengirim *jam signal* (48 bit) agar seluruh node di segmen Ethernet menyadari adanya kolisi lalu menjalankan *binary exponential backoff*."
+      },
+      {
+        "id": "q9",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Error Detection (CRC)",
+        "tags": [
+          "crc",
+          "ethernet",
+          "mac-frame",
+          "error-detection"
+        ],
+        "difficulty": "easy",
+        "stem": "Fungsi dari CRC pada MAC frame adalah?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sebagai indikator apakah retransmisi diperlukan atau tidak"
+          },
+          {
+            "id": "b",
+            "text": "Untuk meningkatkan keamanan pesan"
+          },
+          {
+            "id": "c",
+            "text": "Untuk memperbaiki paket jika ada data yang hilang"
+          },
+          {
+            "id": "d",
+            "text": "Untuk mendeteksi *packet error* tanpa *acknowledgement*"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "CRC (*Cyclic Redundancy Check*) pada MAC frame (Ethernet FCS) digunakan untuk **mendeteksi bit error** pada frame yang diterima. Karena Ethernet menyediakan layanan *connectionless* dan *unreliable*, NIC penerima yang mendeteksi error lewat CRC hanya membuang frame (*drop*) **tanpa** mengirim *acknowledgement* (ACK/NACK) ke pengirim. CRC bukan mekanisme koreksi error (*error correction*) dan bukan mekanisme keamanan/kriptografi."
+      },
+      {
+        "id": "q10",
+        "type": "true_false",
+        "points": 2,
+        "topic": "VLANs",
+        "tags": [
+          "vlan",
+          "inter-vlan-routing",
+          "layer-2",
+          "layer-3"
+        ],
+        "difficulty": "medium",
+        "stem": "Koneksi antar-VLAN dapat dilakukan dengan cara menghubungkan port yang merupakan anggota (*member*) dari satu VLAN dengan port yang merupakan anggota dari VLAN lainnya.",
+        "correctAnswer": false,
+        "referenceReason": "Salah. Setiap VLAN merupakan *broadcast domain* dan subnet Layer-2 yang terisolasi. Koneksi antar-VLAN (*inter-VLAN routing*) harus melewati perangkat Layer-3 (router atau Layer-3 switch) melalui antarmuka router terpisah atau *trunk port* (802.1Q / *router-on-a-stick*), bukan dengan menghubungkan langsung dua access port dari VLAN berbeda.",
+        "explanation": "Pernyataan ini **Salah (False)**. Tujuan utama VLAN adalah mengisolasi *broadcast domain* secara logis pada switch. Untuk merutekan trafik antar-VLAN yang berbeda, diperlukan perangkat **Layer-3 (router)** (atau Layer-3 switch) yang menghubungkan subnet masing-masing VLAN, baik lewat port terpisah pada router maupun lewat satu *trunk link* IEEE 802.1Q (*router-on-a-stick*). Menyambungkan langsung port access milik dua VLAN berbeda justru merusak isolasi VLAN dan tidak melakukan routing antar-subnet."
+      },
+      {
+        "id": "q11",
+        "type": "fill_in_group",
+        "points": 30,
+        "topic": "Dijkstra & Shortest Path",
+        "tags": [
+          "dijkstra",
+          "shortest-path",
+          "average-delay",
+          "hop-count"
+        ],
+        "difficulty": "hard",
+        "stem": "Perhatikan gambar topologi jaringan di bawah ini. Terdapat 10 buah router (`R1, R2, ..., R10`) yang tiap router memiliki link yang menghubungkannya dengan router lain. Tiap link memiliki *delay* dalam `ms` seperti yang nilainya ditunjukkan pada gambar sebagai *weight* dari setiap *edge*.\n\n**a.** Tentukan **average delay per-link** dan **previous router** sebelum router tujuan pada *shortest path* (berdasarkan total delay minimum) dari router **R3** ke seluruh router lain pada jaringan dengan melengkapi tabel di bawah ini.\n\n**Contoh:** pada gambar di atas, jika *shortest path* dari `R1` ke `R8` adalah `R1 -> R2 -> R4 -> R8`, maka *average delay* adalah *mean delay* yaitu $(40 + 35 + 20) / 3 = 31.67\\text{ ms}$ dan *previous router* adalah `R4`. Tuliskan jawaban *average delay* hingga **dua (2) angka di belakang koma** (misalnya `45.00` atau `31.67`).\n\n**b.** Berapakah **jumlah hop** yang harus dilalui paket dari `R3` ke `R8` dan dari `R3` ke `R9`?",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas23g1-q11-dijkstra-topo.png",
+            "alt": "Topologi graf 10 router R1 sampai R10 dengan bobot delay dalam ms pada setiap link",
+            "caption": "Topologi jaringan 10 router (R1–R10) dengan bobot link delay dalam milidetik (ms)"
+          }
+        ],
+        "template": "#### a. Tabel Average Delay per-Link dan Previous Router dari R3\n| R3 to X | Average Delay (ms) | Previous Router |\n| --- | --- | --- |\n| **R1** | {{r1_avg}} | {{r1_prev}} |\n| **R2** | {{r2_avg}} | {{r2_prev}} |\n| **R4** | {{r4_avg}} | {{r4_prev}} |\n| **R5** | {{r5_avg}} | {{r5_prev}} |\n| **R6** | {{r6_avg}} | {{r6_prev}} |\n| **R7** | {{r7_avg}} | {{r7_prev}} |\n| **R8** | {{r8_avg}} | {{r8_prev}} |\n| **R9** | {{r9_avg}} | {{r9_prev}} |\n| **R10** | {{r10_avg}} | {{r10_prev}} |\n\n#### b. Jumlah Hop pada Shortest Path dari R3\n- Jumlah hop ke R8 = {{hop_r8}}\n- Jumlah hop ke R9 = {{hop_r9}}",
+        "blanks": [
+          {
+            "id": "r1_avg",
+            "inputType": "number",
+            "answer": 45,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r1_prev",
+            "inputType": "text",
+            "answer": "R3",
+            "weight": 1
+          },
+          {
+            "id": "r2_avg",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r2_prev",
+            "inputType": "text",
+            "answer": "R3",
+            "weight": 1
+          },
+          {
+            "id": "r4_avg",
+            "inputType": "number",
+            "answer": 37.5,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r4_prev",
+            "inputType": "text",
+            "answer": "R2",
+            "weight": 1
+          },
+          {
+            "id": "r5_avg",
+            "inputType": "number",
+            "answer": 70,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r5_prev",
+            "inputType": "text",
+            "answer": "R3",
+            "weight": 1
+          },
+          {
+            "id": "r6_avg",
+            "inputType": "number",
+            "answer": 50,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r6_prev",
+            "inputType": "text",
+            "answer": "R3",
+            "weight": 1
+          },
+          {
+            "id": "r7_avg",
+            "inputType": "number",
+            "answer": 30,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r7_prev",
+            "inputType": "text",
+            "answer": "R3",
+            "weight": 1
+          },
+          {
+            "id": "r8_avg",
+            "inputType": "number",
+            "answer": 31.67,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r8_prev",
+            "inputType": "text",
+            "answer": "R4",
+            "weight": 1
+          },
+          {
+            "id": "r9_avg",
+            "inputType": "number",
+            "answer": 30,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r9_prev",
+            "inputType": "text",
+            "answer": "R7",
+            "weight": 1
+          },
+          {
+            "id": "r10_avg",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 2,
+            "unit": "ms",
+            "weight": 1
+          },
+          {
+            "id": "r10_prev",
+            "inputType": "text",
+            "answer": "R6",
+            "weight": 1
+          },
+          {
+            "id": "hop_r8",
+            "inputType": "number",
+            "answer": 3,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "hop_r9",
+            "inputType": "number",
+            "answer": 2,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Jalankan algoritma Dijkstra dengan sumber `R3` untuk mencari jalur dengan **total delay minimum** ke seluruh router lain. Setelah setiap jalur terpendek unik diperoleh, hitung *average delay per-link* = $\\frac{\\text{total delay}}{\\text{jumlah hop}}$, catat *previous router* (router tepat sebelum tujuan pada jalur terpendek), serta hitung jumlah hop ke `R8` (3 hop: `R3 -> R2 -> R4 -> R8`, total 95 ms, lebih pendek dari `R3 -> R2 -> R8` yang 100 ms) dan ke `R9` (2 hop: `R3 -> R7 -> R9`, total 60 ms, lebih pendek dari link langsung `R3 -> R9` yang 70 ms).",
+        "workedSteps": [
+          "Inisialisasi dari sumber `R3`: tetangga langsung `R7=30 (R3)`, `R2=40 (R3)`, `R1=45 (R3)`, `R6=50 (R3)`, `R5=70 (R3)`, `R9=70 (R3)`, lainnya $\\infty$.",
+          "Finalisasi `R7` ($D=30$, prev `R3`): relaksasi `R9 = min(70, 30+30) = 60` (prev `R7`); `R6 = min(50, 30+45) = 50` (tetap).",
+          "Finalisasi `R2` ($D=40$, prev `R3`): relaksasi `R4 = 40+35 = 75` (prev `R2`), `R8 = 40+60 = 100` (prev `R2`); `R5 = min(70, 40+35) = 70` (tetap lewat `R3`, bukan `R2`!).",
+          "Finalisasi `R1` ($D=45$, prev `R3`): `R2` sudah final, `R5 = min(70, 45+60) = 70` (tetap).",
+          "Finalisasi `R6` ($D=50$, prev `R3`): relaksasi `R10 = 50+30 = 80` (prev `R6`); `R5 = min(70, 50+30) = 70`, `R9 = min(60, 50+60) = 60` (tetap).",
+          "Finalisasi `R9` ($D=60$, prev `R7`): `R10 = min(80, 60+35) = 80`, `R8 = min(100, 60+60) = 100`, `R5 = min(70, 60+50) = 70` (semua tetap).",
+          "Finalisasi `R5` ($D=70$, prev `R3`): `R4 = min(75, 70+40) = 75`, `R8 = min(100, 70+35) = 100` (semua tetap).",
+          "Finalisasi `R4` ($D=75$, prev `R2`): relaksasi `R8 = min(100, 75+20) = 95` (prev `R4`)! Jalur `R3 -> R2 -> R4 -> R8` (95 ms) mengalahkan `R3 -> R2 -> R8` (100 ms).",
+          "Finalisasi `R10` ($D=80$, prev `R6`): `R8 = min(95, 80+40) = 95` (tetap). Finalisasi `R8` ($D=95$, prev `R4`).",
+          "Ringkasan Average Delay per-Link = Total Delay / Jumlah Hop:\n• `R1`: `R3 -> R1`, $45/1 = 45.00$ ms, prev `R3`\n• `R2`: `R3 -> R2`, $40/1 = 40.00$ ms, prev `R3`\n• `R4`: `R3 -> R2 -> R4`, $(40+35)/2 = 75/2 = 37.50$ ms, prev `R2`\n• `R5`: `R3 -> R5`, $70/1 = 70.00$ ms, prev `R3`\n• `R6`: `R3 -> R6`, $50/1 = 50.00$ ms, prev `R3`\n• `R7`: `R3 -> R7`, $30/1 = 30.00$ ms, prev `R3`\n• `R8`: `R3 -> R2 -> R4 -> R8`, $(40+35+20)/3 = 95/3 = 31.67$ ms, prev `R4` (3 hop)\n• `R9`: `R3 -> R7 -> R9`, $(30+30)/2 = 60/2 = 30.00$ ms, prev `R7` (2 hop)\n• `R10`: `R3 -> R6 -> R10`, $(50+30)/2 = 80/2 = 40.00$ ms, prev `R6`"
+        ]
+      },
+      {
+        "id": "q12",
+        "type": "fill_in_group",
+        "points": 20,
+        "topic": "Ethernet Switch Learning & Forwarding",
+        "tags": [
+          "switch",
+          "self-learning",
+          "forwarding-table",
+          "mac",
+          "router",
+          "broadcast-domain"
+        ],
+        "difficulty": "hard",
+        "stem": "Perhatikan gambar topologi jaringan di bawah ini.\n\nLengkapi data *forwarding tables* pada masing-masing switch (`SW1, SW2, ..., SW8`) berdasarkan urutan kejadian berikut. Asumsikan pada saat awal informasi *forwarding table* pada seluruh switch masih **kosong**:\n\n1. `PC1` mengirimkan *ping request* secara berurutan ke `PC3`, `PC5`, dan `PC7`.\n2. `PC6` melakukan akses ke `Web Server` yang prosesnya didahului oleh *redirection* dari `Web Server` ke `SSO Server` untuk proses otentikasi.\n\n**Panduan menjawab** (perhatikan dengan saksama urutan kejadian dan urutan pencatatan pada *forwarding table*):\n- Isi baris pada tiap switch **secara kronologis sesuai urutan pertama kali switch mempelajari setiap MAC Address** (urutan 1 = pertama dipelajari, urutan 2 = kedua dipelajari, dst.).\n- Format **MAC Address**: `XX-XX-XX-XX-XX-XX` (contoh: `1C-3F-77-AE-12-0A`).\n- Format **Interface (port)**: `PZ` dengan `Z` adalah nomor port sesuai gambar (contoh: `P1`, `P2`, `P3`).",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas23g1-q12-switch-topo.png",
+            "alt": "Topologi 8 switch SW1–SW8, Router R, PC1–PC8 pada subnet 192.168.1.0/24 serta Web Server dan SSO Server pada subnet 192.168.0.0/24 lengkap dengan alamat MAC, IP, dan port",
+            "caption": "Topologi multi-switch (SW1–SW8) dan Router R dengan label MAC, IP, dan nomor port"
+          }
+        ],
+        "template": "#### SW1\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw1_r1_mac}} | {{sw1_r1_port}} |\n| 2 | {{sw1_r2_mac}} | {{sw1_r2_port}} |\n| 3 | {{sw1_r3_mac}} | {{sw1_r3_port}} |\n| 4 | {{sw1_r4_mac}} | {{sw1_r4_port}} |\n| 5 | {{sw1_r5_mac}} | {{sw1_r5_port}} |\n\n#### SW2\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw2_r1_mac}} | {{sw2_r1_port}} |\n| 2 | {{sw2_r2_mac}} | {{sw2_r2_port}} |\n| 3 | {{sw2_r3_mac}} | {{sw2_r3_port}} |\n\n#### SW3\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw3_r1_mac}} | {{sw3_r1_port}} |\n| 2 | {{sw3_r2_mac}} | {{sw3_r2_port}} |\n| 3 | {{sw3_r3_mac}} | {{sw3_r3_port}} |\n| 4 | {{sw3_r4_mac}} | {{sw3_r4_port}} |\n\n#### SW4\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw4_r1_mac}} | {{sw4_r1_port}} |\n| 2 | {{sw4_r2_mac}} | {{sw4_r2_port}} |\n| 3 | {{sw4_r3_mac}} | {{sw4_r3_port}} |\n\n#### SW5\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw5_r1_mac}} | {{sw5_r1_port}} |\n| 2 | {{sw5_r2_mac}} | {{sw5_r2_port}} |\n| 3 | {{sw5_r3_mac}} | {{sw5_r3_port}} |\n| 4 | {{sw5_r4_mac}} | {{sw5_r4_port}} |\n| 5 | {{sw5_r5_mac}} | {{sw5_r5_port}} |\n\n#### SW6\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw6_r1_mac}} | {{sw6_r1_port}} |\n| 2 | {{sw6_r2_mac}} | {{sw6_r2_port}} |\n| 3 | {{sw6_r3_mac}} | {{sw6_r3_port}} |\n| 4 | {{sw6_r4_mac}} | {{sw6_r4_port}} |\n| 5 | {{sw6_r5_mac}} | {{sw6_r5_port}} |\n\n#### SW7\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw7_r1_mac}} | {{sw7_r1_port}} |\n| 2 | {{sw7_r2_mac}} | {{sw7_r2_port}} |\n| 3 | {{sw7_r3_mac}} | {{sw7_r3_port}} |\n| 4 | {{sw7_r4_mac}} | {{sw7_r4_port}} |\n| 5 | {{sw7_r5_mac}} | {{sw7_r5_port}} |\n\n#### SW8\n| Urutan | MAC Address | Interface (port) |\n| --- | --- | --- |\n| 1 | {{sw8_r1_mac}} | {{sw8_r1_port}} |\n| 2 | {{sw8_r2_mac}} | {{sw8_r2_port}} |\n| 3 | {{sw8_r3_mac}} | {{sw8_r3_port}} |",
+        "blanks": [
+          {
+            "id": "sw1_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r2_mac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r2_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r3_mac",
+            "inputType": "text",
+            "answer": "F2-27-8B-C5-3D-E1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r3_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r4_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r4_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r5_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r5_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r1_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r2_mac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r3_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r3_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r1_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r2_mac",
+            "inputType": "text",
+            "answer": "F2-27-8B-C5-3D-E1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r3_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r3_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r4_mac",
+            "inputType": "text",
+            "answer": "B2-2C-31-48-D8-AF",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r4_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r1_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r2_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r3_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r3_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r2_mac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r2_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r3_mac",
+            "inputType": "text",
+            "answer": "F2-27-8B-C5-3D-E1",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r3_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r4_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r4_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r5_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r5_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r1_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r2_mac",
+            "inputType": "text",
+            "answer": "F2-27-8B-C5-3D-E1",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r3_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r3_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r4_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r4_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r5_mac",
+            "inputType": "text",
+            "answer": "B2-2C-31-48-D8-AF",
+            "weight": 1
+          },
+          {
+            "id": "sw6_r5_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r1_mac",
+            "inputType": "text",
+            "answer": "1C-3F-77-AE-12-0A",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r2_mac",
+            "inputType": "text",
+            "answer": "F2-27-8B-C5-3D-E1",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r2_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r3_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r3_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r4_mac",
+            "inputType": "text",
+            "answer": "25-B2-C1-DE-F7-89",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r4_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r5_mac",
+            "inputType": "text",
+            "answer": "B2-2C-31-48-D8-AF",
+            "weight": 1
+          },
+          {
+            "id": "sw7_r5_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r1_mac",
+            "inputType": "text",
+            "answer": "CF-75-24-F6-72-C1",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r2_mac",
+            "inputType": "text",
+            "answer": "7D-23-4E-51-AE-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r2_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r3_mac",
+            "inputType": "text",
+            "answer": "74-F1-AD-B4-65-11",
+            "weight": 1
+          },
+          {
+            "id": "sw8_r3_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          }
+        ],
+        "explanation": "Setiap switch Ethernet melakukan *self-learning* (mencatat `(MAC sumber, port masuk)` saat frame tiba) dan melakukan *flooding* jika MAC tujuan belum diketahui (atau frame adalah ARP broadcast), lalu melakukan *unicast forwarding* jika MAC tujuan sudah ada di tabel. **Router R** memisahkan dua domain broadcast Layer-2: subnet kiri `192.168.1.0/24` (`SW1`–`SW7`, gateway `R P1 = B2-2C-31-48-D8-AF`) dan subnet kanan `192.168.0.0/24` (`SW8`, gateway `R P2 = CF-75-24-F6-72-C1`, `Web Server`, dan `SSO Server`).\n\nHal krusial yang sering terlewat: pada kejadian 2, frame pertama dari `PC6` (`25-B2-C1-DE-F7-89`) menuju default gateway `R P1` (baik ARP Request broadcast maupun frame ke MAC `R P1` yang belum dikenal switch) **di-flood ke seluruh subnet kiri**, sehingga **semua tujuh switch `SW1`–`SW7`** mempelajari MAC `PC6`! Sebaliknya, balasan dari `R P1` ke `PC6` diteruskan secara **unicast** hanya lewat `SW7 -> SW6 -> SW3` (sehingga `SW1`, `SW2`, `SW4`, `SW5` tidak pernah melihat MAC `R P1`). `PC2`, `PC4`, dan `PC8` tidak pernah mengirim frame sehingga tidak tercatat di switch mana pun.",
+        "workedSteps": [
+          "Identifikasi batas Layer-2: Router `R` memisahkan subnet `192.168.1.0/24` (`SW1`–`SW7`) dan `192.168.0.0/24` (`SW8`). Traffic lintas subnet di sisi kiri selalu menggunakan MAC `R P1` (`B2-2C-31-48-D8-AF`), sedangkan di sisi kanan menggunakan MAC `R P2` (`CF-75-24-F6-72-C1`).",
+          "Kejadian 1a (`PC1 -> PC3` lalu balasan `PC3 -> PC1`): Frame pertama `PC1` (`1C-3F-77-AE-12-0A`) di-*flood* ke seluruh `SW1`–`SW7` → entri #1 di semua switch `SW1`–`SW7` adalah `PC1` (`SW1:P1`, `SW5:P1`, `SW2:P3`, `SW7:P1`, `SW6:P3`, `SW3:P3`, `SW4:P3`). Balasan `PC3` (`FF-2B-1C-33-AD-2E`) ke `PC1` di-*unicast* melewati `SW2(P1) -> SW5(P2) -> SW1(P3)` → hanya `SW2`, `SW5`, `SW1` yang mempelajari `PC3`.",
+          "Kejadian 1b (`PC1 -> PC5` lalu balasan `PC5 -> PC1`): Frame `PC1` di-*flood* (MAC `PC1` sudah diketahui semua switch, tidak ada entri baru). Balasan `PC5` (`F2-27-8B-C5-3D-E1`) ke `PC1` di-*unicast* melewati `SW3(P1) -> SW6(P1) -> SW7(P2) -> SW5(P3) -> SW1(P3)` → kelima switch tersebut mempelajari `PC5` (`SW2` dan `SW4` tidak dilewati).",
+          "Kejadian 1c (`PC1 -> PC7` lalu balasan `PC7 -> PC1`): Frame `PC1` di-*flood* (tidak ada entri baru). Balasan `PC7` (`7D-23-4E-51-AE-F7`) ke `PC1` di-*unicast* melewati `SW4(P1) -> SW6(P2) -> SW7(P2) -> SW5(P3) -> SW1(P3)` → kelima switch tersebut mempelajari `PC7` (`SW2` dan `SW3` tidak dilewati).",
+          "Kejadian 2 — Subnet kiri (`PC6` ke `R P1` lalu `R P1` ke `PC6`): Karena `Web Server` (`192.168.0.33`) berada di subnet berbeda, `PC6` (`25-B2-C1-DE-F7-89`) mengirim frame ke gateway `R P1` (`192.168.1.1`). Karena MAC `R P1` belum ada di tabel switch (dan/atau diawali ARP Request broadcast), frame `PC6` di-*flood* ke **seluruh `SW1`–`SW7`** → seluruh switch `SW1`–`SW7` mempelajari `PC6` (`SW3:P2`, `SW6:P1`, `SW4:P3`, `SW7:P2`, `SW5:P3`, `SW1:P3`, `SW2:P3`).",
+          "Kejadian 2 — Balasan `R P1` (`B2-2C-31-48-D8-AF`) ke `PC6`: Karena `SW7`, `SW6`, dan `SW3` sudah mengetahui port `PC6`, frame dari `R P1` di-*unicast* lewat `SW7(P3) -> SW6(P3) -> SW3(P3)` → hanya `SW7`, `SW6`, dan `SW3` yang mempelajari `R P1` sebagai entri terakhirnya.",
+          "Kejadian 2 — Subnet kanan (`SW8`): (1) Router `R P2` (`CF-75-24-F6-72-C1`) meneruskan paket ke `Web Server` → `SW8` belajar `(CF-75-24-F6-72-C1, P1)` lalu *flood* ke `P2` & `P3`. (2) `Web Server` (`7D-23-4E-51-AE-F7`) membalas *redirect* ke `SSO Server` → `SW8` belajar `(7D-23-4E-51-AE-F7, P2)` lalu *unicast* ke `P1`. (3) Setelah `PC6` mengikuti *redirect* ke `SSO Server` (`192.168.0.49`), `R P2` mengirim ke `SSO Server` (*flood* di `SW8`, `R P2` sudah tercatat), lalu `SSO Server` (`74-F1-AD-B4-65-11`) membalas → `SW8` belajar `(74-F1-AD-B4-65-11, P3)` lalu *unicast* ke `P1`.",
+          "Catatan: Baik simulasi dengan ARP (*broadcast*) maupun tanpa ARP (*unknown-unicast flooding*) menghasilkan isi tabel dan urutan pencatatan yang 100% identik di seluruh 8 switch (total 33 baris / 66 isian)."
+        ]
+      },
+      {
+        "id": "q13",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "cia",
+          "encryption",
+          "digital-signature",
+          "availability"
+        ],
+        "difficulty": "easy",
+        "stem": "Manakah fungsi keamanan yang **tidak** diimplementasikan oleh kombinasi enkripsi dan tanda tangan digital (*digital signature*)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Integrity"
+          },
+          {
+            "id": "b",
+            "text": "Availability"
+          },
+          {
+            "id": "c",
+            "text": "Confidentiality"
+          },
+          {
+            "id": "d",
+            "text": "Authentication"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Enkripsi memberikan **Confidentiality** (kerahasiaan isi pesan), sedangkan tanda tangan digital memberikan **Integrity** (menjamin pesan tidak dimodifikasi) dan **Authentication** / *non-repudiation* (memastikan keaslian pengirim). Kombinasi enkripsi dan tanda tangan digital **tidak** menjamin **Availability** (ketersediaan layanan, misalnya perlindungan terhadap serangan DoS/DDoS atau gangguan infrastruktur jaringan)."
+      },
+      {
+        "id": "q14",
+        "type": "fill_in_group",
+        "points": 4,
+        "topic": "Kriptografi RSA & ROT10",
+        "tags": [
+          "rsa",
+          "totient",
+          "euler-phi",
+          "kriptografi"
+        ],
+        "difficulty": "easy",
+        "stem": "Jika kunci publik RSA adalah $(55, 3)$, berapakah nilai $z = (p-1)(q-1)$?",
+        "template": "Answer: {{rsa_z}}",
+        "blanks": [
+          {
+            "id": "rsa_z",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Kunci publik RSA berbentuk $(n, e) = (55, 3)$. Faktor prima dari $n = 55$ adalah $p = 5$ dan $q = 11$, sehingga $z = (p-1)(q-1) = (5-1)(11-1) = 4 \\times 10 = 40$.",
+        "workedSteps": [
+          "Dari kunci publik $(n, e) = (55, 3)$, faktorkan $n = p \\cdot q = 55 = 5 \\times 11$, maka $p = 5$ dan $q = 11$.",
+          "Hitung fungsi totient Euler: $z = (p - 1)(q - 1) = (5 - 1)(11 - 1) = 4 \\times 10 = 40$."
+        ]
+      },
+      {
+        "id": "q15",
+        "type": "fill_in_group",
+        "points": 4,
+        "topic": "Kriptografi RSA & ROT10",
+        "tags": [
+          "rsa",
+          "private-key",
+          "modular-inverse"
+        ],
+        "difficulty": "medium",
+        "stem": "Jika kunci publik RSA adalah $(55, 3)$ dan kunci privatnya adalah $(55, d)$, berapakah nilai $d$ tersebut?\n\n*Hint: $e \\cdot d \\equiv 1 \\pmod{z}$*",
+        "template": "Answer: {{rsa_d}}",
+        "blanks": [
+          {
+            "id": "rsa_d",
+            "inputType": "number",
+            "answer": 27,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Dengan $n = 55 = 5 \\times 11$, diperoleh $z = (5-1)(11-1) = 40$ dan $e = 3$. Nilai $d$ adalah invers modular dari $3$ modulo $40$: $3 \\times 27 = 81 = 2(40) + 1 \\equiv 1 \\pmod{40}$, sehingga $d = 27$.",
+        "workedSteps": [
+          "Faktorkan $n = 55 = 5 \\times 11 \\implies z = (5-1)(11-1) = 40$, dengan $e = 3$.",
+          "Cari $d$ sehingga $3d \\equiv 1 \\pmod{40}$, atau $3d = 40k + 1$.",
+          "Uji $k = 1 \\implies 41$ (tidak habis dibagi 3); $k = 2 \\implies 81 = 3 \\times 27 \\implies d = 27$.",
+          "Verifikasi: $e \\cdot d \\bmod z = (3 \\times 27) \\bmod 40 = 81 \\bmod 40 = 1$."
+        ]
+      },
+      {
+        "id": "q16",
+        "type": "fill_in_group",
+        "points": 4,
+        "topic": "Kriptografi RSA & ROT10",
+        "tags": [
+          "rsa",
+          "enkripsi",
+          "modular-exponentiation"
+        ],
+        "difficulty": "easy",
+        "stem": "Jika kunci publik RSA adalah $(55, 3)$, berapakah hasil enkripsi pesan $m = 4$?\n\n*Hint: $c = m^e \\bmod n$*",
+        "template": "Answer: {{rsa_c}}",
+        "blanks": [
+          {
+            "id": "rsa_c",
+            "inputType": "number",
+            "answer": 9,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Dengan $n = 55$, $e = 3$, dan $m = 4$, hasil enkripsi RSA adalah $c = m^e \\bmod n = 4^3 \\bmod 55 = 64 \\bmod 55 = 9$.",
+        "workedSteps": [
+          "Identifikasi parameter: $n = 55$, $e = 3$, dan plaintext $m = 4$.",
+          "Hitung $c = m^e \\bmod n = 4^3 \\bmod 55 = 64 \\bmod 55 = 64 - 55 = 9$."
+        ]
+      },
+      {
+        "id": "q17",
+        "type": "fill_in_group",
+        "points": 4,
+        "topic": "Kriptografi RSA & ROT10",
+        "tags": [
+          "rsa",
+          "dekripsi",
+          "modular-exponentiation"
+        ],
+        "difficulty": "medium",
+        "stem": "Jika kunci publik RSA adalah $(55, 23)$ dan kunci privat adalah $(55, 7)$, berapakah hasil dekripsi *ciphertext* $c = 2$?\n\n*Hint: $m = c^d \\bmod n$*",
+        "template": "Answer: {{rsa_m}}",
+        "blanks": [
+          {
+            "id": "rsa_m",
+            "inputType": "number",
+            "answer": 18,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Dengan kunci privat $(n, d) = (55, 7)$ dan *ciphertext* $c = 2$, hasil dekripsi RSA adalah $m = c^d \\bmod n = 2^7 \\bmod 55 = 128 \\bmod 55 = 18$.",
+        "workedSteps": [
+          "Identifikasi parameter dekripsi: $n = 55$, $d = 7$, dan $c = 2$ (verifikasi kunci: $23 \\times 7 = 161 \\equiv 1 \\pmod{40}$).",
+          "Hitung $2^7 = 128$.",
+          "Hitung sisa bagi dengan $55$: $128 = 2 \\times 55 + 18 \\implies m = 128 \\bmod 55 = 18$."
+        ]
+      },
+      {
+        "id": "q18",
+        "type": "fill_in_group",
+        "points": 4,
+        "topic": "Kriptografi RSA & ROT10",
+        "tags": [
+          "rot10",
+          "caesar-cipher",
+          "dekripsi"
+        ],
+        "difficulty": "easy",
+        "stem": "Apa hasil dekripsi pesan `RSNEZTKBUYW` menggunakan **ROT10**?",
+        "template": "Answer: {{rot10_plain}}",
+        "blanks": [
+          {
+            "id": "rot10_plain",
+            "inputType": "text",
+            "answer": "HIDUPJARKOM",
+            "weight": 1
+          }
+        ],
+        "explanation": "Enkripsi ROT10 menggeser setiap huruf alfabet maju 10 posisi ($c = (p + 10) \\bmod 26$). Untuk mendekripsi, setiap huruf pada `RSNEZTKBUYW` digeser mundur 10 posisi ($p = (c - 10) \\bmod 26$), sehingga menghasilkan plaintext **`HIDUPJARKOM`**.",
+        "workedSteps": [
+          "Gunakan indeks alfabet `A=0, B=1, ..., Z=25` dan terapkan dekripsi ROT10: $p = (c - 10) \\bmod 26$.",
+          "`R`(17) → 7 = `H`, `S`(18) → 8 = `I`, `N`(13) → 3 = `D`, `E`(4) → 20 = `U`, `Z`(25) → 15 = `P`.",
+          "`T`(19) → 9 = `J`, `K`(10) → 0 = `A`, `B`(1) → 17 = `R`, `U`(20) → 10 = `K`, `Y`(24) → 14 = `O`, `W`(22) → 12 = `M`.",
+          "Gabungkan seluruh huruf: **`HIDUPJARKOM`**."
+        ]
+      },
+      {
+        "id": "q19",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "ca",
+          "certificate-authority",
+          "pki",
+          "public-key"
+        ],
+        "difficulty": "easy",
+        "stem": "Contoh fungsi dari *Certificate Authority* (CA) adalah:",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mengenkripsi kunci publik suatu web server."
+          },
+          {
+            "id": "b",
+            "text": "Mengenkripsi kunci privat suatu web server."
+          },
+          {
+            "id": "c",
+            "text": "Membuat sertifikat dari kunci privat suatu web server."
+          },
+          {
+            "id": "d",
+            "text": "Membuat sertifikat dari kunci publik suatu web server."
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "*Certificate Authority* (CA) adalah otoritas tepercaya yang memverifikasi identitas suatu entitas (seperti web server) dan menerbitkan **sertifikat digital yang mengikat identitas tersebut dengan kunci publik web server** (ditandatangani menggunakan kunci privat CA). Kunci privat web server bersifat rahasia dan tidak pernah diserahkan ke CA maupun dicantumkan di dalam sertifikat."
+      },
+      {
+        "id": "q20",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "firewall",
+          "packet-filtering",
+          "security"
+        ],
+        "difficulty": "easy",
+        "stem": "Apa fungsi utama dari *firewall*?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mencegah terjadinya serangan"
+          },
+          {
+            "id": "b",
+            "text": "Enkripsi data"
+          },
+          {
+            "id": "c",
+            "text": "Mendeteksi adanya serangan"
+          },
+          {
+            "id": "d",
+            "text": "Memeriksa adanya virus"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Fungsi utama *firewall* adalah memisahkan jaringan internal dari jaringan eksternal dan menyaring trafik berdasarkan aturan (*allow/block*) untuk **mencegah terjadinya serangan** atau akses tidak sah masuk ke jaringan internal. Sebagai pembeda: mendeteksi serangan adalah tugas utama IDS (*Intrusion Detection System*), enkripsi data dilakukan oleh protokol seperti TLS/IPsec, dan pemeriksaan virus adalah tugas antivirus."
+      },
+      {
+        "id": "q21",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "digital-signature",
+          "hash",
+          "authentication",
+          "integrity"
+        ],
+        "difficulty": "easy",
+        "stem": "Apa perbedaan tanda tangan digital (*digital signature*) dengan fungsi hash?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tanda tangan digital mendukung integritas data, hash tidak mendukung integritas data"
+          },
+          {
+            "id": "b",
+            "text": "Tanda tangan digital tidak mendukung integritas data, hash mendukung integritas data"
+          },
+          {
+            "id": "c",
+            "text": "Tanda tangan digital tidak mendukung keaslian sumber data, hash mendukung keaslian sumber data"
+          },
+          {
+            "id": "d",
+            "text": "Tanda tangan digital mendukung keaslian sumber data, hash tidak mendukung keaslian sumber data"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Fungsi hash kriptografi ($H(m)$) tidak menggunakan kunci rahasia sehingga siapa pun dapat menghasilkan nilai hash dari pesan palsu; oleh karena itu hash sendiri **tidak** mendukung keaslian sumber data (*origin authentication*). Sebaliknya, **tanda tangan digital** menandatangani hash pesan menggunakan **kunci privat** pengirim ($K_A^-(H(m))$), sehingga mendukung integritas data sekaligus **keaslian sumber data (*authentication* & *non-repudiation*)**."
+      },
+      {
+        "id": "q22",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "sniffing",
+          "wireshark",
+          "confidentiality",
+          "eavesdropping"
+        ],
+        "difficulty": "easy",
+        "stem": "Melakukan *network sniffing* menggunakan aplikasi *Wireshark* termasuk kategori serangan:",
+        "options": [
+          {
+            "id": "a",
+            "text": "Confidentiality"
+          },
+          {
+            "id": "b",
+            "text": "Authentication"
+          },
+          {
+            "id": "c",
+            "text": "Availability"
+          },
+          {
+            "id": "d",
+            "text": "Integrity"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "*Network sniffing* (penyadapan paket jaringan secara pasif menggunakan Wireshark) memungkinkan penyerang mengintip isi paket yang dikirimkan tanpa enkripsi. Tindakan penyadapan ini melanggar aspek keamanan **Confidentiality** (kerahasiaan informasi)."
+      }
+    ]
+  },
+  {
+    "id": "jarkom-uas-2022-2023-genap",
+    "course": "JARKOMDAT",
+    "section": "latihan-uas",
+    "title": "UAS Tahun Ajaran 2022/2023 Genap",
+    "description": "Ujian Akhir Semester (UAS) resmi Jaringan Komunikasi Data (JARKOMDAT) Fasilkom UI Semester Genap 2022/2023 (9 Juni 2023). Berisi 21 soal berbahasa Inggris (100 poin, durasi 100 menit): 13 pilihan ganda, 2 Benar/Salah, dan 6 soal isian terstruktur mencakup Routing Control Plane, Distance Vector & Link-State, OSPF, BGP, SDN, Multiple Access (ALOHA/CSMA/Polling/Token Passing), Network Security & PKI, CRC, OSPF Link Cost & Dijkstra, ARP & Switch Forwarding Tables, serta Hop-by-Hop Ethernet/IP Encapsulation.",
+    "suggestedMinutes": 100,
+    "topics": [
+      "Routing Control Plane",
+      "Link-State & OSPF",
+      "Distance Vector",
+      "BGP",
+      "SDN Control Plane",
+      "Multiple Access Protocols",
+      "Network Security & PKI",
+      "Cyclic Redundancy Check (CRC)",
+      "Dijkstra Algorithm",
+      "ARP & Self-Learning Switches",
+      "Ethernet & IP Encapsulation"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": false,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Routing Control Plane",
+        "tags": [
+          "static-routing",
+          "dynamic-routing",
+          "control-plane"
+        ],
+        "difficulty": "easy",
+        "stem": "The advantage of static routing compared to dynamic routing is?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Static routing requires less memory to store the routing path information"
+          },
+          {
+            "id": "b",
+            "text": "Static routing can be adjusted according to environmental changes"
+          },
+          {
+            "id": "c",
+            "text": "Static routing use manual configuration to determine the routing path"
+          },
+          {
+            "id": "d",
+            "text": "Static routing is relatively fast since the routing path is preliminarily defined"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Static routes are pre-configured in advance by the network administrator, so routers do not spend CPU cycles or bandwidth running routing protocols and converging before forwarding packets — making route lookup/execution relatively fast. Option (b) is false because adapting automatically to topology changes is a property of dynamic routing, and option (c) describes a disadvantage/limitation (manual maintenance overhead) rather than an advantage."
+      },
+      {
+        "id": "q2",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Link-State Routing",
+        "tags": [
+          "link-state",
+          "global-routing",
+          "dijkstra"
+        ],
+        "difficulty": "easy",
+        "stem": "Link state routing algorithm is classified into global routing algorithm, because:",
+        "options": [
+          {
+            "id": "a",
+            "text": "It uses Dijkstra Algorithm to determine the shortest path"
+          },
+          {
+            "id": "b",
+            "text": "It uses complete network topology information to determine the routing path"
+          },
+          {
+            "id": "c",
+            "text": "It sends a broadcast message to advertise link state information"
+          },
+          {
+            "id": "d",
+            "text": "It receives link state information from all of the direct neighbors"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "By definition (Kurose & Ross, Ch. 5), a **global routing algorithm** computes the least-cost path between a source and destination using **complete, global knowledge** about the entire network topology and all link costs. Link-state routing obtains this complete topology map (via link-state broadcast) and then runs Dijkstra's algorithm on the full graph."
+      },
+      {
+        "id": "q3",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Distance Vector Routing",
+        "tags": [
+          "distance-vector",
+          "bellman-ford",
+          "convergence"
+        ],
+        "difficulty": "medium",
+        "stem": "When the network environmental change happens very frequently and quickly, distance vector (DV) algorithm may not perform very well, the reason is?",
+        "options": [
+          {
+            "id": "a",
+            "text": "DV algorithm may experience count-to-infinity problem"
+          },
+          {
+            "id": "b",
+            "text": "DV algorithm only uses information from the direct neighbors"
+          },
+          {
+            "id": "c",
+            "text": "Information used to calculate routing path at time t is actually sent at time t-n"
+          },
+          {
+            "id": "d",
+            "text": "Bellman Ford equation used by DV algorithm cannot compute the path correctly"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Distance Vector (DV) is an iterative, asynchronous, distributed algorithm where updates propagate hop-by-hop across neighbors. Because of message propagation and iterative exchange delays, the distance vector information used by a router to compute paths at time $t$ actually reflects link states from an earlier time $t - n$. When the network environment changes very rapidly, routers continuously recalculate routes using stale information before convergence can complete. (Note: count-to-infinity specifically arises when a link cost increases or fails, rather than being the general cause for poor performance under frequent rapid changes.)"
+      },
+      {
+        "id": "q4",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "OSPF",
+        "tags": [
+          "ospf",
+          "hierarchical-ospf",
+          "autonomous-system"
+        ],
+        "difficulty": "easy",
+        "stem": "In hierarchical OSPF, the router that has a role to connect to another autonomous system (AS) is?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Backbone routers"
+          },
+          {
+            "id": "b",
+            "text": "Local routers"
+          },
+          {
+            "id": "c",
+            "text": "Boundary routers"
+          },
+          {
+            "id": "d",
+            "text": "Area border routers"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "In hierarchical OSPF (Kurose & Ross, Ch. 5), **Boundary routers** (ASBR — Autonomous System Boundary Routers) sit in the backbone area and connect the OSPF AS to other Autonomous Systems. By contrast, Area Border Routers (ABRs) connect non-backbone areas to the backbone area, Backbone routers run OSPF within the backbone, and Local/Internal routers operate solely within a single area."
+      },
+      {
+        "id": "q5",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "BGP",
+        "tags": [
+          "bgp",
+          "as-path",
+          "inter-as-routing"
+        ],
+        "difficulty": "easy",
+        "stem": "What is the most purpose of AS-PATH attribute in Border Gateway Protocol (BGP)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Inform the shortest path to reach the destination router"
+          },
+          {
+            "id": "b",
+            "text": "List all ASes through which prefix advertisement has passed"
+          },
+          {
+            "id": "c",
+            "text": "List all possible ASes to reach the destination"
+          },
+          {
+            "id": "d",
+            "text": "List all routers within each ASes that have been passed by the prefix advertisement"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "The BGP `AS-PATH` attribute records the ordered sequence of **Autonomous Systems (ASes)** through which a prefix advertisement has passed. Routers use `AS-PATH` both for loop detection (rejecting advertisements that already contain their own AS number) and for route selection (preferring shorter AS paths when local preferences are equal). It lists AS numbers, NOT individual routers inside each AS."
+      },
+      {
+        "id": "q6",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "SDN Control Plane",
+        "tags": [
+          "sdn",
+          "controller",
+          "state-management"
+        ],
+        "difficulty": "medium",
+        "stem": "The network-wide state management of the SDN controller stores the following information, EXCEPT?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Network graph"
+          },
+          {
+            "id": "b",
+            "text": "Host Info"
+          },
+          {
+            "id": "c",
+            "text": "Link state info"
+          },
+          {
+            "id": "d",
+            "text": "Flow Tables"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "In the Kurose & Ross SDN Controller architecture (Ch. 5), the **Network-wide state management layer** maintains distributed state databases for **Link-state info**, **Host info**, **Switch info**, and **Flow tables**. The **Network graph** (along with REST API and Intent abstractions) belongs to the **Interface to network-control applications** (northbound API layer) built on top of state management, rather than being stored directly as a raw state-management table."
+      },
+      {
+        "id": "q7",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Multiple Access Protocols",
+        "tags": [
+          "mac",
+          "channel-partitioning",
+          "csma"
+        ],
+        "difficulty": "easy",
+        "stem": "The following MAC protocol belongs to the channel partitioning scheme, EXCEPT?",
+        "options": [
+          {
+            "id": "a",
+            "text": "FDMA"
+          },
+          {
+            "id": "b",
+            "text": "CDMA"
+          },
+          {
+            "id": "c",
+            "text": "TDMA"
+          },
+          {
+            "id": "d",
+            "text": "CSMA"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "MAC protocols are grouped into three broad classes: **Channel Partitioning** (TDMA, FDMA, CDMA), **Random Access** (ALOHA, Slotted ALOHA, CSMA, CSMA/CD, CSMA/CA), and **Taking Turns** (Polling, Token Passing). Therefore, **CSMA** is a random access protocol, NOT a channel partitioning scheme."
+      },
+      {
+        "id": "q8",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Multiple Access Protocols",
+        "tags": [
+          "slotted-aloha",
+          "random-access",
+          "mac"
+        ],
+        "difficulty": "medium",
+        "stem": "The following statement is NOT the disadvantages of using Slotted Aloha.",
+        "options": [
+          {
+            "id": "a",
+            "text": "It may waste some resources particularly when the data to be transmitted is very small"
+          },
+          {
+            "id": "b",
+            "text": "Nodes may be able to detect collision in less than time to transmit packet"
+          },
+          {
+            "id": "c",
+            "text": "It requires time synchronization which introduces complexity"
+          },
+          {
+            "id": "d",
+            "text": "It may introduce many collisions because nodes will transmit at the beginning of the slot"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Restricting transmissions to the beginning of synchronized time slots is actually the key **advantage** of Slotted ALOHA over Pure ALOHA — it halves the vulnerable collision window and doubles maximum channel efficiency from $1/(2e) \\approx 18\\%$ to $1/e \\approx 37\\%$. Meanwhile, options (a), (b), and (c) correspond directly to the Kurose & Ross Slotted ALOHA **Cons**: idle/wasted slots, nodes may be able to detect collision in less than a full packet transmission time (yet still waste the rest of the slot), and clock synchronization overhead."
+      },
+      {
+        "id": "q9",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Wireless & CSMA",
+        "tags": [
+          "csma-cd",
+          "wireless",
+          "full-duplex"
+        ],
+        "difficulty": "easy",
+        "stem": "Why the CSMA/CD is almost impossible be implemented in wireless network technology?",
+        "options": [
+          {
+            "id": "a",
+            "text": "CSMA/CD needs a controller to work"
+          },
+          {
+            "id": "b",
+            "text": "CSMA/CD is very complex"
+          },
+          {
+            "id": "c",
+            "text": "CSMA/CD requires full-duplex support"
+          },
+          {
+            "id": "d",
+            "text": "CSMA/CD needs high computing and memory resource"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "CSMA/CD (Collision Detection) requires a transceiver to **transmit and listen simultaneously** (full-duplex operation on the medium) to detect collisions while sending. In wireless networks, a node's own transmitted radio signal is orders of magnitude stronger than any weak received signal at its antenna (making simultaneous send-and-receive/collision detection impractical), in addition to the hidden terminal problem."
+      },
+      {
+        "id": "q10",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Wireless & CSMA",
+        "tags": [
+          "csma-ca",
+          "wifi",
+          "802.11"
+        ],
+        "difficulty": "easy",
+        "stem": "CSMA/CA is used as the medium access scheme for Wi-Fi. How the collision avoidance (CA) is implemented in this case?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Drop the packet upon detecting the medium is busy"
+          },
+          {
+            "id": "b",
+            "text": "Request the higher layer to resend the packet later upon detecting the medium is busy"
+          },
+          {
+            "id": "c",
+            "text": "Buffer packet at the higher layer (L3) to be resent later"
+          },
+          {
+            "id": "d",
+            "text": "Postpone sending the packet upon detecting the medium is busy"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "In IEEE 802.11 Wi-Fi CSMA/CA, a station first senses the channel before transmitting. If the medium is sensed busy, the station **defers (postpones)** transmission and chooses a random backoff counter (counted down only while the channel is sensed idle after DIFS) to avoid colliding with other waiting stations once the channel frees up."
+      },
+      {
+        "id": "q11",
+        "type": "true_false",
+        "points": 2,
+        "topic": "Multiple Access Protocols",
+        "tags": [
+          "polling",
+          "token-passing",
+          "taking-turns"
+        ],
+        "difficulty": "easy",
+        "stem": "The difference between polling and token passing medium access scheme is that in the polling mechanism master node shall give access to each node sequentially. But, in the token passing mechanism, each node can be assigned a token to access the medium randomly.",
+        "correctAnswer": false,
+        "referenceReason": "False. In token passing (e.g., Token Ring / IEEE 802.5), the control token is NOT assigned randomly; it is passed sequentially from one node to the next in a fixed logical order. Both polling and token passing are taking-turns protocols that coordinate channel access in a deterministic sequential order (the difference is centralized control via a master node in polling vs. decentralized peer-to-peer token passing without a master node).",
+        "explanation": "Both polling and token passing belong to the **taking-turns** MAC category and grant channel access **sequentially**, not randomly. In polling, a centralized master node invites slave nodes in turn; in token passing, a special control frame (token) circulates sequentially from node to node in a fixed order without a central master."
+      },
+      {
+        "id": "q12",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "security-properties",
+          "integrity",
+          "cia"
+        ],
+        "difficulty": "easy",
+        "stem": "Alice sends a message to Bob. Alice wants that no one EXCEPT Alice and Bob will be able to alter the message unnoticeably. The security property that shall be guaranteed is?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Authentication"
+          },
+          {
+            "id": "b",
+            "text": "Confidentiality"
+          },
+          {
+            "id": "c",
+            "text": "Non-repudiation"
+          },
+          {
+            "id": "d",
+            "text": "Integrity"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "**Message Integrity** ensures that the content of a message is not altered in transit without detection. Confidentiality prevents unauthorized reading, Authentication verifies sender/receiver identity, and Non-repudiation prevents a sender from later denying having sent a message."
+      },
+      {
+        "id": "q13",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "pki",
+          "certificate-authority",
+          "digital-certificate"
+        ],
+        "difficulty": "medium",
+        "stem": "Despite public key can be known to anyone, a public key crypto-system requires additional public key infrastructure (PKI) to ensure its security. How does the PKI ensure the security of the public key crypto-system?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Certificate Authority (CA) signs only the public key (e.g., public key of the server) to make a digital certificate. Then, every time the public key is used, it shall be verified using CA's public key"
+          },
+          {
+            "id": "b",
+            "text": "Certificate Authority (CA) must sign the public key of two parties that want to communicate with each other (e.g., client and server) to make a digital certificate. Then, these two parties shall exchange the certificate and verify them using CA's public key before they can communicate"
+          },
+          {
+            "id": "c",
+            "text": "Certificate Authority (CA) signs the public and private keys to make a digital certificate. Then, every time the public and private keys are used, they shall be verified using CA's public key"
+          },
+          {
+            "id": "d",
+            "text": "The parties that want to communicate (e.g., client and server) use the digital certificate of the Central Authority (CA) to generate a pre-shared key for communication"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "A **Certificate Authority (CA)** binds an entity's identity to its **public key** by digitally signing that binding (using the CA's own private key) to produce a digital certificate. Any party that receives the entity's certificate verifies the CA's signature using the trusted **CA's public key**, preventing man-in-the-middle public-key substitution attacks. Private keys are NEVER shared with or signed by the CA (ruling out c), and mutual certificates are not mandatory for standard one-way server authentication like HTTPS/TLS (ruling out b)."
+      },
+      {
+        "id": "q14",
+        "type": "multiple_choice",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "message-digest",
+          "mac",
+          "hmac",
+          "cryptographic-hash"
+        ],
+        "difficulty": "easy",
+        "stem": "What is the difference between message digest (MD) and message authentication code (MAC)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "MD usually shorter output than MAC"
+          },
+          {
+            "id": "b",
+            "text": "MAC technique uses a more complex algorithm to produce output so that MAC is harder to be broken"
+          },
+          {
+            "id": "c",
+            "text": "MD is generated using symmetric key cryptography, on the other hand MAC is generated using public key cryptography"
+          },
+          {
+            "id": "d",
+            "text": "MD is simply a hash of the message and takes only the message as input, on the other hand MAC takes both the message and secret key as input"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "A **Message Digest (MD)** is computed by a keyless cryptographic hash function $H(m)$ taking **only the message** $m$ as input, so anyone can recompute it. A **Message Authentication Code (MAC)** (such as HMAC) computes $H(m \\parallel s)$ using **both the message and a shared secret key** $s$, thereby guaranteeing both message integrity and origin authentication."
+      },
+      {
+        "id": "q15",
+        "type": "true_false",
+        "points": 2,
+        "topic": "Network Security",
+        "tags": [
+          "firewall",
+          "stateful-packet-filtering",
+          "stateless-packet-filtering"
+        ],
+        "difficulty": "easy",
+        "stem": "Stateful packet filtering can observe the application content of the packet (TCP packet payload), so that it is more powerful than stateless packet filtering",
+        "correctAnswer": false,
+        "referenceReason": "False. Stateful packet filtering tracks the state of ongoing transport-layer connections (e.g., TCP SYN, ESTABLISHED, FIN states in a connection state table) using L3/L4 headers rather than inspecting application-layer payloads. Observing application-level content/data is the role of an Application Gateway (proxy firewall) or Deep Packet Inspection (DPI), not stateful packet filtering.",
+        "explanation": "Stateful packet filters improve upon stateless packet filters by maintaining a **connection tracking table** for TCP/UDP sessions (inspecting IP addresses, ports, and TCP flags such as SYN/ACK/FIN) — they do **not** inspect the application-layer payload. Inspection of application-level data requires an **Application Gateway** (proxy firewall) or an IDS/IPS with Deep Packet Inspection."
+      },
+      {
+        "id": "q16",
+        "type": "fill_in_group",
+        "points": 10,
+        "topic": "Cyclic Redundancy Check (CRC)",
+        "tags": [
+          "crc",
+          "error-detection",
+          "link-layer",
+          "modulo-2"
+        ],
+        "difficulty": "medium",
+        "stem": "Consider the Cyclic Redundancy Check (CRC) algorithm discussed in the class. Suppose that the 6-bit generator ($G$) is `110101`, that the data payload in HEX ($D$) is `'0xA5 0x2F'` and that $r = 5$.",
+        "template": "1. Write the binary representation of the given data payload $D$ (16 bits): {{d_bin}}\n\n2. What are the CRC bits ($R$) associated with the data payload $D$ ($r = 5$ bits, include leading zeros)? {{r_crc}}\n\n3. Write the final transmitted value when data $D$ is sent along with its CRC value (21 bits): {{tx_bits}}",
+        "blanks": [
+          {
+            "id": "d_bin",
+            "inputType": "text",
+            "answer": "1010010100101111",
+            "weight": 1
+          },
+          {
+            "id": "r_crc",
+            "inputType": "text",
+            "answer": "00001",
+            "weight": 1
+          },
+          {
+            "id": "tx_bits",
+            "inputType": "text",
+            "answer": "101001010010111100001",
+            "weight": 1
+          }
+        ],
+        "explanation": "Convert each hexadecimal nibble of `0xA5 0x2F` into 4 binary bits to obtain the 16-bit payload $D = 1010010100101111$. Append $r = 5$ zero bits to form $D \\cdot 2^5 = 101001010010111100000$ (21 bits), then perform modulo-2 (XOR) polynomial division by $G = 110101$. The 5-bit remainder is $R = 00001$ (leading zeros MUST be kept so $R$ has exact width $r = 5$ bits!), giving the 21-bit transmitted frame $D \\parallel R = 101001010010111100001$.",
+        "workedSteps": [
+          "Convert HEX to binary (4 bits per hex digit): 0xA = 1010, 0x5 = 0101, 0x2 = 0010, 0xF = 1111 → D = 1010010100101111 (16 bits).",
+          "Shift D left by r = 5 bits (append five 0s): D · 2^5 = 101001010010111100000 (21 bits).",
+          "Perform modulo-2 (XOR) long division by G = 110101:",
+          "• Align G at bit 20: 101001010010111100000 XOR (110101 << 15) = 011100010010111100000",
+          "• Align G at bit 19: 011100010010111100000 XOR (110101 << 14) = 000110110010111100000",
+          "• Align G at bit 17: 000110110010111100000 XOR (110101 << 12) = 000000011010111100000",
+          "• Align G at bit 13: 000000011010111100000 XOR (110101 << 8)  = 000000000000011100000",
+          "• Align G at bit 7:  000000000000011100000 XOR (110101 << 2)  = 000000000000000110100",
+          "• Align G at bit 5:  000000000000000110100 XOR (110101 << 0)  = 000000000000000000001",
+          "Take the final r = 5 bits as the CRC remainder: R = 00001.",
+          "Append R to D to form the 21-bit transmitted codeword: 101001010010111100001 (verification: 101001010010111100001 mod2 110101 = 00000)."
+        ]
+      },
+      {
+        "id": "q17",
+        "type": "fill_in_group",
+        "points": 5,
+        "topic": "OSPF Link Cost",
+        "tags": [
+          "ospf",
+          "link-cost",
+          "bandwidth",
+          "routing"
+        ],
+        "difficulty": "easy",
+        "stem": "This problem will be used for question no. 17 - 19.\n\nGiven the network topology with several routers (`A` ~ `J`) and corresponding connecting links with each other as shown in the Figure below. The associated bandwidth (link speed) for each link is also given in the Figure below.\n\nIf we have to find the route from one node to another node within the network using the OSPF algorithm with update function $D(v) = \\min(D(v),\\ D(w) + c_{w,v})$ and given the mapping from link speed and cost as in the table below:\n\n| Link Speed | Cost Reference |\n| --- | --- |\n| 800 Gbps | 1 |\n| 200 Gbps | 1 |\n| 40 Gbps | 5 |\n| 25 Gbps | 8 |\n| 10 Gbps | 20 |\n| 5 Gbps | 40 |\n| 1 Gbps | 200 |\n| 100 Mbps | 2000 |\n| 10 Mbps | 20000 |\n\nAccording to the topology and table above, assign the appropriate cost value for each link in the figure and fill in the blank in the table.\n\n*Note: Be careful with your answer, the answer of this question shall be used to answer the following questions!*",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas22g2-q17-ospf-topo.png",
+            "alt": "Network topology of routers A through J with link speeds from 100 Mbps to 800 Gbps",
+            "caption": "Network topology (Routers A–J) and associated link bandwidths for Q17–Q19"
+          }
+        ],
+        "template": "| Router | A | B | C | D | E | F | G | H | I | J |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **A** | — | — | {{c_ac}} | {{c_ad}} | — | {{c_af}} | — | — | — | — |\n| **B** | — | — | {{c_bc}} | — | {{c_be}} | — | {{c_bg}} | — | — | — |\n| **C** | {{c_ca}} | {{c_cb}} | — | — | — | {{c_cf}} | — | — | — | — |\n| **D** | {{c_da}} | — | — | — | — | {{c_df}} | — | {{c_dh}} | {{c_di}} | — |\n| **E** | — | {{c_eb}} | — | — | — | {{c_ef}} | {{c_eg}} | — | — | — |\n| **F** | {{c_fa}} | — | {{c_fc}} | {{c_fd}} | {{c_fe}} | — | — | — | {{c_fi}} | — |\n| **G** | — | {{c_gb}} | — | — | {{c_ge}} | — | — | — | {{c_gi}} | {{c_gj}} |\n| **H** | — | — | — | {{c_hd}} | — | — | — | — | — | {{c_hj}} |\n| **I** | — | — | — | {{c_id}} | — | {{c_if}} | {{c_ig}} | — | — | {{c_ij}} |\n| **J** | — | — | — | — | — | — | {{c_jg}} | {{c_jh}} | {{c_ji}} | — |",
+        "blanks": [
+          {
+            "id": "c_ac",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ad",
+            "inputType": "number",
+            "answer": 8,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_af",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_bc",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_be",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_bg",
+            "inputType": "number",
+            "answer": 20,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ca",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_cb",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_cf",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_da",
+            "inputType": "number",
+            "answer": 8,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_df",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_dh",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_di",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_eb",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ef",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_eg",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_fa",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_fc",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_fd",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_fe",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_fi",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_gb",
+            "inputType": "number",
+            "answer": 20,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ge",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_gi",
+            "inputType": "number",
+            "answer": 2000,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_gj",
+            "inputType": "number",
+            "answer": 200,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_hd",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_hj",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_id",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_if",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ig",
+            "inputType": "number",
+            "answer": 2000,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ij",
+            "inputType": "number",
+            "answer": 200,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_jg",
+            "inputType": "number",
+            "answer": 200,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_jh",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_ji",
+            "inputType": "number",
+            "answer": 200,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Each undirected link's OSPF cost follows the given reference table, which uses Reference Bandwidth = 200 Gbps with a minimum cost floor of 1: $\\text{Cost} = \\max(1,\\ \\lfloor 200\\text{ Gbps} / \\text{Link Speed} \\rfloor)$. Because the network links are bidirectional with equal speed in both directions, the resulting 10×10 adjacency cost matrix is symmetric across all 17 edges (34 filled cells).",
+        "workedSteps": [
+          "Verify the OSPF cost mapping (Reference Bandwidth = 200 Gbps, minimum cost = 1): 800 Gbps → 1, 200 Gbps → 1, 40 Gbps → 5, 25 Gbps → 8, 10 Gbps → 20, 5 Gbps → 40, 1 Gbps → 200, 100 Mbps → 2000.",
+          "Map all 17 undirected edges from the topology diagram:",
+          "• Cost 1 (800 Gbps / 200 Gbps): (A,C)=1, (C,F)=1, (C,B)=1, (B,E)=1, (F,I)=1.",
+          "• Cost 5 (40 Gbps): (A,F)=5, (F,D)=5, (F,E)=5, (D,H)=5, (D,I)=5.",
+          "• Cost 8 (25 Gbps): (A,D)=8.",
+          "• Cost 20 (10 Gbps): (B,G)=20.",
+          "• Cost 40 (5 Gbps): (E,G)=40, (H,J)=40.",
+          "• Cost 200 (1 Gbps): (I,J)=200, (J,G)=200.",
+          "• Cost 2000 (100 Mbps): (I,G)=2000.",
+          "Fill both (u,v) and (v,u) symmetrically in the 10×10 matrix (34 total cells)."
+        ]
+      },
+      {
+        "id": "q18",
+        "type": "fill_in_group",
+        "points": 15,
+        "topic": "Dijkstra Algorithm",
+        "tags": [
+          "dijkstra",
+          "ospf",
+          "link-state",
+          "shortest-path"
+        ],
+        "difficulty": "hard",
+        "stem": "Based on the given network topology and the assigned cost from question no. 17, complete each step of the Dijkstra Algorithm to find a routing path from router **F** to any other routers in the network.\n\n- Column `N'` shall be filled out with the list of routers selected according to Dijkstra algorithm, example format: `A`, `AB`, `ABC`, `ABCD`, etc.\n- Column `D(x),p(x)` shall be filled out with the value of minimum total cost and the previous router to reach `x` with comma `,` (without whitespace), example format: `100,A`, `40,B`, `80,C`, etc. If there is no link you can mark `inf` to represent infinity.\n- **Tie-breaking rule:** When multiple unsettled routers share the same minimum cost (e.g., `C` and `I` at cost `1`, or `A` and `B` at cost `2`), select in **alphabetical order**.\n\n**Link Speed → Cost Reference (from Q17):**\n\n| Link Speed | Cost Reference |\n| --- | --- |\n| 800 Gbps | 1 |\n| 200 Gbps | 1 |\n| 40 Gbps | 5 |\n| 25 Gbps | 8 |\n| 10 Gbps | 20 |\n| 5 Gbps | 40 |\n| 1 Gbps | 200 |\n| 100 Mbps | 2000 |\n| 10 Mbps | 20000 |",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas22g2-q17-ospf-topo.png",
+            "alt": "Network topology of routers A through J with link speeds from 100 Mbps to 800 Gbps",
+            "caption": "Network topology (Routers A–J) and associated link bandwidths for Q17–Q19"
+          }
+        ],
+        "template": "| Step | N' | D(A),p(A) | D(B),p(B) | D(C),p(C) | D(D),p(D) | D(E),p(E) | D(G),p(G) | D(H),p(H) | D(I),p(I) | D(J),p(J) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | {{s0_n}} | {{s0_a}} | {{s0_b}} | {{s0_c}} | {{s0_d}} | {{s0_e}} | {{s0_g}} | {{s0_h}} | {{s0_i}} | {{s0_j}} |\n| 1 | {{s1_n}} | {{s1_a}} | {{s1_b}} | — | {{s1_d}} | {{s1_e}} | {{s1_g}} | {{s1_h}} | {{s1_i}} | {{s1_j}} |\n| 2 | {{s2_n}} | {{s2_a}} | {{s2_b}} | — | {{s2_d}} | {{s2_e}} | {{s2_g}} | {{s2_h}} | — | {{s2_j}} |\n| 3 | {{s3_n}} | — | {{s3_b}} | — | {{s3_d}} | {{s3_e}} | {{s3_g}} | {{s3_h}} | — | {{s3_j}} |\n| 4 | {{s4_n}} | — | — | — | {{s4_d}} | {{s4_e}} | {{s4_g}} | {{s4_h}} | — | {{s4_j}} |\n| 5 | {{s5_n}} | — | — | — | {{s5_d}} | — | {{s5_g}} | {{s5_h}} | — | {{s5_j}} |\n| 6 | {{s6_n}} | — | — | — | — | — | {{s6_g}} | {{s6_h}} | — | {{s6_j}} |\n| 7 | {{s7_n}} | — | — | — | — | — | {{s7_g}} | — | — | {{s7_j}} |\n| 8 | {{s8_n}} | — | — | — | — | — | — | — | — | {{s8_j}} |",
+        "blanks": [
+          {
+            "id": "s0_n",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          },
+          {
+            "id": "s0_a",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s0_b",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s0_c",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "s0_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s0_e",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s0_g",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s0_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s0_i",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "s0_j",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s1_n",
+            "inputType": "text",
+            "answer": "FC",
+            "weight": 1
+          },
+          {
+            "id": "s1_a",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "s1_b",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "s1_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s1_e",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s1_g",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s1_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s1_i",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "s1_j",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s2_n",
+            "inputType": "text",
+            "answer": "FCI",
+            "weight": 1
+          },
+          {
+            "id": "s2_a",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "s2_b",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "s2_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s2_e",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s2_g",
+            "inputType": "text",
+            "answer": "2001,I",
+            "weight": 1
+          },
+          {
+            "id": "s2_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s2_j",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "s3_n",
+            "inputType": "text",
+            "answer": "FCIA",
+            "weight": 1
+          },
+          {
+            "id": "s3_b",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "s3_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s3_e",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s3_g",
+            "inputType": "text",
+            "answer": "2001,I",
+            "weight": 1
+          },
+          {
+            "id": "s3_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s3_j",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "s4_n",
+            "inputType": "text",
+            "answer": "FCIAB",
+            "weight": 1
+          },
+          {
+            "id": "s4_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s4_e",
+            "inputType": "text",
+            "answer": "3,B",
+            "weight": 1
+          },
+          {
+            "id": "s4_g",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "s4_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s4_j",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "s5_n",
+            "inputType": "text",
+            "answer": "FCIABE",
+            "weight": 1
+          },
+          {
+            "id": "s5_d",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "s5_g",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "s5_h",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "s5_j",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "s6_n",
+            "inputType": "text",
+            "answer": "FCIABED",
+            "weight": 1
+          },
+          {
+            "id": "s6_g",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "s6_h",
+            "inputType": "text",
+            "answer": "10,D",
+            "weight": 1
+          },
+          {
+            "id": "s6_j",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "s7_n",
+            "inputType": "text",
+            "answer": "FCIABEDH",
+            "weight": 1
+          },
+          {
+            "id": "s7_g",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "s7_j",
+            "inputType": "text",
+            "answer": "50,H",
+            "weight": 1
+          },
+          {
+            "id": "s8_n",
+            "inputType": "text",
+            "answer": "FCIABEDHG",
+            "weight": 1
+          },
+          {
+            "id": "s8_j",
+            "inputType": "text",
+            "answer": "50,H",
+            "weight": 1
+          }
+        ],
+        "explanation": "Running Dijkstra's algorithm starting at router `F` with alphabetical tie-breaking settles nodes in the order `F → C → I → A → B → E → D → H → G → J`. Key relaxations: adding `C` drops `A` from `5,F` to `2,C` and discovers `B = 2,C`; adding `I` discovers `G = 2001,I` and `J = 201,I` (while `D` stays `5,F` since $1 + 5 = 6 > 5$); adding `B` improves `E` to `3,B` and dramatically improves `G` from `2001,I` to `22,B`; adding `D` discovers `H = 10,D`; and adding `H` improves `J` from `201,I` to `50,H`.",
+        "workedSteps": [
+          "Step 0: N' = F; unsettled estimates: A=5,F, B=inf, C=1,F, D=5,F, E=5,F, G=inf, H=inf, I=1,F, J=inf. Minimum is C (cost 1 via F).",
+          "Step 1: N' = FC; unsettled estimates: A=2,C, B=2,C, D=5,F, E=5,F, G=inf, H=inf, I=1,F, J=inf. Minimum is I (cost 1 via F).",
+          "Step 2: N' = FCI; unsettled estimates: A=2,C, B=2,C, D=5,F, E=5,F, G=2001,I, H=inf, J=201,I. Minimum is A (cost 2 via C).",
+          "Step 3: N' = FCIA; unsettled estimates: B=2,C, D=5,F, E=5,F, G=2001,I, H=inf, J=201,I. Minimum is B (cost 2 via C).",
+          "Step 4: N' = FCIAB; unsettled estimates: D=5,F, E=3,B, G=22,B, H=inf, J=201,I. Minimum is E (cost 3 via B).",
+          "Step 5: N' = FCIABE; unsettled estimates: D=5,F, G=22,B, H=inf, J=201,I. Minimum is D (cost 5 via F).",
+          "Step 6: N' = FCIABED; unsettled estimates: G=22,B, H=10,D, J=201,I. Minimum is H (cost 10 via D).",
+          "Step 7: N' = FCIABEDH; unsettled estimates: G=22,B, J=50,H. Minimum is G (cost 22 via B).",
+          "Step 8: N' = FCIABEDHG; remaining unsettled node is J = 50,H (path via G gives 22+200=222 > 50, so J stays 50,H)."
+        ]
+      },
+      {
+        "id": "q19",
+        "type": "fill_in_group",
+        "points": 5,
+        "topic": "Dijkstra Algorithm",
+        "tags": [
+          "dijkstra",
+          "shortest-path",
+          "forwarding-path",
+          "ospf"
+        ],
+        "difficulty": "easy",
+        "stem": "According to the link state algorithm result in question no. 18, write the path from **F** to **G** based on the result of the Dijkstra Algorithm above starting from `F` until `G`. For example if the path from `F` to `G` goes through `B`, `C`, `D`, and `E`, you should write `FBCDEG`, if the path from `F` to `G` goes through `H` and `I`, you should write `FHIG`.",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas22g2-q17-ospf-topo.png",
+            "alt": "Network topology of routers A through J with link speeds from 100 Mbps to 800 Gbps",
+            "caption": "Network topology (Routers A–J) and associated link bandwidths for Q17–Q19"
+          }
+        ],
+        "template": "Shortest path from `F` to `G`: {{path_fg}}",
+        "blanks": [
+          {
+            "id": "path_fg",
+            "inputType": "text",
+            "answer": "FCBG",
+            "weight": 1
+          }
+        ],
+        "explanation": "Backtracking the predecessor pointers $p(v)$ from Q18's final Dijkstra table: $p(G) = B$ (cost 22), $p(B) = C$ (cost 2), and $p(C) = F$ (cost 1). Reversing the sequence gives the least-cost path **`FCBG`** with total OSPF cost $c(F,C) + c(C,B) + c(B,G) = 1 + 1 + 20 = 22$.",
+        "workedSteps": [
+          "From Q18 final Dijkstra table, locate destination G: D(G) = 22 with predecessor p(G) = B.",
+          "Backtrack from B: D(B) = 2 with predecessor p(B) = C.",
+          "Backtrack from C: D(C) = 1 with predecessor p(C) = F (the source router).",
+          "Reverse the predecessor chain G ← B ← C ← F to get F → C → B → G, written as FCBG (total cost 1 + 1 + 20 = 22)."
+        ]
+      },
+      {
+        "id": "q20",
+        "type": "fill_in_group",
+        "points": 20,
+        "topic": "ARP & Self-Learning Switches",
+        "tags": [
+          "arp",
+          "switch-forwarding-table",
+          "self-learning",
+          "link-layer"
+        ],
+        "difficulty": "hard",
+        "stem": "This problem is for question no. 20 - 21.\n\nGiven the network topology as shown in the Figure below. The web server hosts a website which requires data stored in the database server so that every time the web server is accessed by a client through HTTP GET message, the web server will always access the DB server to request the data before the web server sends HTTP RESPONSE message to the client. Suppose that, initially the ARP table in all PCs, servers, and routers are empty, and all Switch tables are empty too. Then, the following transmissions happen in chronological order:\n\n- **PC1** sends a ping request to **PC3**\n- **PC4** sends a ping request to **PC1**\n- **PC2** sends an HTTP GET message to **Web Server** to access the web site\n\nAfter the last packet transmission, please fill in the **ARP tables** in each host and server, as well as the **Switch tables**, by completing the tables below. Note that the entry that is added earlier shall be placed at the top.\n\n*Format notes:* Write MAC addresses with hyphens as shown in the diagram (e.g., `F3-56-AA-3D-7A-B1`) and switch interfaces as `P1`, `P2`, or `P3`.",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas22g2-q20-arp-topo.png",
+            "alt": "Enterprise network topology with PC-1 to PC-4, Switches 1 to 5, Routers 1 to 3, Web Server, and DB Server showing IP and MAC addresses",
+            "caption": "Network topology with IP addresses, MAC addresses, and switch/router port labels for Q20–Q21"
+          }
+        ],
+        "template": "#### ARP Table on End Devices (PC and Server)\n| Device | IP Address | MAC Address |\n| --- | --- | --- |\n| **PC-1** | {{arp_pc1_ip}} | {{arp_pc1_mac}} |\n| **PC-2** | {{arp_pc2_ip}} | {{arp_pc2_mac}} |\n| **PC-3** | {{arp_pc3_ip}} | {{arp_pc3_mac}} |\n| **PC-4** | {{arp_pc4_ip}} | {{arp_pc4_mac}} |\n| **Web Server** | {{arp_web_ip}} | {{arp_web_mac}} |\n| **DB Server** | {{arp_db_ip}} | {{arp_db_mac}} |\n\n#### Forwarding Table on Switches *(earliest learned entry at the top)*\n\n##### Switch 1 (SW1)\n| Order | MAC Address | Interface |\n| --- | --- | --- |\n| #1 (earliest) | {{sw1_r1_mac}} | {{sw1_r1_port}} |\n| #2 | {{sw1_r2_mac}} | {{sw1_r2_port}} |\n| #3 | {{sw1_r3_mac}} | {{sw1_r3_port}} |\n\n##### Switch 2 (SW2)\n| Order | MAC Address | Interface |\n| --- | --- | --- |\n| #1 (earliest) | {{sw2_r1_mac}} | {{sw2_r1_port}} |\n| #2 | {{sw2_r2_mac}} | {{sw2_r2_port}} |\n\n##### Switch 3 (SW3)\n| Order | MAC Address | Interface |\n| --- | --- | --- |\n| #1 (earliest) | {{sw3_r1_mac}} | {{sw3_r1_port}} |\n| #2 | {{sw3_r2_mac}} | {{sw3_r2_port}} |\n\n##### Switch 4 (SW4)\n| Order | MAC Address | Interface |\n| --- | --- | --- |\n| #1 (earliest) | {{sw4_r1_mac}} | {{sw4_r1_port}} |\n| #2 | {{sw4_r2_mac}} | {{sw4_r2_port}} |\n\n##### Switch 5 (SW5)\n| Order | MAC Address | Interface |\n| --- | --- | --- |\n| #1 (earliest) | {{sw5_r1_mac}} | {{sw5_r1_port}} |\n| #2 | {{sw5_r2_mac}} | {{sw5_r2_port}} |",
+        "blanks": [
+          {
+            "id": "arp_pc1_ip",
+            "inputType": "text",
+            "answer": "192.168.1.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc1_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc2_ip",
+            "inputType": "text",
+            "answer": "192.168.1.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc2_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc3_ip",
+            "inputType": "text",
+            "answer": "192.168.2.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc3_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-71-2B-1C",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc4_ip",
+            "inputType": "text",
+            "answer": "192.168.3.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_pc4_mac",
+            "inputType": "text",
+            "answer": "8A-11-3C-C2-EA-F7",
+            "weight": 1
+          },
+          {
+            "id": "arp_web_ip",
+            "inputType": "text",
+            "answer": "192.168.4.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_web_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "arp_db_ip",
+            "inputType": "text",
+            "answer": "192.168.5.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_db_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-34-5C-2F",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r1_mac",
+            "inputType": "text",
+            "answer": "B1-44-AA-7F-E2-11",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r2_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r2_port",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r3_mac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw1_r3_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r1_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-71-2B-1C",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r1_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r2_mac",
+            "inputType": "text",
+            "answer": "2D-A1-A2-81-9E-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw2_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r1_mac",
+            "inputType": "text",
+            "answer": "BD-22-1C-36-A6-1F",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r1_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r2_mac",
+            "inputType": "text",
+            "answer": "8A-11-3C-C2-EA-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw3_r2_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r1_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r1_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r2_mac",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "sw4_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r1_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-34-5C-2F",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r1_port",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r2_mac",
+            "inputType": "text",
+            "answer": "31-6B-7A-88-11-BC",
+            "weight": 1
+          },
+          {
+            "id": "sw5_r2_port",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          }
+        ],
+        "explanation": "Every end device only communicates with destinations on *different* subnets in this scenario, so each end host/server only resolves and caches its own **default gateway** in its ARP table (1 entry per end device). Self-learning Layer-2 switches record `(Source MAC, Incoming Port)` the first time a frame enters from that sender — notice that on SW1 and SW3 the host initiates ARP first (so host MAC is row #1), whereas on SW2, SW4, and SW5 the router initiates ARP to locate the destination host/server first (so router MAC is row #1).",
+        "workedSteps": [
+          "Event 1 — PC-1 (192.168.1.2) pings PC-3 (192.168.2.2) [different subnet → send to gateway R1 P1 192.168.1.1]:",
+          "• PC-1 broadcasts ARP Request for 192.168.1.1 → SW1 learns #1 (B1-44-AA-7F-E2-11, P1). R1 replies → SW1 learns #2 (F3-56-AA-3D-7A-B1, P3); PC-1 ARP caches (192.168.1.1, F3-56-AA-3D-7A-B1).",
+          "• R1 routes ping out P2 (192.168.2.1) and broadcasts ARP Request for PC-3 (192.168.2.2) → SW2 learns #1 (F3-56-AA-71-2B-1C, P2); PC-3 ARP caches (192.168.2.1, F3-56-AA-71-2B-1C). PC-3 sends ARP Reply → SW2 learns #2 (2D-A1-A2-81-9E-2E, P1).",
+          "• Ping Echo Request reaches PC-3 and Echo Reply returns to PC-1 using cached ARP/switch entries.",
+          "Event 2 — PC-4 (192.168.3.2) pings PC-1 (192.168.1.2) [different subnet → send to gateway R2 P2 192.168.3.1]:",
+          "• PC-4 broadcasts ARP Request for 192.168.3.1 → SW3 learns #1 (BD-22-1C-36-A6-1F, P1). R2 replies → SW3 learns #2 (8A-11-3C-C2-EA-F7, P2); PC-4 ARP caches (192.168.3.1, 8A-11-3C-C2-EA-F7).",
+          "• R2 resolves R1 P3 (172.16.1.2) on the point-to-point R2–R1 link, R1 already knows PC-1's MAC from Event 1, and Echo Request/Reply completes.",
+          "Event 3 — PC-2 (192.168.1.3) sends HTTP GET to Web Server (192.168.4.2):",
+          "• PC-2 broadcasts ARP Request for gateway R1 P1 (192.168.1.1) → SW1 learns #3 (FF-2B-1C-33-AD-2E, P2). R1 replies → PC-2 ARP caches (192.168.1.1, F3-56-AA-3D-7A-B1).",
+          "• Packet travels R1 → R2 (cached) → R3 (R2 ARPs R3 P3 172.16.2.3). R3 broadcasts ARP Request out P1 (192.168.4.1) for Web Server (192.168.4.2) → SW4 learns #1 (22-1C-A3-78-1F-CB, P2); Web Server ARP caches (192.168.4.1, 22-1C-A3-78-1F-CB). Web Server replies → SW4 learns #2 (CD-2A-B3-F8-7F-AD, P1).",
+          "• Before sending HTTP Response, Web Server queries DB Server (192.168.5.2) via gateway R3 (already in Web Server's ARP cache). R3 broadcasts ARP Request out P2 (192.168.5.1) for DB Server (192.168.5.2) → SW5 learns #1 (22-1C-A3-34-5C-2F, P2); DB Server ARP caches (192.168.5.1, 22-1C-A3-34-5C-2F). DB Server replies → SW5 learns #2 (31-6B-7A-88-11-BC, P1).",
+          "• DB Server responds to Web Server, and Web Server sends the HTTP Response back to PC-2 via R3 → R2 → R1 (all entries already cached)."
+        ]
+      },
+      {
+        "id": "q21",
+        "type": "fill_in_group",
+        "points": 15,
+        "topic": "Ethernet & IP Encapsulation",
+        "tags": [
+          "ip-routing",
+          "mac-encapsulation",
+          "hop-by-hop",
+          "http"
+        ],
+        "difficulty": "medium",
+        "stem": "Based on the previous network topology and configuration (problem in question no. 20), answer the below question!\n\nWhen **PC2** accesses a web page from **Web Server**, an HTTP request message is sent from `PC2` to `Web Server`, and an HTTP response in the opposite direction. Complete the information about source and destination of IP Address and MAC Address during this communication process at various locations.\n\n*Format note:* Write MAC addresses with hyphens exactly as labeled on the topology diagram (e.g., `FF-2B-1C-33-AD-2E`).",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-uas22g2-q20-arp-topo.png",
+            "alt": "Enterprise network topology with PC-1 to PC-4, Switches 1 to 5, Routers 1 to 3, Web Server, and DB Server showing IP and MAC addresses",
+            "caption": "Network topology with IP addresses, MAC addresses, and switch/router port labels for Q20–Q21"
+          }
+        ],
+        "template": "#### HTTP Request (`PC-2` → `Web Server`)\n| HTTP Request | Source MAC Address | Source IP Address | Destination MAC Address | Destination IP Address |\n| --- | --- | --- | --- | --- |\n| **PC-2 to Router 1** | {{req1_smac}} | {{req1_sip}} | {{req1_dmac}} | {{req1_dip}} |\n| **Router 1 to Router 2** | {{req2_smac}} | {{req2_sip}} | {{req2_dmac}} | {{req2_dip}} |\n| **Router 2 to Router 3** | {{req3_smac}} | {{req3_sip}} | {{req3_dmac}} | {{req3_dip}} |\n| **Router 3 to Web Server** | {{req4_smac}} | {{req4_sip}} | {{req4_dmac}} | {{req4_dip}} |\n\n#### HTTP Response (`Web Server` → `PC-2`)\n| HTTP Response | Source MAC Address | Source IP Address | Destination MAC Address | Destination IP Address |\n| --- | --- | --- | --- | --- |\n| **Web Server to Router 3** | {{res1_smac}} | {{res1_sip}} | {{res1_dmac}} | {{res1_dip}} |\n| **Router 3 to Router 2** | {{res2_smac}} | {{res2_sip}} | {{res2_dmac}} | {{res2_dip}} |\n| **Router 2 to Router 1** | {{res3_smac}} | {{res3_sip}} | {{res3_dmac}} | {{res3_dip}} |\n| **Router 1 to PC-2** | {{res4_smac}} | {{res4_sip}} | {{res4_dmac}} | {{res4_dip}} |",
+        "blanks": [
+          {
+            "id": "req1_smac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "req1_sip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req1_dmac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "req1_dip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req2_smac",
+            "inputType": "text",
+            "answer": "F3-56-AA-48-9A-63",
+            "weight": 1
+          },
+          {
+            "id": "req2_sip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req2_dmac",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "req2_dip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req3_smac",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "req3_sip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req3_dmac",
+            "inputType": "text",
+            "answer": "22-1C-A3-27-8D-EF",
+            "weight": 1
+          },
+          {
+            "id": "req3_dip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req4_smac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "req4_sip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req4_dmac",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "req4_dip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res1_smac",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "res1_sip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res1_dmac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "res1_dip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res2_smac",
+            "inputType": "text",
+            "answer": "22-1C-A3-27-8D-EF",
+            "weight": 1
+          },
+          {
+            "id": "res2_sip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res2_dmac",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "res2_dip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res3_smac",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "res3_sip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res3_dmac",
+            "inputType": "text",
+            "answer": "F3-56-AA-48-9A-63",
+            "weight": 1
+          },
+          {
+            "id": "res3_dip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res4_smac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "res4_sip",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res4_dmac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "res4_dip",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          }
+        ],
+        "explanation": "Across every router hop (with no NAT), **IP addresses stay end-to-end invariant** while **Ethernet MAC addresses are rewritten at every single hop** to match the outgoing interface of the current sender and the incoming interface of the next hop. Thus, all 4 HTTP Request hops carry `Src IP = 192.168.1.3` (PC-2) and `Dst IP = 192.168.4.2` (Web Server), while all 4 HTTP Response hops carry `Src IP = 192.168.4.2` and `Dst IP = 192.168.1.3`. *(Note: On the official exam topology diagram, both Router 2 P1 `172.16.1.3` and Router 2 P3 `172.16.2.2` are labeled with the same MAC address `8A-11-3C-73-AA-21`, so both inter-router hops touching Router 2 use `8A-11-3C-73-AA-21`.)*",
+        "workedSteps": [
+          "Recall the Golden Rule of L2/L3 forwarding (without NAT): Source/Destination IP addresses remain unchanged end-to-end, whereas Source/Destination MAC addresses change on every hop (Layer-2 switches are transparent and do not alter MAC or IP addresses).",
+          "HTTP Request (Src IP = 192.168.1.3, Dst IP = 192.168.4.2 on all 4 hops):",
+          "• Hop 1 (PC-2 → Router 1 P1): Src MAC = FF-2B-1C-33-AD-2E (PC-2), Dst MAC = F3-56-AA-3D-7A-B1 (R1 P1).",
+          "• Hop 2 (Router 1 P3 → Router 2 P1): Src MAC = F3-56-AA-48-9A-63 (R1 P3), Dst MAC = 8A-11-3C-73-AA-21 (R2 P1).",
+          "• Hop 3 (Router 2 P3 → Router 3 P3): Src MAC = 8A-11-3C-73-AA-21 (R2 P3), Dst MAC = 22-1C-A3-27-8D-EF (R3 P3).",
+          "• Hop 4 (Router 3 P1 → Web Server): Src MAC = 22-1C-A3-78-1F-CB (R3 P1), Dst MAC = CD-2A-B3-F8-7F-AD (Web Server).",
+          "HTTP Response (Src IP = 192.168.4.2, Dst IP = 192.168.1.3 on all 4 hops — reverse path, swapping Src/Dst MAC on each hop):",
+          "• Hop 1 (Web Server → Router 3 P1): Src MAC = CD-2A-B3-F8-7F-AD, Dst MAC = 22-1C-A3-78-1F-CB.",
+          "• Hop 2 (Router 3 P3 → Router 2 P3): Src MAC = 22-1C-A3-27-8D-EF, Dst MAC = 8A-11-3C-73-AA-21.",
+          "• Hop 3 (Router 2 P1 → Router 1 P3): Src MAC = 8A-11-3C-73-AA-21, Dst MAC = F3-56-AA-48-9A-63.",
+          "• Hop 4 (Router 1 P1 → PC-2): Src MAC = F3-56-AA-3D-7A-B1, Dst MAC = FF-2B-1C-33-AD-2E."
+        ]
+      }
+    ]
+  },
+  {
     "id": "jarkom-latihan-1-network-layer",
     "course": "JARKOMDAT",
     "section": "latihan-scele",
