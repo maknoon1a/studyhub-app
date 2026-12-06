@@ -212,6 +212,7 @@ public class SeedService {
 					boolean contentUpgrade =
 							("tenses".equals(section)
 									|| id.startsWith("jarkom-bab-security-")
+									|| id.startsWith("jarkom-to-uas-")
 									|| id.startsWith("kasdad-uas-"))
 									&& (!qNode.equals(existingQ)
 											|| !title.equals(existing.getTitle())
