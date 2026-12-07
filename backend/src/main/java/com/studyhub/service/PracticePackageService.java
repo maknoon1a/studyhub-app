@@ -197,10 +197,10 @@ public class PracticePackageService {
 		entity.setSection(dto.section().trim().toLowerCase(Locale.ROOT));
 		entity.setTitle(dto.title().trim());
 		entity.setDescription(dto.description() != null ? dto.description() : "");
-		entity.setSuggestedMinutes(Math.max(1, dto.suggestedMinutes()));
+		entity.setSuggestedMinutes(dto.suggestedMinutes() != null ? Math.max(1, dto.suggestedMinutes()) : 45);
 		entity.setTopicsJson(jsonCodec.write(dto.topics() != null ? dto.topics() : List.of()));
 		entity.setDifficulty(dto.difficulty() != null && !dto.difficulty().isBlank() ? dto.difficulty() : "medium");
-		entity.setAllowOpenBook(dto.allowOpenBook());
+		entity.setAllowOpenBook(Boolean.TRUE.equals(dto.allowOpenBook()));
 		entity.setCheatSheet(dto.cheatSheet());
 		entity.setQuestionsJson(jsonCodec.write(dto.questions()));
 	}
