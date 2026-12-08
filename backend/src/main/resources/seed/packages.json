@@ -2004,14 +2004,11 @@
     "course": "KASDAD",
     "section": "latihan-uas",
     "title": "UAS KASDD — Ganjil 2025/2026",
-    "description": "Soal asli UAS KASDAD Semester Gasal 2025/2026 (27 soal, 100 poin) mencakup Clustering (K-Means & Hierarchical Agglomerative), Teorema Bayes & Naive Bayes, Imbalanced Data (SMOTE, ADASYN, Tomek Link), Neural Networks & Backpropagation (XOR), Local Search & Genetic Algorithm (Hill-Climbing SAT), serta Linear, Logistic, dan Softmax Regression.",
-    "suggestedMinutes": 120,
+    "description": "Soal asli UAS KASDD Semester Gasal 2025/2026 yang telah disesuaikan dengan cakupan UAS (Linear Regression sampai Neural Networks — 15 soal, 59 poin asli): Clustering (K-Means & Hierarchical Agglomerative), Neural Networks & Backpropagation (XOR), serta Linear, Logistic, dan Softmax Regression.",
+    "suggestedMinutes": 75,
     "topics": [
       "Clustering",
-      "Naive Bayes",
-      "Imbalanced Data",
       "Neural Networks",
-      "Local Search & GA",
       "Linear Regression",
       "Logistic Regression",
       "Softmax Regression"
@@ -2159,493 +2156,6 @@
       {
         "id": "q4",
         "type": "multiple_choice",
-        "points": 2,
-        "topic": "Naive Bayes",
-        "tags": [
-          "normalizing-constant",
-          "bayes"
-        ],
-        "difficulty": "easy",
-        "stem": "Mana pernyataan yang benar tentang *normalizing constant* dalam Naive Bayes Classification?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Bersifat konstan untuk semua kelas saat proses klasifikasi"
-          },
-          {
-            "id": "b",
-            "text": "Nilainya dipengaruhi oleh *prior* dan *likelihood*"
-          },
-          {
-            "id": "c",
-            "text": "Berpengaruh pada perbandingan *posterior* antar kelas"
-          },
-          {
-            "id": "d",
-            "text": "Menentukan *class conditional density*"
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "Dalam teorema Bayes $P(C_k \\mid \\mathbf{x}) = \\frac{P(\\mathbf{x} \\mid C_k) P(C_k)}{P(\\mathbf{x})}$, *normalizing constant* (evidence) $P(\\mathbf{x})$ bernilai sama untuk semua kelas $C_k$ sehingga dapat diabaikan saat membandingkan posterior antar kelas untuk menentukan $\\arg\\max_k$."
-      },
-      {
-        "id": "q5",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Naive Bayes",
-        "tags": [
-          "conditional-independence",
-          "generative"
-        ],
-        "difficulty": "medium",
-        "stem": "Pernyataan mana yang benar tentang Naive Bayes Classification?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Dapat diimplementasikan dalam berbagai distribusi (Gaussian, Uniform, dan sebagainya)"
-          },
-          {
-            "id": "b",
-            "text": "Mengasumsikan fitur-fiturnya bersifat *conditionally independent* terhadap label kelasnya."
-          },
-          {
-            "id": "c",
-            "text": "Cara kerjanya menghitung posterior probability dengan berdasarkan likelihood, tanpa menggunakan prior probability"
-          },
-          {
-            "id": "d",
-            "text": "Merupakan discriminative classifier karena mencari posterior probability secara tidak langsung melalui teorema Bayes"
-          }
-        ],
-        "correctOptionIds": [
-          "a",
-          "b"
-        ],
-        "explanation": "Naive Bayes mengasumsikan fitur saling independen secara bersyarat terhadap label kelas (*conditional independence*) dan dapat menggunakan beragam model distribusi untuk likelihood (Gaussian, Multinomial, Bernoulli, Uniform, dll.). Naive Bayes adalah **generative classifier** (bukan discriminative) dan tetap menggunakan *prior probability*."
-      },
-      {
-        "id": "q6",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Naive Bayes",
-        "tags": [
-          "log-likelihood",
-          "underflow"
-        ],
-        "difficulty": "easy",
-        "stem": "Dalam implementasi Naive Bayes Classification, mengapa digunakan **log likelihood**, bukan langsung menghitung *likelihood*-nya?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Agar data menjadi terdistribusi normal"
-          },
-          {
-            "id": "b",
-            "text": "Karena *likelihood* cenderung bernilai negatif"
-          },
-          {
-            "id": "c",
-            "text": "Menghindari *underflow* dalam perhitungan perkalian bilangan kecil."
-          },
-          {
-            "id": "d",
-            "text": "Untuk mengkomodasi asumsi i.i.d (*independent & identically distributed*)"
-          }
-        ],
-        "correctOptionIds": [
-          "c"
-        ],
-        "explanation": "Perkalian banyak probabilitas kecil ($\\in [0, 1]$) dapat menghasilkan angka sangat kecil yang dibulatkan menjadi 0 oleh komputer (*numerical underflow*). Mengubah perkalian menjadi penjumlahan logaritma ($\\log \\prod p_j = \\sum \\log p_j$) menjaga kestabilan numerik tanpa mengubah urutan $\\arg\\max$."
-      },
-      {
-        "id": "q7",
-        "type": "fill_in_group",
-        "points": 4,
-        "topic": "Naive Bayes",
-        "tags": [
-          "teorema-bayes",
-          "sensitivity",
-          "specificity"
-        ],
-        "difficulty": "medium",
-        "stem": "Di sebuah kota, diketahui bahwa **1% penduduknya mengidap diabetes**. Sebuah alat tes diabetes diuji dengan karakteristik berikut:\n- **Sensitivity (True Positif Rate) = 95%**\n- **Specificity = 96%**\n\nGunakan simbol:\n- $P(D)$ untuk menyatakan probabilitas seseorang menderita diabetes\n- $P(\\sim D)$ untuk menyatakan probabilitas seseorang tidak menderita diabetes\n- $P(+)$ untuk menyatakan probabilitas hasil deteksi positif\n- $P(-)$ untuk menyatakan probabilitas hasil deteksi negatif\n\nJawablah pertanyaan di bawah ini dengan format jawaban: *titik sebagai tanda desimal dan presisi hingga dua angka. Contoh: 1.90*",
-        "template": "- $P(D) =$ {{p_d}}\n- $P(+ \\mid D) =$ {{p_pos_d}}\n- $P(- \\mid D) =$ {{p_neg_d}}\n- $P(+ \\mid \\sim D) =$ {{p_pos_notd}}\n- $P(- \\mid \\sim D) =$ {{p_neg_notd}}\n- Jika seorang penduduk dideteksi positif oleh alat tersebut, probabilitas bahwa dia memang benar-benar menderita diabetes adalah {{p_d_pos}}.",
-        "blanks": [
-          {
-            "id": "p_d",
-            "inputType": "number",
-            "answer": 0.01,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 0.5
-          },
-          {
-            "id": "p_pos_d",
-            "inputType": "number",
-            "answer": 0.95,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 0.5
-          },
-          {
-            "id": "p_neg_d",
-            "inputType": "number",
-            "answer": 0.05,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 0.5
-          },
-          {
-            "id": "p_pos_notd",
-            "inputType": "number",
-            "answer": 0.04,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 0.5
-          },
-          {
-            "id": "p_neg_notd",
-            "inputType": "number",
-            "answer": 0.96,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 0.5
-          },
-          {
-            "id": "p_d_pos",
-            "inputType": "number",
-            "answer": 0.19,
-            "decimals": 2,
-            "tolerance": 0.005,
-            "weight": 1.5
-          }
-        ],
-        "explanation": "Karena prevalensi $P(D) = 0.01$ sangat rendah, jumlah *false positive* ($0.04 \\times 0.99 = 0.0396$) jauh lebih besar daripada *true positive* ($0.95 \\times 0.01 = 0.0095$), sehingga $P(D \\mid +) = \\frac{0.0095}{0.0491} \\approx 0.19$ (bukan $0.81$, yang merupakan $P(\\sim D \\mid +)$).",
-        "workedSteps": [
-          "$P(D) = 0.01$ dan $P(\\sim D) = 1 - 0.01 = 0.99$.",
-          "Sensitivity $= P(+ \\mid D) = 0.95 \\Rightarrow P(- \\mid D) = 1 - 0.95 = 0.05$.",
-          "Specificity $= P(- \\mid \\sim D) = 0.96 \\Rightarrow P(+ \\mid \\sim D) = 1 - 0.96 = 0.04$.",
-          "Evidence: $P(+) = P(+ \\mid D)P(D) + P(+ \\mid \\sim D)P(\\sim D) = (0.95)(0.01) + (0.04)(0.99) = 0.0095 + 0.0396 = 0.0491$.",
-          "Posterior: $P(D \\mid +) = \\frac{0.0095}{0.0491} \\approx 0.1935 \\approx 0.19$."
-        ]
-      },
-      {
-        "id": "q8",
-        "type": "fill_in_group",
-        "points": 10,
-        "topic": "Naive Bayes",
-        "tags": [
-          "gaussian-nb",
-          "laplace-smoothing",
-          "mixed-features"
-        ],
-        "difficulty": "hard",
-        "stem": "Sebuah perusahaan teknologi menggunakan **model Naive Bayes** untuk memprediksi apakah seorang pelamar akan **lulus seleksi awal (status = accepted / rejected)** berdasarkan fitur berikut:\n- **age** (numerik): umur pelamar\n- **experience** (yes/no): memiliki pengalaman kerja sebelumnya\n- **skill_test** (low / moderate / high): hasil tes keterampilan\n- **portfolio** (poor / average / good): kualitas portofolio\n\nDiberikan dataset pelatihan berikut (lihat gambar).\n\nGunakan **Naive Bayes** untuk memprediksi **status** bagi **Pelamar X** dengan karakteristik **age = 29, experience = yes, skill_test = moderate, portfolio tidak diketahui.**\n\n*Format jawaban: titik sebagai tanda desimal dan presisi hingga dua angka. Contoh: 1.90*\n\nHints untuk memudahkan kamu!\n- Untuk distribusi Gaussian dengan mean = 30, variance = 5, Gaussian density untuk age = 29 adalah 2.24\n- Untuk distribusi Gaussian dengan mean = 30, variance = 12.5, Gaussian density untuk age = 29, adalah 0.11\n- Untuk distribusi Gaussian dengan mean = 25, variance = 5, Gaussian density untuk age = 29 adalah 0.04\n- Untuk distribusi Gaussian dengan mean = 25, variance = 12.5, Gaussian density untuk age = 29 adalah 3.54",
-        "media": [
-          {
-            "kind": "image",
-            "src": "asset:uas25g1-q8-table.jpg",
-            "alt": "Tabel dataset pelatihan 8 baris dengan kolom age, experience, skill_test, portfolio, dan status",
-            "caption": "Dataset pelatihan seleksi pelamar (4 rejected, 4 accepted)"
-          }
-        ],
-        "template": "#### Berapa prior probability-nya?\n- $P(\\text{accepted}) =$ {{p_acc}}\n- $P(\\text{rejected}) =$ {{p_rej}}\n\n#### Hitung likelihood untuk fitur categorical!\n- $P(\\text{experience} = \\text{yes} \\mid \\text{accepted}) =$ {{p_exp_acc}}\n- $P(\\text{experience} = \\text{yes} \\mid \\text{rejected}) =$ {{p_exp_rej}}\n- $P(\\text{skill\\_test} = \\text{moderate} \\mid \\text{accepted}) =$ {{p_skill_acc}}\n- $P(\\text{skill\\_test} = \\text{moderate} \\mid \\text{rejected}) =$ {{p_skill_rej}}\n\n#### Hitung likelihood untuk fitur numerik, dengan asumsi data terdistribusi normal. Anggap dataset sebagai populasi, bukan sampel.\n- $P(\\text{age} = 29 \\mid \\text{accepted}) =$ {{p_age_acc}}\n- $P(\\text{age} = 29 \\mid \\text{rejected}) =$ {{p_age_rej}}\n\n#### Apakah kamu melihat perlunya koreksi pada penghitungan likelihood fitur kategorikal? Jika iya, lakukan Laplace smoothing, dan tuliskan hasilnya di bawah. Jika tidak, kamu cukup menulis ulang hasil penghitungan sebelumnya.\n- $P(\\text{accepted}) =$ {{p_acc_corr}}\n- $P(\\text{rejected}) =$ {{p_rej_corr}}\n- $P(\\text{experience} = \\text{yes} \\mid \\text{accepted}) =$ {{p_exp_acc_corr}}\n- $P(\\text{experience} = \\text{yes} \\mid \\text{rejected}) =$ {{p_exp_rej_corr}}\n- $P(\\text{skill\\_test} = \\text{moderate} \\mid \\text{accepted}) =$ {{p_skill_acc_corr}}\n- $P(\\text{skill\\_test} = \\text{moderate} \\mid \\text{rejected}) =$ {{p_skill_rej_corr}}\n\n#### Kesimpulan Posterior\nSelanjutnya, setelah dihitung posterior probability-nya, dapat disimpulkan bahwa probabilitas X berada pada kelas accepted {{cmp}} dari probabilitas X berada pada kelas rejected. *(Isi dengan LEBIH BESAR atau LEBIH KECIL)*\n\nDapat disimpulkan bahwa X diprediksi berada pada kelas apa? {{pred}} *(Isi dengan ACCEPTED atau REJECTED)*",
-        "blanks": [
-          {
-            "id": "p_acc",
-            "inputType": "number",
-            "answer": 0.5,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_rej",
-            "inputType": "number",
-            "answer": 0.5,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_exp_acc",
-            "inputType": "number",
-            "answer": 1,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_exp_rej",
-            "inputType": "number",
-            "answer": 0.25,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_skill_acc",
-            "inputType": "number",
-            "answer": 0.75,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_skill_rej",
-            "inputType": "number",
-            "answer": 0,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_age_acc",
-            "inputType": "number",
-            "answer": 0.11,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 1
-          },
-          {
-            "id": "p_age_rej",
-            "inputType": "number",
-            "answer": 0.04,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 1
-          },
-          {
-            "id": "p_acc_corr",
-            "inputType": "number",
-            "answer": 0.5,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_rej_corr",
-            "inputType": "number",
-            "answer": 0.5,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_exp_acc_corr",
-            "inputType": "number",
-            "answer": 1,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_exp_rej_corr",
-            "inputType": "number",
-            "answer": 0.25,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 0.5
-          },
-          {
-            "id": "p_skill_acc_corr",
-            "inputType": "number",
-            "answer": 0.57,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 1
-          },
-          {
-            "id": "p_skill_rej_corr",
-            "inputType": "number",
-            "answer": 0.14,
-            "decimals": 2,
-            "tolerance": 0.01,
-            "weight": 1
-          },
-          {
-            "id": "cmp",
-            "inputType": "text",
-            "answer": "LEBIH BESAR",
-            "weight": 0.5
-          },
-          {
-            "id": "pred",
-            "inputType": "text",
-            "answer": "ACCEPTED",
-            "weight": 0.5
-          }
-        ],
-        "explanation": "Fitur `portfolio` yang hilang diabaikan pada Naive Bayes. Karena $P(\\text{skill\\_test} = \\text{moderate} \\mid \\text{rejected}) = 0$, diterapkan Laplace smoothing pada fitur `skill_test` ($K = 3$ nilai: low, moderate, high), sementara `experience` dan prior tetap. Posterior tak-ternormalisasi kelas accepted jauh lebih besar sehingga X diprediksi `ACCEPTED`.",
-        "workedSteps": [
-          "Prior: dari 8 data, 4 accepted dan 4 rejected $\\Rightarrow P(\\text{accepted}) = 4/8 = 0.50$, $P(\\text{rejected}) = 4/8 = 0.50$.",
-          "Likelihood kategorikal awal: `experience=yes` muncul 4/4 pada accepted ($1.00$) dan 1/4 pada rejected ($0.25$); `skill_test=moderate` muncul 3/4 pada accepted ($0.75$) dan 0/4 pada rejected ($0.00$).",
-          "Gaussian `age` (variansi populasi): untuk accepted ($\\{35, 25, 30, 30\\}$), $\\mu = 30$, $\\sigma^2 = \\frac{25+25+0+0}{4} = 12.5 \\Rightarrow f(29) \\approx 0.11$; untuk rejected ($\\{22, 28, 24, 26\\}$), $\\mu = 25$, $\\sigma^2 = \\frac{9+9+1+1}{4} = 5.0 \\Rightarrow f(29) \\approx 0.04$.",
-          "Laplace smoothing pada fitur `skill_test` ($K = 3$): $P(\\text{moderate} \\mid \\text{accepted}) = \\frac{3+1}{4+3} = \\frac{4}{7} \\approx 0.57$; $P(\\text{moderate} \\mid \\text{rejected}) = \\frac{0+1}{4+3} = \\frac{1}{7} \\approx 0.14$. Fitur `experience` tidak memiliki peluang nol sehingga nilainya tetap ($1.00$ dan $0.25$).",
-          "Posterior tak-ternormalisasi: $\\text{accepted} \\propto 0.50 \\times 1.00 \\times 0.57 \\times 0.11 \\approx 0.0314$; $\\text{rejected} \\propto 0.50 \\times 0.25 \\times 0.14 \\times 0.04 \\approx 0.0007$.",
-          "Karena $0.0314 > 0.0007$ (`LEBIH BESAR`), Pelamar X diprediksi `ACCEPTED`."
-        ]
-      },
-      {
-        "id": "q9",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Imbalanced Data",
-        "tags": [
-          "oversampling",
-          "undersampling",
-          "imbalanced"
-        ],
-        "difficulty": "easy",
-        "stem": "Sebuah dataset **medical diagnosis** memiliki total 600 sampel, dengan kelas **minoritas 5%**. Metode data sampling mana yang tepat untuk menangani kasus tersebut?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Oversampling, karena menambah jumlah sampel minoritas selalu meningkatkan performa tanpa menimbulkan risiko bias pada model."
-          },
-          {
-            "id": "b",
-            "text": "Undersampling, karena mengurangi sampel mayoritas dapat mempercepat proses pelatihan tanpa mengurangi performa model secara signifikan."
-          },
-          {
-            "id": "c",
-            "text": "Undersampling, karena dataset sangat imbalanced, sehingga membuang sampel mayoritas menjadi strategi paling efektif untuk memperbaiki rasio kelas."
-          },
-          {
-            "id": "d",
-            "text": "Oversampling, karena dataset kecil dan membuang sampel mayoritas berpotensi menghilangkan informasi penting."
-          }
-        ],
-        "correctOptionIds": [
-          "d"
-        ],
-        "explanation": "Dengan total hanya 600 sampel (hanya 30 sampel minoritas), undersampling akan membuang ratusan sampel mayoritas dan kehilangan banyak informasi penting. Oversampling lebih tepat untuk dataset berukuran kecil, meskipun tetap perlu mewaspadai potensi overfitting."
-      },
-      {
-        "id": "q10",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Imbalanced Data",
-        "tags": [
-          "smote",
-          "precision",
-          "recall"
-        ],
-        "difficulty": "easy",
-        "stem": "Jika setelah diterapkan SMOTE, performa *recall* kelas minoritas meningkat sedangkan *precision* menurun, maka interpretasi apa yang memungkinkan?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Model berhasil mendeteksi lebih banyak *instance* kelas minoritas, tetapi banyak salah mengklasifikasikan *instance* kelas mayoritas sebagai kelas minoritas."
-          },
-          {
-            "id": "b",
-            "text": "Data menjadi terlalu seimbang."
-          },
-          {
-            "id": "c",
-            "text": "Model mengalami *underfitting*."
-          },
-          {
-            "id": "d",
-            "text": "SMOTE gagal diterapkan."
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "Recall meningkat berarti jumlah *True Positive* meningkat (lebih banyak sampel minoritas terdeteksi), sementara precision menurun berarti jumlah *False Positive* meningkat (lebih banyak sampel mayoritas salah diprediksi sebagai minoritas akibat perluasan wilayah keputusan kelas minoritas)."
-      },
-      {
-        "id": "q11",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Imbalanced Data",
-        "tags": [
-          "oversampling",
-          "smote",
-          "adasyn"
-        ],
-        "difficulty": "medium",
-        "stem": "Sebuah dataset **fraud detection** memiliki 10,000 sampel, dengan persentase kelas **minoritas 3%**. Distribusi sampel minoritas tidak menunjukkan *noise* yang ekstrem. Teknik *sampling* mana saja yang paling sesuai untuk permasalahan tersebut?",
-        "options": [
-          {
-            "id": "a",
-            "text": "ADASYN"
-          },
-          {
-            "id": "b",
-            "text": "NearMiss Undersampling"
-          },
-          {
-            "id": "c",
-            "text": "Random Oversampling"
-          },
-          {
-            "id": "d",
-            "text": "SMOTE"
-          },
-          {
-            "id": "e",
-            "text": "Tomek Link Undersampling"
-          }
-        ],
-        "correctOptionIds": [
-          "a",
-          "c",
-          "d"
-        ],
-        "explanation": "Karena ketidakseimbangan cukup tinggi (3% atau 300 sampel minoritas) tanpa noise ekstrem pada kelas minoritas, teknik **oversampling** (`Random Oversampling`, `SMOTE`, dan `ADASYN`) sesuai untuk memperkaya representasi kelas minoritas tanpa membuang informasi mayoritas secara agresif seperti NearMiss, dan Tomek Link sendiri hanya membersihkan batas kelas (bukan menyeimbangkan rasio 3% secara memadai)."
-      },
-      {
-        "id": "q12",
-        "type": "fill_in_group",
-        "points": 4,
-        "topic": "Imbalanced Data",
-        "tags": [
-          "tomek-link",
-          "manhattan",
-          "undersampling"
-        ],
-        "difficulty": "medium",
-        "stem": "Berikut ini merupakan *scatter plot* untuk dataset yang terdiri dari dua kelas: mayoritas dan minoritas.\n\nBerdasarkan gambar tersebut, hitung jarak setiap titik mayoritas-minoritas menggunakan **Manhattan Distance**.",
-        "media": [
-          {
-            "kind": "image",
-            "src": "asset:uas25g1-q12-tomek.png",
-            "alt": "Scatter plot 10 titik A sampai J terdiri dari kelas mayoritas (segitiga merah: A, C, D, F, H, I) dan kelas minoritas (lingkaran biru: B, E, G, J)",
-            "caption": "Scatter plot dataset kelas mayoritas dan minoritas untuk analisis Tomek Link"
-          }
-        ],
-        "template": "Tuliskan semua pasangan titik yang merupakan **Tomek Link** pada dataset di atas. *Tulis pasangan Tomek Link sesuai urutan abjad dan antar pasangan dipisahkan dengan spasi, contoh format penulisan jawaban: `(X-Y) (Y-Z)` bukan `(Y-Z) (X-Y)`, dan bukan pula `(Y-X) (Z-Y)`*\n{{tomek_pairs}}\n\nUntuk setiap pasangan Tomek Link tersebut, tentukan titik mana saja yang dihapus dalam undersampling berbasis Tomek Link? *Tulis jawaban sesuai urutan abjad dipisahkan dengan spasi, contoh format penulisan jawaban: `X Y Z`*\n{{removed_points}}",
-        "blanks": [
-          {
-            "id": "tomek_pairs",
-            "inputType": "text",
-            "answer": "(A-B) (C-E) (G-I) (I-J)",
-            "weight": 2
-          },
-          {
-            "id": "removed_points",
-            "inputType": "text",
-            "answer": "A C I",
-            "weight": 2
-          }
-        ],
-        "explanation": "Pasangan beda kelas yang saling menjadi tetangga terdekat (jarak Manhattan $= 1$) adalah `(A-B)`, `(C-E)`, `(G-I)`, dan `(I-J)`. Dalam Tomek Link undersampling, titik dari kelas **mayoritas** pada setiap pasangan dihapus, yaitu `A`, `C`, dan `I`.",
-        "workedSteps": [
-          "Koordinat Mayoritas (merah): $A(1,1), C(1,3), D(3,2), F(4,1), H(5,2), I(4,4)$. Minoritas (biru): $B(2,1), E(2,3), G(3,4), J(5,4)$.",
-          "Tetangga terdekat (Manhattan) tiap titik: $NN(A)=\\{B\\}(1)$, $NN(B)=\\{A\\}(1)$; $NN(C)=\\{E\\}(1)$, $NN(E)=\\{C\\}(1)$; $NN(G)=\\{I\\}(1)$, $NN(J)=\\{I\\}(1)$, $NN(I)=\\{G, J\\}(1)$.",
-          "Titik $D, F, H$ berjarak minimum $2$ ke tetangganya, sedangkan tetangga minoritas mereka ($B, E, G, J$) sudah memiliki tetangga terdekat berjarak $1$, sehingga $D, F, H$ tidak membentuk Tomek Link.",
-          "Semua pasangan Tomek Link (terurut abjad): `(A-B) (C-E) (G-I) (I-J)`.",
-          "Titik kelas mayoritas yang dihapus: `A C I`."
-        ]
-      },
-      {
-        "id": "q13",
-        "type": "multiple_choice",
         "points": 1,
         "topic": "Neural Networks",
         "tags": [
@@ -2682,7 +2192,7 @@
         "explanation": "Lapisan-lapisan awal (hidden layers) pada neural network (baik MLP maupun CNN) secara otomatis mempelajari transformasi representasi fitur dari data input mentah sebelum diklasifikasikan/diregresikan oleh lapisan akhir."
       },
       {
-        "id": "q14",
+        "id": "q5",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Neural Networks",
@@ -2720,7 +2230,7 @@
         "explanation": "Tanpa *activation function* non-linear (seperti ReLU, sigmoid, tanh), komposisi berapapun jumlah hidden layer hanyalah perkalian matriks linear sehingga seluruh jaringan runtuh menjadi satu transformasi linear saja."
       },
       {
-        "id": "q15",
+        "id": "q6",
         "type": "multiple_choice",
         "points": 1,
         "topic": "Neural Networks",
@@ -2758,7 +2268,7 @@
         "explanation": "Backpropagation adalah penerapan aturan rantai (*chain rule*) secara efisien dari output mundur ke input untuk menghitung gradien fungsi error/loss terhadap seluruh parameter (bobot dan bias) jaringan."
       },
       {
-        "id": "q16",
+        "id": "q7",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Neural Networks",
@@ -2801,7 +2311,7 @@
         "explanation": "PReLU ($f(x) = \\max(0, x) + \\alpha \\min(0, x)$ dengan $\\alpha$ yang dapat dipelajari) memberi gradien non-nol pada wilayah $x < 0$ untuk mencegah *dying ReLU* dan mengatasi masalah *vanishing gradients*."
       },
       {
-        "id": "q17",
+        "id": "q8",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Neural Networks",
@@ -2839,7 +2349,7 @@
         "explanation": "Gradien fungsi skalar $f$ terhadap matriks $X \\in \\mathbb{R}^{n \\times m}$ berisi turunan parsial $\\frac{\\partial f}{\\partial X_{ij}}$ untuk setiap elemen $X_{ij}$, sehingga dimensinya sama dengan $X$, yaitu $n \\times m$."
       },
       {
-        "id": "q18",
+        "id": "q9",
         "type": "fill_in_group",
         "points": 12,
         "topic": "Neural Networks",
@@ -2905,155 +2415,7 @@
         ]
       },
       {
-        "id": "q19",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Local Search & GA",
-        "tags": [
-          "genetic-algorithm",
-          "crossover"
-        ],
-        "difficulty": "easy",
-        "stem": "Apa tujuan dari operasi crossover pada genetic algorithm? Pilih satu jawaban yang paling tepat.",
-        "options": [
-          {
-            "id": "a",
-            "text": "Menggabungkan bagian “gen” dari dua individual (induk) untuk menghasilkan individual baru"
-          },
-          {
-            "id": "b",
-            "text": "Menilai setiap individual menggunakan fitness function; pilih individual terbaik, bisa menggunakan roulette atau tournament"
-          },
-          {
-            "id": "c",
-            "text": "Memodifikasi sebuah calon solusi (individual) secara acak untuk menghindari jebakan local optima"
-          },
-          {
-            "id": "d",
-            "text": "Membuat sejumlah calon solusi (individual) secara acak agar hasilnya lebih memenuhi kriteria"
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "Crossover (rekombinasi) menggabungkan sebagian gen dari dua induk untuk membentuk keturunan (offspring) baru. Opsi (b) adalah *selection*, (c) adalah *mutation*, dan (d) adalah *initialization*."
-      },
-      {
-        "id": "q20",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Local Search & GA",
-        "tags": [
-          "hill-climbing",
-          "stochastic-hill-climbing"
-        ],
-        "difficulty": "easy",
-        "stem": "Variasi stochastic hill-climbing berbeda dari simple hill-climbing karena …",
-        "options": [
-          {
-            "id": "a",
-            "text": "Memilih neighbor berdasarkan probabilitas, bukan selalu neighbor yang terbaik saat itu"
-          },
-          {
-            "id": "b",
-            "text": "Menggunakan search tree eksplisit seperti A*-search"
-          },
-          {
-            "id": "c",
-            "text": "Selalu menggunakan restart secara random sehingga bisa terhindar dari permasalahan simple hill-climbing"
-          },
-          {
-            "id": "d",
-            "text": "Memperbolehkan langkah mundur sehingga dapat optimal dalam local search"
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "Stochastic hill-climbing memilih salah satu *uphill move* (neighbor yang lebih baik) secara acak berdasarkan distribusi probabilitas (misalnya proporsional terhadap kecuraman kenaikan), bukan selalu deterministik memilih neighbor terbaik."
-      },
-      {
-        "id": "q21",
-        "type": "fill_in_group",
-        "points": 7,
-        "topic": "Local Search & GA",
-        "tags": [
-          "hill-climbing",
-          "sat",
-          "cnf"
-        ],
-        "difficulty": "medium",
-        "stem": "Boolean Satisfiability Problem (disingkat SAT) menentukan apakah terdapat True/False assignment pada sekumpulan variabel Boolean yang membuat seluruh klausa dalam suatu formula logika propositional bernilai True (*satisfiable*). Formula pada SAT biasanya ditulis dalam bentuk CNF (*Conjunctive Normal Form*).\n\nDiberikan himpunan klausa SAT sebagai berikut:\n1. $A \\lor \\neg B \\lor C$\n2. $\\neg A \\lor C \\lor D$\n3. $B \\lor D \\lor \\neg E$\n4. $\\neg C \\lor \\neg D \\lor \\neg E$\n5. $\\neg A \\lor \\neg C \\lor E$\n\nDiberikan state awal:\n$S = (A=T, B=F, C=T, D=T, E=T)$ dengan $T = \\text{True}$ dan $F = \\text{False}$.",
-        "template": "Jawab pertanyaan berikut terkait penerapan hill-climbing untuk SAT:\n\n1. Diketahui bahwa $f(\\text{state})$ adalah fungsi untuk menghitung jumlah klausa yang bernilai benar untuk suatu state. Hitunglah nilai $f(S)$, yaitu jumlah klausa yang terpenuhi (bernilai benar) oleh state awal: {{f_init}}\n\n2. Neighbor dari suatu state diperoleh dengan melakukan action `flip_assignment` True/False untuk tepat satu variabel. Cari semua kemungkinan neighbor $S'$ dari state awal $S$, lalu hitung nilai $f(S')$ untuk masing-masing kemungkinan `flip_assignment`. *(Petunjuk: Ada 5 variabel yang dapat di-flip, sehingga hitung nilai $f(S')$ untuk semua kemungkinan!)*\n- a) Nilai $f(S')$ untuk `flip_assignment` variabel A: {{f_a}}\n- b) Nilai $f(S')$ untuk `flip_assignment` variabel B: {{f_b}}\n- c) Nilai $f(S')$ untuk `flip_assignment` variabel C: {{f_c}}\n- d) Nilai $f(S')$ untuk `flip_assignment` variabel D: {{f_d}}\n- e) Nilai $f(S')$ untuk `flip_assignment` variabel E: {{f_e}}\n\n3. Neighbor yang dipilih berdasarkan aturan hill-climbing adalah state yang diperoleh dengan melakukan `flip_assignment` pada variabel: {{best_var}}",
-        "blanks": [
-          {
-            "id": "f_init",
-            "inputType": "number",
-            "answer": 4,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "f_a",
-            "inputType": "number",
-            "answer": 4,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "f_b",
-            "inputType": "number",
-            "answer": 4,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "f_c",
-            "inputType": "number",
-            "answer": 5,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "f_d",
-            "inputType": "number",
-            "answer": 4,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "f_e",
-            "inputType": "number",
-            "answer": 4,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "best_var",
-            "inputType": "text",
-            "answer": "C",
-            "weight": 1
-          }
-        ],
-        "explanation": "Pada state awal $S=(T,F,T,T,T)$, klausa 4 ($\\neg C \\lor \\neg D \\lor \\neg E$) bernilai False sehingga $f(S)=4$. Hanya dengan me-flip $C$ menjadi $F$, kelima klausa terpenuhi ($f(S')=5$), sehingga hill-climbing memilih flip variabel `C`.",
-        "workedSteps": [
-          "State awal $S=(T,F,T,T,T)$: K1=$T$, K2=$T$, K3=$T$, K4=$F$, K5=$T \\Rightarrow f(S) = 4$.",
-          "Flip A ($A=F$): K1=$T$, K2=$T$, K3=$T$, K4=$F$, K5=$T \\Rightarrow f = 4$.",
-          "Flip B ($B=T$): K1=$T$, K2=$T$, K3=$T$, K4=$F$, K5=$T \\Rightarrow f = 4$.",
-          "Flip C ($C=F$): K1=$T$ (dari $A,\\neg B$), K2=$T$ (dari $D$), K3=$T$ (dari $D$), K4=$T$ (dari $\\neg C$), K5=$T$ (dari $\\neg C, E$) $\\Rightarrow f = 5$.",
-          "Flip D ($D=F$): K3 menjadi $F \\lor F \\lor F = F$, K4 menjadi $T \\Rightarrow f = 4$.",
-          "Flip E ($E=F$): K4 menjadi $T$, tetapi K5 menjadi $F \\lor F \\lor F = F \\Rightarrow f = 4$.",
-          "Nilai tertinggi adalah $5$ pada flip variabel `C`."
-        ]
-      },
-      {
-        "id": "q22",
+        "id": "q10",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Linear Regression",
@@ -3094,7 +2456,7 @@
         "explanation": "Model linear didefinisikan sebagai model yang linear terhadap parameternya (seperti $y = \\mathbf{w}^\\top \\phi(\\mathbf{x})$ pada opsi a dan b) atau generalized linear model berbentuk $y = g(\\mathbf{w}^\\top \\phi(\\mathbf{x}))$ seperti logistic regression pada opsi e. Opsi c non-linear pada parameter $w_1, w_2$ di pangkat, dan opsi d adalah MLP 2-layer yang non-linear pada parameter $\\mathbf{U}$ di dalam $\\sigma(\\cdot)$."
       },
       {
-        "id": "q23",
+        "id": "q11",
         "type": "fill_in_group",
         "points": 8,
         "topic": "Linear Regression",
@@ -3166,7 +2528,7 @@
         ]
       },
       {
-        "id": "q24",
+        "id": "q12",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Logistic Regression",
@@ -3202,7 +2564,7 @@
         "explanation": "Opsi (a) benar karena pada hyperplane batas keputusan berlaku $\\mathbf{w}^\\top \\mathbf{x}^{(j)} = 0$ dan $\\mathbf{w}^\\top \\mathbf{x}^{(k)} = 0$, sehingga $\\mathbf{w}^\\top (\\mathbf{x}^{(k)} - \\mathbf{x}^{(j)}) = \\mathbf{w}^\\top \\mathbf{u} = 0$. Opsi (d) benar karena odds $= \\exp(\\mathbf{w}^\\top \\mathbf{x}) = \\frac{P(y=1\\mid\\mathbf{x})}{1-P(y=1\\mid\\mathbf{x})} = \\frac{0.8}{0.2} = 4$. Opsi (b) salah karena $\\sigma(\\ln 2) = 2/3$ adalah $P(y=1\\mid\\mathbf{x})$, sehingga $P(y=0\\mid\\mathbf{x}) = 1/3$. Opsi (c) salah karena tidak ada jaminan untuk data berlabel $y^{(i)} = 1$."
       },
       {
-        "id": "q25",
+        "id": "q13",
         "type": "fill_in_group",
         "points": 8,
         "topic": "Logistic Regression",
@@ -3274,7 +2636,7 @@
         ]
       },
       {
-        "id": "q26",
+        "id": "q14",
         "type": "fill_in_group",
         "points": 2,
         "topic": "Softmax Regression",
@@ -3302,7 +2664,7 @@
         ]
       },
       {
-        "id": "q27",
+        "id": "q15",
         "type": "multiple_choice",
         "points": 3,
         "topic": "Softmax Regression",
@@ -3350,11 +2712,9 @@
     "course": "KASDAD",
     "section": "latihan-uas",
     "title": "UAS KASDD — Genap 2024/2025",
-    "description": "Ujian Akhir Semester Kecerdasan Artifisial & Sains Data Dasar Semester Genap 2024/2025 (23 soal, total 105 poin): Pre-processing & Feature Selection, Evaluasi & Uji Statistik, Imbalanced Learning (Cost-Sensitive, ENN, SMOTE), Clustering (K-Means, HAC, Silhouette), Linear/Lasso/Softmax/Ridge Regression, dan Neural Network (MLP & Backpropagation arctan).",
-    "suggestedMinutes": 120,
+    "description": "Soal asli UAS KASDD Semester Genap 2024/2025 yang telah disesuaikan dengan cakupan UAS (Linear Regression sampai Neural Networks — 15 soal, 66 poin asli termasuk 2 esai wajib): Linear/Lasso/Ridge/Softmax Regression & Gradient Descent, Clustering (K-Means, HAC, Silhouette), serta Neural Network (MLP & Backpropagation arctan).",
+    "suggestedMinutes": 90,
     "topics": [
-      "Pre-processing & Feature Selection",
-      "Evaluasi Model & Imbalanced Data",
       "Linear, Lasso, Ridge & Softmax Regression",
       "Clustering & Evaluasi Clustering",
       "Neural Networks & Backpropagation"
@@ -3365,250 +2725,6 @@
     "questions": [
       {
         "id": "q1",
-        "type": "fill_in_group",
-        "points": 5,
-        "topic": "Pre-processing & Feature Selection",
-        "tags": [
-          "preprocessing",
-          "encoding",
-          "normalisasi"
-        ],
-        "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3)**\n\nPerhatikan dataset di bawah ini:\n\n| No | Tgl Lahir | Penghasilan | Merokok | Aktivitas Fisik | Label (Risiko Penyakit) |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 14/08/1982 | 3000 | Tidak | Tinggi | Rendah |\n| 2 | 13/07/1962 | 7000 | Tidak | Rendah | Tinggi |\n| 3 | 16/12/1993 | 4000 | Tidak | Sedang | Rendah |\n| 4 | 20/03/1975 | 10000 | Tidak | Rendah | Tinggi |\n| 5 | 02/07/1997 | 3500 | Tidak | Tinggi | Rendah |\n\nPilihlah tahapan *pre-processing* yang paling tepat untuk setiap fitur pada dataset di atas sebelum menggunakan *logistic regression*.",
-        "template": "| Fitur / Kolom | Tahapan Pre-processing |\n| --- | --- |\n| Label (Risiko Penyakit) | {{label_risk}} |\n| Penghasilan | {{penghasilan}} |\n| Merokok | {{merokok}} |\n| Aktivitas Fisik | {{aktivitas}} |\n| Tgl Lahir | {{tgl_lahir}} |",
-        "blanks": [
-          {
-            "id": "label_risk",
-            "inputType": "select",
-            "answer": "one_hot",
-            "weight": 1,
-            "options": [
-              {
-                "id": "one_hot",
-                "label": "One-hot encoding"
-              },
-              {
-                "id": "normalisasi",
-                "label": "Normalisasi"
-              },
-              {
-                "id": "hapus",
-                "label": "Hapus fitur"
-              },
-              {
-                "id": "target",
-                "label": "Target encoding"
-              },
-              {
-                "id": "age",
-                "label": "Age Encoding"
-              }
-            ]
-          },
-          {
-            "id": "penghasilan",
-            "inputType": "select",
-            "answer": "normalisasi",
-            "weight": 1,
-            "options": [
-              {
-                "id": "one_hot",
-                "label": "One-hot encoding"
-              },
-              {
-                "id": "normalisasi",
-                "label": "Normalisasi"
-              },
-              {
-                "id": "hapus",
-                "label": "Hapus fitur"
-              },
-              {
-                "id": "target",
-                "label": "Target encoding"
-              },
-              {
-                "id": "age",
-                "label": "Age Encoding"
-              }
-            ]
-          },
-          {
-            "id": "merokok",
-            "inputType": "select",
-            "answer": "hapus",
-            "weight": 1,
-            "options": [
-              {
-                "id": "one_hot",
-                "label": "One-hot encoding"
-              },
-              {
-                "id": "normalisasi",
-                "label": "Normalisasi"
-              },
-              {
-                "id": "hapus",
-                "label": "Hapus fitur"
-              },
-              {
-                "id": "target",
-                "label": "Target encoding"
-              },
-              {
-                "id": "age",
-                "label": "Age Encoding"
-              }
-            ]
-          },
-          {
-            "id": "aktivitas",
-            "inputType": "select",
-            "answer": "target",
-            "weight": 1,
-            "options": [
-              {
-                "id": "one_hot",
-                "label": "One-hot encoding"
-              },
-              {
-                "id": "normalisasi",
-                "label": "Normalisasi"
-              },
-              {
-                "id": "hapus",
-                "label": "Hapus fitur"
-              },
-              {
-                "id": "target",
-                "label": "Target encoding"
-              },
-              {
-                "id": "age",
-                "label": "Age Encoding"
-              }
-            ]
-          },
-          {
-            "id": "tgl_lahir",
-            "inputType": "select",
-            "answer": "age",
-            "weight": 1,
-            "options": [
-              {
-                "id": "one_hot",
-                "label": "One-hot encoding"
-              },
-              {
-                "id": "normalisasi",
-                "label": "Normalisasi"
-              },
-              {
-                "id": "hapus",
-                "label": "Hapus fitur"
-              },
-              {
-                "id": "target",
-                "label": "Target encoding"
-              },
-              {
-                "id": "age",
-                "label": "Age Encoding"
-              }
-            ]
-          }
-        ],
-        "explanation": "- **Label (Risiko Penyakit) → One-hot encoding:** Mengubah label kategorikal biner (`Rendah`/`Tinggi`) menjadi representasi biner numerik.\n- **Penghasilan → Normalisasi:** Fitur numerik berskala besar (`3000–10000`) perlu dinormalisasi agar *gradient descent* pada *logistic regression* stabil.\n- **Merokok → Hapus fitur:** Seluruh data bernilai identik (`Tidak`, variansi = 0), sehingga tidak memberikan informasi pembeda apa pun.\n- **Aktivitas Fisik → Target encoding:** Fitur kategorikal 3 level (`Rendah`, `Sedang`, `Tinggi`) berkorelasi kuat dengan target risiko penyakit sehingga dapat direpresentasikan secara ringkas melalui *target encoding*.\n- **Tgl Lahir → Age Encoding:** Mengonversi tanggal lahir mentah menjadi fitur usia numerik yang bermakna bagi model risiko penyakit."
-      },
-      {
-        "id": "q2",
-        "type": "multiple_choice",
-        "points": 3,
-        "topic": "Pre-processing & Feature Selection",
-        "tags": [
-          "feature-selection",
-          "sbs",
-          "r-squared"
-        ],
-        "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3, 6, 7)**\n\nDiberikan hasil evaluasi model regresi linier pada data validasi dengan berbagai kombinasi fitur:\n\n| Fitur yang digunakan | $R^2$ |\n| --- | --- |\n| $X_1$ | 0.65 |\n| $X_2$ | 0.62 |\n| $X_3$ | 0.55 |\n| $X_1, X_2$ | 0.60 |\n| $X_1, X_3$ | 0.55 |\n| $X_2, X_3$ | 0.66 |\n| $X_1, X_2, X_3$ | 0.60 |\n\nJika kita menggunakan mekanisme *Sequential Backward Selection* (SBS) untuk mendapatkan **satu fitur**, tentukan fitur mana yang akan tersisa dan digunakan!",
-        "options": [
-          {
-            "id": "a",
-            "text": "$X_1$"
-          },
-          {
-            "id": "b",
-            "text": "$X_2$"
-          },
-          {
-            "id": "c",
-            "text": "$X_3$"
-          },
-          {
-            "id": "d",
-            "text": "$X_2$ dan $X_3$"
-          },
-          {
-            "id": "e",
-            "text": "$X_1$, $X_2$, dan $X_3$"
-          },
-          {
-            "id": "f",
-            "text": "$X_1$ dan $X_2$"
-          },
-          {
-            "id": "g",
-            "text": "$X_2$ dan $X_3$"
-          }
-        ],
-        "correctOptionIds": [
-          "b"
-        ],
-        "explanation": "SBS bersifat *greedy* dimulai dari seluruh fitur $\\{X_1, X_2, X_3\\}$ ($R^2 = 0.60$). Langkah 1 (buang 1 fitur): kandidat 2 fitur adalah $\\{X_1, X_2\\}$ (0.60), $\\{X_1, X_3\\}$ (0.55), dan $\\{X_2, X_3\\}$ (0.66). Terbaik adalah $\\{X_2, X_3\\}$, sehingga $X_1$ dibuang. Langkah 2 (buang 1 fitur lagi dari $\\{X_2, X_3\\}$): kandidat 1 fitur adalah $\\{X_2\\}$ (0.62) dan $\\{X_3\\}$ (0.55). Terbaik adalah **$X_2$** (meskipun $X_1$ secara tunggal bernilai 0.65, $X_1$ sudah tereliminasi pada langkah 1).",
-        "workedSteps": [
-          "Mulai dari himpunan lengkap: $\\{X_1, X_2, X_3\\}$ dengan $R^2 = 0.60$.",
-          "Evaluasi penghapusan 1 fitur: hapus $X_3 \\to \\{X_1, X_2\\}$ ($0.60$); hapus $X_2 \\to \\{X_1, X_3\\}$ ($0.55$); hapus $X_1 \\to \\{X_2, X_3\\}$ ($0.66$). Pilih $\\{X_2, X_3\\}$ ($R^2$ tertinggi).",
-          "Evaluasi penghapusan 1 fitur dari $\\{X_2, X_3\\}$: hapus $X_3 \\to \\{X_2\\}$ ($0.62$); hapus $X_2 \\to \\{X_3\\}$ ($0.55$). Pilih **$X_2$**."
-        ]
-      },
-      {
-        "id": "q3",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Evaluasi Model & Imbalanced Data",
-        "tags": [
-          "cross-validation",
-          "t-test",
-          "p-value"
-        ],
-        "difficulty": "easy",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3, 6, 7)**\n\nAnda melakukan 5-*fold cross-validation* untuk dua model klasifikasi dan mendapatkan hasil akurasi berikut:\n\n- Model A = `[0.75, 0.70, 0.73, 0.76, 0.73]`\n- Model B = `[0.74, 0.72, 0.74, 0.75, 0.74]`\n\nSetelah melakukan uji *t-test* berpasangan, didapatkan $\\text{p-value} = 0.5$. Interpretasi yang paling tepat adalah",
-        "options": [
-          {
-            "id": "a",
-            "text": "Performa kedua model berbeda signifikan pada level signifikansi $5\\%$"
-          },
-          {
-            "id": "b",
-            "text": "Tidak ada cukup bukti untuk menyatakan performa kedua model berbeda"
-          },
-          {
-            "id": "c",
-            "text": "Model A memiliki performa yang lebih baik dari model B pada level signifikan $5\\%$"
-          },
-          {
-            "id": "d",
-            "text": "Kedua model memiliki performa yang sama-sama buruk"
-          }
-        ],
-        "correctOptionIds": [
-          "b"
-        ],
-        "explanation": "Karena $\\text{p-value} = 0.5$ jauh lebih besar daripada taraf signifikansi umum ($\\alpha = 0.05$), kita gagal menolak hipotesis nol ($H_0$: tidak ada perbedaan performa antara Model A dan Model B). Artinya, **tidak ada cukup bukti untuk menyatakan performa kedua model berbeda**."
-      },
-      {
-        "id": "q4",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Linear, Lasso, Ridge & Softmax Regression",
@@ -3642,7 +2758,7 @@
         "explanation": "Jika seluruh $x_i = 0$, setiap suku di dalam penjumlahan dikalikan dengan $x_i = 0$, sehingga $\\frac{\\partial J}{\\partial \\theta_1} = 0$ pada setiap iterasi dan $\\theta_1$ tidak pernah berubah. Sementara itu, *cost function* tetap bergantung pada $\\theta_0$ dan $y_i$ ($\\frac{1}{2n}\\sum(\\theta_0 - y_i)^2$) sehingga tidak otomatis nol dan tidak konstan terhadap $\\theta_0$."
       },
       {
-        "id": "q5",
+        "id": "q2",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Linear, Lasso, Ridge & Softmax Regression",
@@ -3676,7 +2792,7 @@
         "explanation": "*Loss* yang masih tinggi namun terus menurun perlahan tanpa lonjakan menandakan langkah pembaruan parameter terlalu kecil — penyebab paling umum adalah **learning rate terlalu kecil** sehingga konvergensi sangat lambat."
       },
       {
-        "id": "q6",
+        "id": "q3",
         "type": "multiple_choice",
         "points": 4,
         "topic": "Linear, Lasso, Ridge & Softmax Regression",
@@ -3720,7 +2836,7 @@
         "explanation": "- **(a) Benar:** Koefisien $X_1$ adalah $+0.8$, artinya kenaikan 1 unit $X_1$ menambah $\\hat{y}$ sebesar $0.8$ (*ceteris paribus*).\n- **(b) Salah:** Koefisien $X_2$ adalah $+1.5 \\neq 0$, jadi skor kepuasan kerja berpengaruh positif.\n- **(c) Salah:** Koefisien $X_3$ adalah $-1$, artinya karyawan yang lembur ($X_3 = 1$) justru memiliki prediksi produktivitas lebih **rendah 1 poin**.\n- **(d) Salah:** Penting tidaknya fitur tidak ditentukan dari perbandingan bobot dengan *intercept*.\n- **(e) Benar:** $X_1, X_2, X_3$ memiliki koefisien tak-nol ($0.8, 1.5, -1$) dalam persamaan linier.\n- **(f) Benar:** Regularisasi Lasso membuat koefisien $X_4$ tepat $0$, sehingga prediksi tidak bergantung pada status pernikahan."
       },
       {
-        "id": "q7",
+        "id": "q4",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Linear, Lasso, Ridge & Softmax Regression",
@@ -3754,185 +2870,7 @@
         "explanation": "Setiap kelas pada *softmax regression* membutuhkan $D$ bobot fitur ditambah 1 bobot *bias/intercept*. Dengan $D = 15$ fitur dan $K = 3$ kelas, total parameter yang diestimasi adalah $3 \\times (15 + 1) = 48$."
       },
       {
-        "id": "q8",
-        "type": "fill_in_group",
-        "points": 9,
-        "topic": "Evaluasi Model & Imbalanced Data",
-        "tags": [
-          "cost-sensitive",
-          "class-weight",
-          "stratified-cv"
-        ],
-        "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 5, 6)**\n\n*Cost-sensitive learning* akan dilakukan pada sebuah dataset berukuran 100.000 *samples* yang mempunyai komposisi berikut ini:\n- 40.000 *samples* kelas A\n- 5000 *samples* kelas B\n- 55.000 *samples* kelas C",
-        "template": "### Bagian 1 — Cost / Class Weight\nJika fungsi `compute_class_weight()` dipanggil untuk meng-*assign cost* kepada setiap kesalahan prediksi, maka:\n- *Cost* jika ada salah prediksi *sample* kelas A: {{cost_a}}\n- *Cost* jika ada salah prediksi *sample* kelas B: {{cost_b}}\n- *Cost* jika ada salah prediksi *sample* kelas C: {{cost_c}}\n**Catatan:** *tulis jawaban isian di atas dalam format desimal dengan delimiter titik dan tiga angka di belakang titik, e.g., `1.234`*\n\n### Bagian 2 — Stratified 10-Fold Cross Validation\nSetelah itu, jika dataset tersebut digunakan untuk melatih dan mengevaluasi model menggunakan *stratified 10-fold cross validation*, maka distribusi *samples* pada *training set* dan *validation set* adalah sebagai berikut:\n- {{train_a}} *samples* kelas A, {{train_b}} *samples* kelas B, dan {{train_c}} *samples* kelas C pada *training set*\n- {{val_a}} *samples* kelas A, {{val_b}} *samples* kelas B, dan {{val_c}} *samples* kelas C pada *validation set*\n**Catatan:** *tulis jawaban isian di atas dalam format integer tanpa menggunakan delimiter*",
-        "blanks": [
-          {
-            "id": "cost_a",
-            "inputType": "number",
-            "answer": 0.833,
-            "decimals": 3,
-            "tolerance": 0.002,
-            "weight": 1
-          },
-          {
-            "id": "cost_b",
-            "inputType": "number",
-            "answer": 6.667,
-            "decimals": 3,
-            "tolerance": 0.002,
-            "weight": 1
-          },
-          {
-            "id": "cost_c",
-            "inputType": "number",
-            "answer": 0.606,
-            "decimals": 3,
-            "tolerance": 0.002,
-            "weight": 1
-          },
-          {
-            "id": "train_a",
-            "inputType": "number",
-            "answer": 36000,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "train_b",
-            "inputType": "number",
-            "answer": 4500,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "train_c",
-            "inputType": "number",
-            "answer": 49500,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "val_a",
-            "inputType": "number",
-            "answer": 4000,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "val_b",
-            "inputType": "number",
-            "answer": 500,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          },
-          {
-            "id": "val_c",
-            "inputType": "number",
-            "answer": 5500,
-            "decimals": 0,
-            "tolerance": 0,
-            "weight": 1
-          }
-        ],
-        "explanation": "1) Formula `compute_class_weight('balanced')`: $w_c = \\frac{N}{K \\cdot N_c}$ dengan $N = 100000$ dan $K = 3$:\n$w_A = \\frac{100000}{3 \\times 40000} = 0.833$, $w_B = \\frac{100000}{3 \\times 5000} = 6.667$, $w_C = \\frac{100000}{3 \\times 55000} = 0.606$.\n2) Pada *stratified 10-fold CV*, proporsi setiap kelas dipertahankan: 9 fold (90%) menjadi *training set* (`36000`, `4500`, `49500`) dan 1 fold (10%) menjadi *validation set* (`4000`, `500`, `5500`).",
-        "workedSteps": [
-          "Kelas A: $w_A = \\frac{100000}{3 \\times 40000} = \\frac{5}{6} \\approx 0.833$.",
-          "Kelas B: $w_B = \\frac{100000}{3 \\times 5000} = \\frac{20}{3} \\approx 6.667$.",
-          "Kelas C: $w_C = \\frac{100000}{3 \\times 55000} = \\frac{20}{33} \\approx 0.606$.",
-          "Stratified 10-fold CV membagi tiap kelas menjadi 90% train dan 10% validation: A = (36000, 4000), B = (4500, 500), C = (49500, 5500)."
-        ]
-      },
-      {
-        "id": "q9",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Evaluasi Model & Imbalanced Data",
-        "tags": [
-          "imbalanced",
-          "enn",
-          "tomek-link",
-          "oversampling",
-          "nearmiss"
-        ],
-        "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3)**\n\nPernyataan berikut ini yang **paling tepat** mengenai *data sampling* untuk *imbalanced classification* adalah...",
-        "options": [
-          {
-            "id": "a",
-            "text": "Pada *edited nearest neighbors undersampling*, jika ada *sample* kelas minoritas yang salah diprediksi oleh k tetangga terdekatnya, maka tetangga-tetangga yang merupakan *sample* dari kelas mayoritas dihapus dari dataset tersebut"
-          },
-          {
-            "id": "b",
-            "text": "*Data sampling* agar distribusi *samples* kelas seimbang dilakukan pada *training set* maupun *testing set*"
-          },
-          {
-            "id": "c",
-            "text": "*Tomek link undersampling* dilakukan untuk mencari 2 *samples* yang masing-masing merupakan tetangga terdekat, lalu dari 2 *samples* tersebut, *sample* dari kelas minoritas akan dihapus"
-          },
-          {
-            "id": "d",
-            "text": "*Random oversampling* pada *samples* kelas minoritas dapat menghasilkan *sample-sample* baru yang bukan merupakan duplikat dari *samples* asli"
-          },
-          {
-            "id": "e",
-            "text": "*Nearmiss undersampling* digunakan untuk menghapus *samples* kelas mayoritas yang *noisy* atau yang letaknya berada di daerah perbatasan (*borderline*)"
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "- **(a) Benar:** ENN membersihkan batas keputusan dengan menghapus *sample* kelas mayoritas yang salah diklasifikasikan maupun tetangga mayoritas yang membuat *sample* minoritas salah diprediksi.\n- **(b) Salah:** *Sampling* hanya boleh dilakukan pada *training set*, tidak pada *testing set* (agar evaluasi mencerminkan distribusi asli).\n- **(c) Salah:** Pada *Tomek link undersampling*, yang dihapus adalah *sample* kelas **mayoritas**, bukan minoritas.\n- **(d) Salah:** *Random oversampling* hanya menduplikasi *sample* minoritas asli (yang membuat sampel sintetis baru adalah SMOTE/ADASYN).\n- **(e) Salah:** *NearMiss* justru memilih/mempertahankan sampel mayoritas berdasarkan kedekatan jaraknya ke kelas minoritas (bukan menghapus *borderline/noise*)."
-      },
-      {
-        "id": "q10",
-        "type": "multiple_choice",
-        "points": 2,
-        "topic": "Evaluasi Model & Imbalanced Data",
-        "tags": [
-          "smote",
-          "oversampling"
-        ],
-        "difficulty": "easy",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3)**\n\nGambar di bawah ini menunjukkan data P1 dan P2 dari kelas minoritas.\n\nJika kedua data tersebut digunakan untuk *oversampling* dengan SMOTE, maka data berikut ini yang merupakan hasil *sampling* tersebut adalah...",
-        "media": [
-          {
-            "kind": "image",
-            "src": "asset:uas24g2-q10-smote.png",
-            "alt": "Plot 2D menunjukkan titik P1=(1,4), P2=(4,1), serta empat kandidat titik: (1.5,3), (2,2), (3,2), dan (1,1)",
-            "caption": "Titik kelas minoritas P1=(1,4) dan P2=(4,1) beserta kandidat sampel SMOTE"
-          }
-        ],
-        "options": [
-          {
-            "id": "a",
-            "text": "(3, 2)"
-          },
-          {
-            "id": "b",
-            "text": "(1.5, 3)"
-          },
-          {
-            "id": "c",
-            "text": "(2, 2)"
-          },
-          {
-            "id": "d",
-            "text": "(1, 1)"
-          }
-        ],
-        "correctOptionIds": [
-          "a"
-        ],
-        "explanation": "SMOTE membangkitkan titik sintetis melalui interpolasi linier pada ruas garis antara $P_1 = (1, 4)$ dan $P_2 = (4, 1)$: $\\mathbf{x}_{\\text{new}} = (1, 4) + \\lambda(3, -3) = (1 + 3\\lambda, 4 - 3\\lambda)$ untuk $\\lambda \\in [0, 1]$, yang memenuhi $x_1 + x_2 = 5$. Satu-satunya kandidat yang memenuhi adalah **(3, 2)** (dengan $\\lambda = \\frac{2}{3}$)."
-      },
-      {
-        "id": "q11",
+        "id": "q5",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Clustering & Evaluasi Clustering",
@@ -3970,7 +2908,7 @@
         "explanation": "Centroid adalah rata-rata koordinat seluruh anggota cluster: $C_1 = \\left(\\frac{0+6}{2}, \\frac{6+0}{2}\\right) = (3, 3)$, $C_2 = \\left(\\frac{2+4+6}{3}, \\frac{2+4+6}{3}\\right) = (4, 4)$, $C_3 = \\left(\\frac{5+7}{2}, \\frac{5+7}{2}\\right) = (6, 6)$."
       },
       {
-        "id": "q12",
+        "id": "q6",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4005,7 +2943,7 @@
         "explanation": "Efek *chaining* adalah kelemahan khas *single linkage* dan efek *crowding* (pemisahan cluster besar menjadi pecahan ketat) terkait *complete linkage*. *Average linkage* justru menjadi kompromi yang mengurangi efek *chaining* maupun *crowding*, sehingga pernyataan (a) kurang tepat. Pernyataan (b), (c), dan (d) seluruhnya benar."
       },
       {
-        "id": "q13",
+        "id": "q7",
         "type": "fill_in_group",
         "points": 2,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4043,7 +2981,7 @@
         ]
       },
       {
-        "id": "q14",
+        "id": "q8",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4078,7 +3016,7 @@
         "explanation": "*Elbow method* memplot nilai *Sum of Squared Errors* (SSE/WCSS) terhadap jumlah cluster $k$ tanpa memerlukan label *ground truth*, sehingga merupakan **internal measure**, bukan *external measure*. Jadi pernyataan (a) kurang tepat."
       },
       {
-        "id": "q15",
+        "id": "q9",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4121,7 +3059,7 @@
         "explanation": "Pada $k = 3$ (grafik kanan), meskipun kelompok kanan atas terbelah menjadi cluster 1 dan 2 sehingga rata-rata *silhouette*-nya lebih rendah dibanding $k = 2$, setiap data masih rata-rata lebih dekat ke anggota clusternya sendiri dibandingkan ke cluster tetangga terdekat (terutama cluster 0 yang terpisah sangat jauh dengan *silhouette* mendekati $+1$). Maka nilai *silhouette coefficient* pada $k = 3$ tetap **positif**, bukan negatif — sehingga pernyataan (a) paling tidak tepat."
       },
       {
-        "id": "q16",
+        "id": "q10",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Neural Networks & Backpropagation",
@@ -4156,7 +3094,7 @@
         "explanation": "- **(a) Benar:** Fungsi aktivasi pada *hidden layer* memperkenalkan non-linearitas agar jaringan mampu mempelajari fungsi kompleks.\n- **(b) Salah:** Tidak semua fungsi aktivasi memiliki rentang $[0, 1]$ (contoh: $\\tanh \\in (-1, 1)$, ReLU $\\in [0, \\infty)$, $\\arctan \\in (-\\pi/2, \\pi/2)$).\n- **(c) Benar:** Perkalian berulang turunan fungsi aktivasi yang kecil sepanjang layer menyebabkan *vanishing gradient*.\n- **(d) Salah:** Turunan fungsi aktivasi digunakan langsung dalam aturan rantai (*chain rule*) selama *backpropagation*."
       },
       {
-        "id": "q17",
+        "id": "q11",
         "type": "multiple_choice",
         "points": 2,
         "topic": "Neural Networks & Backpropagation",
@@ -4194,7 +3132,7 @@
         "explanation": "Keempat faktor tersebut semuanya memengaruhi kecepatan konvergensi (jumlah *epoch* yang dibutuhkan): **inisialisasi bobot** menentukan titik awal optimisasi, **learning rate** menentukan ukuran langkah update, **fungsi aktivasi** memengaruhi besar gradien dan risiko *vanishing gradient* (mis. ReLU jauh lebih cepat konvergen daripada sigmoid), serta **kedalaman jaringan** memengaruhi kompleksitas permukaan *loss* dan propagasi gradien."
       },
       {
-        "id": "q18",
+        "id": "q12",
         "type": "fill_in_group",
         "points": 11,
         "topic": "Neural Networks & Backpropagation",
@@ -4278,59 +3216,7 @@
         ]
       },
       {
-        "id": "q19",
-        "type": "essay",
-        "points": 10,
-        "topic": "Pre-processing & Feature Selection",
-        "tags": [
-          "feature-selection",
-          "information-gain",
-          "variance",
-          "missing-ratio",
-          "chi-square"
-        ],
-        "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 3)**\n\nDiberikan sebuah dataset dengan 5 fitur. Berikut adalah hasil evaluasi dari fitur-fitur tersebut:\n\n| Fitur | Information Gain | Variance | Missing Ratio | Chi-Square |\n| --- | --- | --- | --- | --- |\n| A | 0.85 | 0.22 | 0.10 | 12.5 |\n| B | 0.20 | 0.20 | 0.30 | 2.8 |\n| C | 0.12 | 0.18 | 0.05 | 4.5 |\n| D | 0.08 | 0.015 | 0.05 | 1.1 |\n| E | 0.35 | 0.20 | 0.00 | 6.7 |\n\nBerdasarkan tabel di atas, tentukan **dua** fitur yang akan **dihapus** dan alasannya! *(Tuliskan Fitur #1 beserta alasannya, serta Fitur #2 beserta alasannya.)*",
-        "placeholder": "Fitur #1:...\nAlasan:...\n\nFitur #2:...\nAlasan:...",
-        "minRows": 6,
-        "referenceAnswer": "**Fitur #1 yang dihapus: Fitur D**\n- **Alasan:** Fitur D memiliki kinerja terburuk di hampir seluruh metrik seleksi fitur: *Information Gain* paling rendah (`0.08`), *Variance* sangat kecil / mendekati konstan (`0.015`), dan skor *Chi-Square* paling rendah (`1.1`). Artinya fitur D hampir tidak memiliki variasi data maupun keterkaitan statistik terhadap label target.\n\n**Fitur #2 yang dihapus: Fitur B**\n- **Alasan:** Fitur B memiliki *Missing Ratio* tertinggi di antara seluruh fitur (`0.30` atau 30% nilai hilang) sekaligus skor *Chi-Square* terendah kedua (`2.8`). Dibandingkan fitur C yang memiliki *Missing Ratio* sangat rendah (`0.05`) dan *Chi-Square* lebih tinggi (`4.5`), fitur B jauh lebih berisiko menimbulkan noise/bias imputasi dengan hubungan statistik yang lebih lemah terhadap target.",
-        "rubricPoints": [
-          "Memilih Fitur D sebagai salah satu fitur yang dihapus (2.5 poin).",
-          "Menjelaskan alasan penghapusan Fitur D berbasis bukti tabel: Information Gain terendah (0.08), Variance sangat kecil (0.015), dan Chi-Square terendah (1.1) (2.5 poin).",
-          "Memilih Fitur B sebagai fitur kedua yang dihapus (2.5 poin).",
-          "Menjelaskan alasan penghapusan Fitur B berbasis bukti tabel: Missing Ratio paling tinggi (0.30 / 30%) dan Chi-Square rendah (2.8, terendah kedua) (2.5 poin)."
-        ],
-        "explanation": "Fitur A (`IG=0.85, Chi2=12.5`) dan E (`IG=0.35, Missing=0.00, Chi2=6.7`) jelas paling informatif dan wajib dipertahankan. Fitur D jelas terburuk pada hampir semua metrik (`IG=0.08, Var=0.015, Chi2=1.1`), sedangkan di antara B dan C, B memiliki tingkat data hilang paling tinggi (`30%`) dan dependensi Chi-Square terendah kedua (`2.8`), sehingga dua fitur yang paling tepat dihapus adalah **D** dan **B**.",
-        "scored": true
-      },
-      {
-        "id": "q20",
-        "type": "essay",
-        "points": 6,
-        "topic": "Evaluasi Model & Imbalanced Data",
-        "tags": [
-          "imbalanced",
-          "recall",
-          "precision",
-          "ensemble",
-          "voting"
-        ],
-        "difficulty": "medium",
-        "stem": "**(SOAL INI MENGUJI CPMK1 - SubCPMK 5)**\n\nSebuah rumah sakit mengembangkan dua model *machine learning* untuk memprediksi risiko bunuh diri dalam 12 bulan ke depan berdasarkan rekam medis dan data psikososial pasien. Dataset terdiri dari 25.000 pasien dengan 300 pasien tercatat melakukan percobaan bunuh diri.\n\nTerdapat dua model yang diuji:\n\n| Metrik | Model A | Model B |\n| --- | --- | --- |\n| Accuracy | 98.8% | 97.5% |\n| Precision | 0.30 | 0.55 |\n| Recall | 0.50 | 0.25 |\n| F1-score | 0.37 | 0.34 |\n\n1. Jelaskan model mana yang lebih baik antara A dan B beserta alasannya. **(4 poin)**\n2. Jika Anda diminta menggabungkan kedua model tersebut (misalnya dengan *ensemble* atau sistem *voting*), jelaskan strategi yang bisa digunakan untuk memanfaatkan kelebihan masing-masing model agar performa keseluruhan lebih baik dalam konteks kasus ini. **(2 poin)**",
-        "placeholder": "1. Model yang lebih baik dan alasannya...\n\n2. Strategi penggabungan (ensemble/voting)...",
-        "minRows": 8,
-        "referenceAnswer": "**1. Model yang lebih baik: Model A (4 poin)**\n- **Ketimpangan kelas (*imbalanced dataset*):** Hanya 300 dari 25.000 pasien ($1.2\\%$) yang termasuk kelas positif (melakukan percobaan bunuh diri). Oleh karena itu, metrik **Accuracy** tidak dapat dijadikan acuan utama (bahkan model naif yang selalu memprediksi negatif sudah menghasilkan akurasi $24700/25000 = 98.8\\%$).\n- **Konsekuensi kesalahan prediksi:** Pada prediksi risiko bunuh diri, **False Negative (FN)** — gagal mendeteksi pasien yang benar-benar berisiko — memiliki konsekuensi sangat fatal (kehilangan nyawa). Sebaliknya, **False Positive (FP)** masih lebih dapat ditoleransi karena tindak lanjutnya berupa asesmen/konseling klinis.\n- **Perbandingan metrik:** Oleh karena itu, metrik prioritas utama adalah **Recall** (sensitivitas). **Model A** memiliki Recall dua kali lebih tinggi daripada Model B ($0.50$ vs $0.25$, artinya mendeteksi ~150 dari 300 kasus dibanding hanya ~75 oleh Model B) dan juga unggul pada **F1-score** ($0.37$ vs $0.34$). Dengan demikian, **Model A lebih baik** untuk kasus ini.\n\n**2. Strategi Penggabungan / Ensemble Model A dan Model B (2 poin)**\n- Memanfaatkan keunggulan **Model A (Recall tinggi → deteksi luas/sensitif)** dan **Model B (Precision tinggi → keyakinan alarm tinggi)**:\n 1. **Sistem Triase Bertingkat (*Tiered Risk Stratification*) / OR-Voting Berprioritas:**\n - Jika **Model A = Positif DAN Model B = Positif** $\\to$ kategorikan **Risiko Sangat Tinggi** (intervensi segera/darurat, memanfaatkan presisi tinggi Model B).\n - Jika **hanya Model A = Positif** (atau salah satu positif pada skema *OR-voting*) $\\to$ kategorikan **Risiko Sedang / Perlu Evaluasi Lanjutan** (skrining klinis tambahan untuk mempertahankan Recall tinggi dan menekan FN).\n - Jika **keduanya Negatif** $\\to$ Risiko Rendah.\n 2. **Weighted Soft Voting / Stacking:** Menggabungkan probabilitas prediksi $p_{\\text{ens}} = w_A p_A + w_B p_B$ dengan bobot lebih besar untuk Model A (atau melatih *meta-learner* dengan *cost-sensitive loss* / optimasi $F_2$-score) dan menyetel *decision threshold* agar Recall tetap tinggi sambil memanfaatkan sinyal Model B untuk mengurangi *false positive* yang tidak relevan.",
-        "rubricPoints": [
-          "Mengidentifikasi bahwa dataset sangat imbalanced (300/25.000 = 1.2%) sehingga Accuracy menyesatkan (1 poin).",
-          "Menjelaskan bahwa Recall adalah metrik prioritas karena biaya False Negative jauh lebih fatal daripada False Positive pada kasus risiko bunuh diri (1.5 poin).",
-          "Menyimpulkan Model A lebih baik dengan dukungan angka perbandingan Recall (0.50 vs 0.25) dan F1-score (0.37 vs 0.34) (1.5 poin).",
-          "Mengusulkan strategi ensemble/voting yang konkret dan relevan dengan memanfaatkan kelebihan Model A (Recall tinggi) dan Model B (Precision tinggi), misalnya weighted soft voting, triase bertingkat, OR-voting berprioritas, atau stacking berbiaya asimetris (2 poin)."
-        ],
-        "explanation": "Pada deteksi risiko bunuh diri dengan prevalensi $1.2\\%$, meminimalkan False Negative (memaksimalkan Recall) sangat krusial, sehingga Model A ($\\text{Recall}=0.50, F_1=0.37$) lebih baik dari Model B. Keduanya dapat digabungkan dengan *weighted soft voting*, *stacking*, atau sistem triase bertingkat (Model A untuk menjaga sensitivitas skrining, Model B untuk menandai prioritas intervensi berpresisi tinggi).",
-        "scored": true
-      },
-      {
-        "id": "q21",
+        "id": "q13",
         "type": "fill_in_group",
         "points": 10,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4510,7 +3396,7 @@
         ]
       },
       {
-        "id": "q22",
+        "id": "q14",
         "type": "essay",
         "points": 6,
         "topic": "Clustering & Evaluasi Clustering",
@@ -4520,7 +3406,7 @@
           "perbandingan-clustering"
         ],
         "difficulty": "medium",
-        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 1, 4)**\n\n*(Merujuk pada dataset mahasiswa pada Soal 21: Ani [F, 3.1, 20], Budi [M, 3.6, 20], Citra [F, 3.7, 21], Dita [F, 2.1, 12], Edi [M, 2.6, 12], Fika [F, 2.9, 18].)*\n\n4. Perhatikan hasil akhir *clustering* yang anda peroleh untuk mendapatkan **2 buah cluster** dari *k-means clustering* di poin (2) dan *agglomerative clustering* di poin (3)!\n- Jabarkan anggota setiap *cluster* pada hasil akhir masing-masing pendekatan tersebut!\n- Apakah hasilnya **SAMA** atau **BERBEDA**?\n- Jelaskan jawaban anda!",
+        "stem": "**(Soal ini menguji CPMK1 - SubCPMK 1, 4)**\n\n*(Merujuk pada dataset mahasiswa pada Soal 13: Ani [F, 3.1, 20], Budi [M, 3.6, 20], Citra [F, 3.7, 21], Dita [F, 2.1, 12], Edi [M, 2.6, 12], Fika [F, 2.9, 18].)*\n\n4. Perhatikan hasil akhir *clustering* yang anda peroleh untuk mendapatkan **2 buah cluster** dari *k-means clustering* di poin (2) dan *agglomerative clustering* di poin (3)!\n- Jabarkan anggota setiap *cluster* pada hasil akhir masing-masing pendekatan tersebut!\n- Apakah hasilnya **SAMA** atau **BERBEDA**?\n- Jelaskan jawaban anda!",
         "placeholder": "Anggota cluster K-Means:\n...\n\nAnggota cluster Agglomerative:\n...\n\nKesimpulan (SAMA / BERBEDA) & Penjelasan:\n...",
         "minRows": 8,
         "referenceAnswer": "**1. Penjabaran Anggota Setiap Cluster (2 cluster akhir):**\n- **K-Means Clustering (konvergen di iterasi ke-3):**\n - Cluster 1: **{Ani, Budi, Citra, Fika}**\n - Cluster 2: **{Dita, Edi}**\n- **Agglomerative Clustering (Complete Linkage, Manhattan distance):**\n - Langkah 1 (5 cluster): `{Ani, Citra}` ($d = 1.6$)\n - Langkah 2 (4 cluster): `{Dita, Edi}` ($d = 2.5$)\n - Langkah 3 (3 cluster): `{Ani, Budi, Citra}` ($d_{\\max} = \\max(2.5, 3.1) = 3.1$)\n - Langkah 4 (2 cluster): `{Ani, Budi, Citra, Fika}` ($d_{\\max} = \\max(2.2, 4.7, 3.8) = 4.7$, jauh lebih kecil daripada jarak ke `{Dita, Edi}` yang berkisar $6.8$–$12.1$)\n - Hasil 2 cluster: **{Ani, Budi, Citra, Fika}** dan **{Dita, Edi}**.\n\n**2. Perbandingan Hasil:**\nHasil kedua pendekatan tersebut adalah **SAMA**.\n\n**3. Penjelasan:**\nData tidak melalui tahap normalisasi/standarisasi fitur sehingga fitur **Jumlah SKS** memiliki skala nilai jauh lebih besar (rentang 12–21, selisih hingga 9 poin) dibandingkan **IPK** (rentang 2.1–3.7, selisih maks 1.6) dan **Gender one-hot** (selisih Manhattan maks 2). Akibatnya, perhitungan jarak Manhattan pada kedua algoritma sangat didominasi oleh perbedaan Jumlah SKS (dan selaras pula dengan IPK): kelompok mahasiswa dengan SKS tinggi (`18–21 SKS`, IPK `2.9–3.7`: Ani, Budi, Citra, Fika) terpisah sangat jauh dari kelompok SKS rendah (`12 SKS`, IPK `2.1–2.6`: Dita, Edi). Karena struktur pemisahan kedua kelompok sangat tegas, K-Means dan Agglomerative Complete Linkage menghasilkan partisi akhir yang identik.",
@@ -4534,7 +3420,7 @@
         "scored": true
       },
       {
-        "id": "q23",
+        "id": "q15",
         "type": "essay",
         "points": 15,
         "topic": "Linear, Lasso, Ridge & Softmax Regression",
@@ -4581,11 +3467,9 @@
     "course": "KASDAD",
     "section": "latihan-uas",
     "title": "UAS KASDD — Ganjil 2024/2025",
-    "description": "Ujian Akhir Semester Kecerdasan Artifisial & Sains Data Dasar Semester Gasal 2024/2025 (14 soal, total 100 poin): Teorema Bayes, Naive Bayes, Imbalanced Data (Class Weighting & Tomek Link), Clustering (HAC & K-Means), Linear/Logistic/Softmax Regression, Regularisasi Ridge/Lasso, dan Neural Network (MLP & Backpropagation).",
-    "suggestedMinutes": 120,
+    "description": "Soal asli UAS KASDD Semester Gasal 2024/2025 yang telah disesuaikan dengan cakupan UAS (Linear Regression sampai Neural Networks — 9 soal, 70 poin asli): Clustering (HAC & K-Means), Linear/Logistic/Softmax Regression & Gradient Descent, Regularisasi Ridge/Lasso, serta Neural Network (MLP & Backpropagation).",
+    "suggestedMinutes": 85,
     "topics": [
-      "Teorema Bayes & Naive Bayes",
-      "Imbalanced Classification",
       "Clustering (HAC & K-Means)",
       "Linear & Logistic Regression",
       "Softmax Regression",
@@ -4598,34 +3482,6 @@
     "questions": [
       {
         "id": "q1",
-        "type": "fill_in_group",
-        "points": 5,
-        "topic": "Teorema Bayes & Naive Bayes",
-        "tags": [
-          "bayes",
-          "probabilitas-total"
-        ],
-        "difficulty": "medium",
-        "stem": "Diketahui t-virus menyebabkan peningkatan agresivitas pada 90% pasien yang terinfeksi. Probabilitas seseorang terinfeksi t-virus adalah 1%. Lebih lanjut lagi, probabilitas peningkatan agresivitas bagi yang tidak terinfeksi t-virus hanyalah 5%. Jika Tuan X menunjukkan peningkatan agresivitas, berapakah probabilitas bahwa ia memiliki t-virus, yakni $P(\\text{t-virus} \\mid \\text{increased-aggression})$? Harap berikan jawaban dalam format desimal yang dipisahkan oleh simbol titik (misalnya, `0.0001`).\n\n**Petunjuk:** Selain teorema Bayes, Hukum Probabilitas Total (*Law of Total Probability*) juga dapat berguna dalam proses mendapatkan jawaban akhir.",
-        "template": "Jawaban: {{prob}}",
-        "blanks": [
-          {
-            "id": "prob",
-            "inputType": "number",
-            "answer": 0.15385,
-            "decimals": 5,
-            "tolerance": 0.0005
-          }
-        ],
-        "explanation": "Dengan Teorema Bayes dan Hukum Probabilitas Total, peluang total peningkatan agresivitas adalah $P(A) = 0.90(0.01) + 0.05(0.99) = 0.009 + 0.0495 = 0.0585$. Sehingga $P(\\text{t-virus} \\mid A) = \\frac{0.009}{0.0585} = \\frac{2}{13} \\approx 0.15385$.",
-        "workedSteps": [
-          "Identifikasi probabilitas: $P(T) = 0.01$, $P(\\neg T) = 0.99$, $P(A \\mid T) = 0.90$, dan $P(A \\mid \\neg T) = 0.05$.",
-          "Hitung probabilitas marginal $P(A)$ dengan Hukum Probabilitas Total: $P(A) = P(A \\mid T)P(T) + P(A \\mid \\neg T)P(\\neg T) = (0.90)(0.01) + (0.05)(0.99) = 0.009 + 0.0495 = 0.0585$.",
-          "Terapkan Teorema Bayes: $P(T \\mid A) = \\frac{P(A \\mid T)P(T)}{P(A)} = \\frac{0.009}{0.0585} = \\frac{2}{13} \\approx 0.153846 \\approx 0.15385$."
-        ]
-      },
-      {
-        "id": "q2",
         "type": "fill_in_group",
         "points": 12,
         "topic": "Clustering (HAC & K-Means)",
@@ -4685,250 +3541,7 @@
         ]
       },
       {
-        "id": "q3",
-        "type": "fill_in_group",
-        "points": 4,
-        "topic": "Imbalanced Classification",
-        "tags": [
-          "class-weighting",
-          "cost-sensitive"
-        ],
-        "difficulty": "easy",
-        "stem": "Pada suatu dataset, tentukan pembobotan kelas (*class weighting*) untuk pendekatan *cost-sensitive logistic regression* jika diketahui terdapat total 10000 data point dengan: 2000 dari Kelas 0 dan 8000 dari Kelas 1. Gunakan simbol titik (`.`) sebagai *decimal separator*.",
-        "template": "Jawaban:\n- Bobot Kelas 0: {{w0}}\n- Bobot Kelas 1: {{w1}}",
-        "blanks": [
-          {
-            "id": "w0",
-            "inputType": "number",
-            "answer": 2.5,
-            "decimals": 3,
-            "tolerance": 0.005,
-            "weight": 2
-          },
-          {
-            "id": "w1",
-            "inputType": "number",
-            "answer": 0.625,
-            "decimals": 3,
-            "tolerance": 0.002,
-            "weight": 2
-          }
-        ],
-        "explanation": "Menggunakan formula *balanced class weight* $w_c = \\frac{N}{K \\cdot N_c}$ dengan $N = 10000$ dan $K = 2$ kelas: $w_0 = \\frac{10000}{2 \\times 2000} = 2.5$ dan $w_1 = \\frac{10000}{2 \\times 8000} = 0.625$.",
-        "workedSteps": [
-          "Formula pembobotan kelas seimbang: $w_c = \\frac{N_{\\text{total}}}{K \\cdot N_c}$ dengan $N_{\\text{total}} = 10000$ dan jumlah kelas $K = 2$.",
-          "Bobot Kelas 0: $w_0 = \\frac{10000}{2 \\times 2000} = \\frac{10000}{4000} = 2.5$.",
-          "Bobot Kelas 1: $w_1 = \\frac{10000}{2 \\times 8000} = \\frac{10000}{16000} = 0.625$."
-        ]
-      },
-      {
-        "id": "q4",
-        "type": "fill_in_group",
-        "points": 15,
-        "topic": "Teorema Bayes & Naive Bayes",
-        "tags": [
-          "naive-bayes",
-          "klasifikasi",
-          "posterior"
-        ],
-        "difficulty": "medium",
-        "stem": "Perhatikan dataset berikut dengan **\"Main Sepak Bola?\"** sebagai target label:\n\nJika diketahui bahwa pada suatu hari di akhir pekan, cuacanya cerah dengan angin ringan, tentukan apakah pada hari itu akan bermain sepak bola atau tidak, berdasarkan *Naive Bayes Classification*! Harap berikan jawaban dalam format desimal yang dipisahkan oleh simbol titik (misalnya, `0.0001`). Lakukan pembulatan (maksimal) empat angka setelah titik.",
-        "media": [
-          {
-            "kind": "image",
-            "src": "asset:uas24g1-q4-table.png",
-            "alt": "Tabel dataset 8 hari Main Sepak Bola dengan kolom Hari, Cuaca, Angin, Akhir Pekan?, dan Main Sepak Bola?",
-            "caption": "Dataset Main Sepak Bola (8 data latih)"
-          }
-        ],
-        "template": "Jawab pertanyaan-pertanyaan berikut:\n- $P(\\text{main-sepak-bola}=\\text{Ya})$ merupakan {{prob_type_1}} probability dengan nilai {{p_ya}}\n- $P(\\text{cuaca}=\\text{Cerah} \\mid \\text{main-sepak-bola}=\\text{Ya})$ merupakan {{prob_type_2}} probability dengan nilai {{p_cerah_ya}}\n- Tentukan nilai berikut sebagai acuan dalam penentuan bermain sepak bola atau tidak:\n- $P(\\text{main-sepak-bola}=\\text{Ya} \\mid \\text{cuaca}=\\text{Cerah}, \\text{angin}=\\text{Ringan}, \\text{akhir-pekan}=\\text{Ya}) \\propto$ {{post_ya}} *(tidak perlu dibagi dengan marginal probability)*\n- $P(\\text{main-sepak-bola}=\\text{Tidak} \\mid \\text{cuaca}=\\text{Cerah}, \\text{angin}=\\text{Ringan}, \\text{akhir-pekan}=\\text{Ya}) \\propto$ {{post_tidak}} *(tidak perlu dibagi dengan marginal probability)*\n- Apakah di hari tersebut, pada akhirnya jadi bermain sepak bola? {{decision}}",
-        "blanks": [
-          {
-            "id": "prob_type_1",
-            "inputType": "select",
-            "answer": "prior",
-            "options": [
-              {
-                "id": "prior",
-                "label": "prior"
-              },
-              {
-                "id": "posterior",
-                "label": "posterior"
-              },
-              {
-                "id": "class conditional",
-                "label": "class conditional"
-              },
-              {
-                "id": "marginal",
-                "label": "marginal"
-              }
-            ],
-            "weight": 2
-          },
-          {
-            "id": "p_ya",
-            "inputType": "number",
-            "answer": 0.625,
-            "decimals": 4,
-            "tolerance": 0.001,
-            "weight": 2
-          },
-          {
-            "id": "prob_type_2",
-            "inputType": "select",
-            "answer": "class conditional",
-            "options": [
-              {
-                "id": "prior",
-                "label": "prior"
-              },
-              {
-                "id": "posterior",
-                "label": "posterior"
-              },
-              {
-                "id": "class conditional",
-                "label": "class conditional"
-              },
-              {
-                "id": "marginal",
-                "label": "marginal"
-              }
-            ],
-            "weight": 2
-          },
-          {
-            "id": "p_cerah_ya",
-            "inputType": "number",
-            "answer": 0.4,
-            "decimals": 4,
-            "tolerance": 0.001,
-            "weight": 2
-          },
-          {
-            "id": "post_ya",
-            "inputType": "number",
-            "answer": 0.12,
-            "decimals": 4,
-            "tolerance": 0.001,
-            "weight": 3
-          },
-          {
-            "id": "post_tidak",
-            "inputType": "number",
-            "answer": 0.0278,
-            "decimals": 4,
-            "tolerance": 0.0005,
-            "weight": 3
-          },
-          {
-            "id": "decision",
-            "inputType": "select",
-            "answer": "ya",
-            "options": [
-              {
-                "id": "ya",
-                "label": "Ya"
-              },
-              {
-                "id": "tidak",
-                "label": "Tidak"
-              }
-            ],
-            "weight": 1
-          }
-        ],
-        "explanation": "Dari 8 data, 5 berlabel `Ya` ($P(\\text{Ya}) = 5/8 = 0.625$, *prior probability*) dan 3 berlabel `Tidak` ($P(\\text{Tidak}) = 3/8 = 0.375$). $P(\\text{Cerah} \\mid \\text{Ya}) = 2/5 = 0.4$ merupakan *class conditional probability* (*likelihood*). Dengan asumsi independensi bersyarat Naive Bayes, skor posterior tak-ternormalisasi kelas `Ya` adalah $0.12$ dan kelas `Tidak` adalah $\\frac{1}{36} \\approx 0.0278$. Karena $0.12 > 0.0278$, prediksi akhirnya adalah **Ya**.",
-        "workedSteps": [
-          "Hitung *prior probability*: $P(\\text{Ya}) = \\frac{5}{8} = 0.625$ (Hari 1, 2, 3, 7, 8) dan $P(\\text{Tidak}) = \\frac{3}{8} = 0.375$ (Hari 4, 5, 6).",
-          "Hitung *class conditional probabilities* untuk kelas `Ya` (5 data): $P(\\text{Cerah} \\mid \\text{Ya}) = \\frac{2}{5} = 0.4$, $P(\\text{Ringan} \\mid \\text{Ya}) = \\frac{4}{5} = 0.8$, $P(\\text{Akhir Pekan}=\\text{Ya} \\mid \\text{Ya}) = \\frac{3}{5} = 0.6$.",
-          "Skor posterior kelas `Ya`: $0.625 \\times 0.4 \\times 0.8 \\times 0.6 = 0.12$.",
-          "Hitung *class conditional probabilities* untuk kelas `Tidak` (3 data): $P(\\text{Cerah} \\mid \\text{Tidak}) = \\frac{1}{3}$, $P(\\text{Ringan} \\mid \\text{Tidak}) = \\frac{1}{3}$, $P(\\text{Akhir Pekan}=\\text{Ya} \\mid \\text{Tidak}) = \\frac{2}{3}$.",
-          "Skor posterior kelas `Tidak`: $\\frac{3}{8} \\times \\frac{1}{3} \\times \\frac{1}{3} \\times \\frac{2}{3} = \\frac{1}{36} \\approx 0.027778 \\approx 0.0278$.",
-          "Karena $0.12 > 0.0278$, maka diputuskan **Ya** (jadi bermain sepak bola)."
-        ]
-      },
-      {
-        "id": "q5",
-        "type": "multiple_choice",
-        "points": 3,
-        "topic": "Imbalanced Classification",
-        "tags": [
-          "class-weighting",
-          "logistic-regression",
-          "imbalanced"
-        ],
-        "difficulty": "easy",
-        "stem": "Apa keuntungan menggunakan pembobotan kelas (*class weighting*) pada algoritma seperti *logistic regression* untuk dataset yang timpang (*imbalanced*)?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Menyesuaikan bobot agar model lebih berfokus pada kelas mayoritas."
-          },
-          {
-            "id": "b",
-            "text": "Memberikan bobot lebih besar pada kelas minoritas."
-          },
-          {
-            "id": "c",
-            "text": "Mengurangi jumlah data pada kelas mayoritas."
-          },
-          {
-            "id": "d",
-            "text": "Meningkatkan jumlah data secara otomatis agar lebih seimbang."
-          }
-        ],
-        "correctOptionIds": [
-          "b"
-        ],
-        "explanation": "*Class weighting* (*cost-sensitive learning*) memberikan bobot/penalti kesalahan yang lebih besar pada kelas minoritas di dalam fungsi *loss* tanpa mengubah jumlah data (tidak menghapus data mayoritas seperti *undersampling* dan tidak menduplikasi data minoritas seperti *oversampling*)."
-      },
-      {
-        "id": "q6",
-        "type": "multiple_choice",
-        "points": 3,
-        "topic": "Imbalanced Classification",
-        "tags": [
-          "tomek-link",
-          "undersampling"
-        ],
-        "difficulty": "medium",
-        "stem": "Perhatikan diagram pencar (*scatterplot*) untuk data 2 dimensi di bawah ini. Terdapat dua kelas: positif dan negatif.\n\nPilih jawaban yang paling tepat terkait dengan penerapan *tomek link undersampling* pada data tersebut:",
-        "media": [
-          {
-            "kind": "image",
-            "src": "asset:uas24g1-q6-tomek.png",
-            "alt": "Scatterplot 2D dengan 8 titik kelas positif (+) oranye dan 5 titik kelas negatif (-) biru, dengan titik a (+), b (-), dan c (-) diberi label",
-            "caption": "Diagram pencar 2D kelas positif (+) dan negatif (-)"
-          }
-        ],
-        "options": [
-          {
-            "id": "a",
-            "text": "Data point b akan dihapus."
-          },
-          {
-            "id": "b",
-            "text": "Data point c akan dihapus."
-          },
-          {
-            "id": "c",
-            "text": "Data point a akan dihapus."
-          },
-          {
-            "id": "d",
-            "text": "Tidak ada data point yang dihapus."
-          }
-        ],
-        "correctOptionIds": [
-          "c"
-        ],
-        "explanation": "Pada grafik terdapat 8 titik kelas positif (`+`, mayoritas) dan 5 titik kelas negatif (`-`, minoritas). Titik `a` (`+`) dan titik `b` (`-`) saling menjadi tetangga terdekat satu sama lain dan berasal dari kelas berbeda, sehingga pasangan `(a, b)` membentuk sebuah *Tomek link*. Dalam *Tomek link undersampling*, titik dari **kelas mayoritas** pada pasangan tersebut yang dihapus, yaitu **data point a**."
-      },
-      {
-        "id": "q7",
+        "id": "q2",
         "type": "multiple_choice",
         "points": 3,
         "topic": "Clustering (HAC & K-Means)",
@@ -4962,7 +3575,7 @@
         "explanation": "Algoritma K-Means berhenti (konvergen) ketika keanggotaan cluster tidak berubah lagi atau posisi setiap *centroid* tidak lagi berubah secara signifikan (atau telah mencapai batas iterasi maksimum)."
       },
       {
-        "id": "q8",
+        "id": "q3",
         "type": "fill_in_group",
         "points": 6,
         "topic": "Linear & Logistic Regression",
@@ -5039,7 +3652,7 @@
         "explanation": "1) Karena $\\mathbf{x} = [1, x_1, \\dots, x_M]^\\top$ dan $\\mathbf{w} = [w_0, w_1, \\dots, w_M]^\\top$ memiliki panjang $1 + M$ (bias + seluruh fitur input), gradien $\\frac{\\partial E(\\mathbf{w})}{\\partial \\mathbf{w}}$ juga berupa vektor dengan panjang $1 + \\text{jumlah fitur input}$.\n2) Dari aturan update $\\mathbf{w}_b = \\mathbf{w}_a - \\alpha \\frac{\\partial E(\\mathbf{w}_a)}{\\partial \\mathbf{w}_a}$ diperoleh $\\mathbf{w}_a - \\mathbf{w}_b = \\alpha \\frac{\\partial E(\\mathbf{w}_a)}{\\partial \\mathbf{w}_a}$ (searah karena $\\alpha > 0$) dan $\\|\\mathbf{w}_b - \\mathbf{w}_a\\| = \\alpha \\|\\frac{\\partial E(\\mathbf{w}_a)}{\\partial \\mathbf{w}_a}\\|$ (jika kiri $\\to 0$, gradien $\\to 0$). Jika $\\alpha$ terlalu besar dekat minima, langkah update dapat melampaui (*overshoot*) minima sehingga error justru menjauh. Sebaliknya, $N = 1$ (SGD) justru rentan berosilasi karena gradien per sampel berisik, dan semakin besar $N$, komputasi gradien per langkah semakin mahal."
       },
       {
-        "id": "q9",
+        "id": "q4",
         "type": "fill_in_group",
         "points": 9,
         "topic": "Linear & Logistic Regression",
@@ -5115,7 +3728,7 @@
         ]
       },
       {
-        "id": "q10",
+        "id": "q5",
         "type": "fill_in_group",
         "points": 10,
         "topic": "Linear & Logistic Regression",
@@ -5241,7 +3854,7 @@
         "explanation": "1) Ruang fitur berdimensi $M = 4$ ($\\mathbb{R}^4$); persamaan batas keputusan $\\mathbf{w}^\\top \\mathbf{x} = 0$ memiliki 1 kendala linier sehingga membentuk **hyperplane linier 3-dimensi** ($(M - 1)$-dimensi).\n2) Batas keputusan $y = 0.5 \\iff \\mathbf{w}^\\top \\mathbf{x} = 0$ adalah *hyperplane* pemisah, dan keberadaan suatu $\\mathbf{w}$ yang menempatkan semua data kelas 1 di sisi $> 0$ serta semua data kelas 0 di sisi $< 0$ membuktikan $\\mathcal{D}$ *linearly separable*. Gagalnya satu $\\mathbf{w}$ tertentu tidak membuktikan data tidak *linearly separable*.\n3) *Logistic regression* meminimalkan *binary cross-entropy* (NLL distribusi Bernoulli) dan memodelkan *log-odds* secara linier: $\\log\\frac{P(1\\mid\\mathbf{x})}{P(0\\mid\\mathbf{x})} = \\mathbf{w}^\\top \\mathbf{x}$.\n4) Untuk $\\mathbf{w} = [-1, 1, -2]^\\top$, persamaan *hyperplane* adalah $-1 + x_1 - 2x_2 = 0 \\iff x_2 = 0.5x_1 - 0.5$ (bukan $-1$). Jika $\\mathbf{x}^{(i)}, \\mathbf{x}^{(j)}$ berada di *hyperplane*, maka $\\mathbf{w}^\\top(\\mathbf{x}^{(j)} - \\mathbf{x}^{(i)}) = 0 - 0 = 0$ (ortogonal). Saat $x_1 = 0, x_2 = 0$, $\\mathbf{w}^\\top \\mathbf{x} = -1 < 0 \\implies \\sigma(-1) \\approx 0.269 < 0.5$, sehingga $P(1\\mid\\mathbf{x}) < P(0\\mid\\mathbf{x})$."
       },
       {
-        "id": "q11",
+        "id": "q6",
         "type": "fill_in_group",
         "points": 9,
         "topic": "Softmax Regression",
@@ -5290,7 +3903,7 @@
         ]
       },
       {
-        "id": "q12",
+        "id": "q7",
         "type": "fill_in_group",
         "points": 6,
         "topic": "Regularisasi (Ridge & Lasso)",
@@ -5368,7 +3981,7 @@
         "explanation": "1) Suku regularisasi selalu **ditambahkan** (positif) dengan faktor $\\lambda$: pada Ridge $\\|\\mathbf{w}\\|_2^2 = \\mathbf{w}^\\top \\mathbf{w}$, sedangkan pada Lasso $\\|\\mathbf{w}\\|_1 = \\sum |w_i| = (\\text{sgn}(\\mathbf{w}))^\\top \\mathbf{w}$.\n2) Jika $\\lambda = 0$, model kembali ke $E_{ori}(\\mathbf{w})$ yang jenisnya bergantung pada model dasar (bisa linier, logistik, atau softmax — tidak otomatis *cross entropy* ataupun regresi linier biasa). Regularisasi L1 (Lasso) dengan $\\lambda$ besar dapat menghasilkan solusi *sparse* ($w_i = 0$), sedangkan L2 dengan $\\lambda$ sangat besar membuat suku $\\lambda\\|\\mathbf{w}\\|_2^2$ mendominasi total *error* jauh melampaui $E_{ori}(\\mathbf{w})$."
       },
       {
-        "id": "q13",
+        "id": "q8",
         "type": "multiple_choice",
         "points": 3,
         "topic": "Neural Networks & Backpropagation",
@@ -5408,7 +4021,7 @@
         "explanation": "- **(a) Benar:** Menggunakan fungsi aktivasi non-negatif (seperti ReLU, sigmoid, atau softplus) pada output unit tunggal menjamin $F(\\mathbf{x}) \\ge 0$ apa pun aktivasi hidden layer-nya.\n- **(b) Benar:** Komposisi transformasi linier tetap linier ($\\mathbf{W}^{(2)}(\\mathbf{W}^{(1)}\\mathbf{x}+\\mathbf{b}^{(1)})+\\mathbf{b}^{(2)} = \\tilde{\\mathbf{W}}\\mathbf{x}+\\tilde{\\mathbf{b}}$), sehingga diikuti aktivasi Softmax menghasilkan model *softmax regression*.\n- **(c) Salah:** Softmax menormalisasi menggunakan jumlah $\\sum_j e^{z_j}$ atas semua output unit sehingga tidak independen.\n- **(d) Salah:** Aktivasi linier/identitas di seluruh layer menghasilkan model **regresi linier**, bukan *logistic regression*.\n- **(e) Salah:** Nilai output bergantung pula pada matriks bobot koneksi $\\mathbf{W}^{(2)}$ dan hasilnya berupa vektor berdimensi $K$, bukan skalar $MK$."
       },
       {
-        "id": "q14",
+        "id": "q9",
         "type": "fill_in_group",
         "points": 12,
         "topic": "Neural Networks & Backpropagation",
