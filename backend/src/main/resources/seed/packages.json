@@ -24712,6 +24712,1045 @@
     ]
   },
   {
+    "id": "kasdad-latihan-mle-loglikelihood",
+    "course": "KASDAD",
+    "section": "latihan-slide",
+    "title": "Latihan Khusus UAS — Log-Likelihood & MLE (2 Variasi)",
+    "description": "Paket latihan khusus bertaraf UAS KASDD mencakup 2 variasi mendalam Log-Likelihood dan Maximum Likelihood Estimation (MLE): (1) Distribusi Kategorikal 5-kategori dengan efek penskalaan vs perubahan proporsi sampel, dan (2) Distribusi Bernoulli, Conditional Likelihood Logistic Regression i.i.d., serta ekuivalensi Gaussian MLE dengan SSE.",
+    "suggestedMinutes": 45,
+    "topics": [
+      "MLE & Likelihood",
+      "Distribusi Kategorikal",
+      "Distribusi Bernoulli & Gaussian",
+      "Log-Likelihood & NLL"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": true,
+    "cheatSheet": "### Ringkasan Cepat Log-Likelihood & MLE\n- **Kategorikal ($K$ kelas, frekuensi $n_k$, total $N$):** $L(\\mathbf{p}) = \\prod_{k=1}^K p_k^{n_k}$, $\\ln L(\\mathbf{p}) = \\sum_{k=1}^K n_k \\ln p_k$, MLE $\\hat{p}_k = \\frac{n_k}{N}$.\n- **Bernoulli ($N$ data, $k$ sukses):** $L(p) = p^k (1-p)^{N-k}$, $\\ln L(p) = k\\ln p + (N-k)\\ln(1-p)$, MLE $\\hat{p} = \\frac{k}{N}$.\n- **Logistic Regression Conditional Likelihood (i.i.d.):** $L(\\mathbf{w}) = \\prod_{i=1}^N \\hat{p}_i^{y_i}(1-\\hat{p}_i)^{1-y_i}$; memaksimalkan $\\ln L$ ekuivalen meminimalkan **BCE / NLL** ($-\\ln L$).\n- **Gaussian MLE pada Linear Regression:** memaksimalkan $\\ln L(\\mathbf{w})$ dengan galat $\\varepsilon \\sim \\mathcal{N}(0, \\sigma^2)$ ekuivalen meminimalkan **SSE** (tidak bergantung nilai $\\sigma^2 > 0$).\n- **Efek Data Digandakan $c\\times$ (proporsi sama):** nilai optimum $\\ln L$ dan $-\\ln L$ berubah menjadi $c\\times$, namun argmax $\\hat{\\mathbf{p}}$ **tetap sama**. Sebaliknya, penambahan data yang mengubah proporsi akan **mengubah $\\hat{\\mathbf{p}}$**.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "fill_in_group",
+        "points": 50,
+        "topic": "MLE & Likelihood",
+        "tags": [
+          "mle",
+          "log-likelihood",
+          "categorical-distribution",
+          "scaling-invariance"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Variasi 1 — Level UAS: Distribusi Kategorikal & Sifat Penskalaan Log-Likelihood)*\n\nSetiap hari pukul 07.00 WIB di Gate Utara Stasiun KRL Pondok Cina (UI), ribuan penumpang melakukan *tap-in*. Penumpang tersebut dikelompokkan menjadi **5 kategori**: (1) Mahasiswa UI, (2) Pekerja Kantoran, (3) Pelajar SMA, (4) Penumpang Umum, dan (5) Penumpang Prioritas.\n\nVariabel acak one-hot $X$ yang merepresentasikan 1 penumpang yang masuk gate didefinisikan sebagai vektor satuan standar di ruang $\\{0, 1\\}^5$ dengan himpunan *support*:\n$$S = \\{(1,0,0,0,0),\\; (0,1,0,0,0),\\; (0,0,1,0,0),\\; (0,0,0,1,0),\\; (0,0,0,0,1)\\}$$\ndan fungsi massa probabilitas $f$ dengan parameter $\\mathbf{p} = (p_1, p_2, p_3, p_4, p_5)$:\n$$f(X = (a,b,c,d,e)) = p_1^a p_2^b p_3^c p_4^d p_5^e$$\nyang memenuhi $(a,b,c,d,e) \\in S$, $0 \\le p_k \\le 1$, dan $\\sum_{k=1}^5 p_k = 1$.",
+        "template": "#### Bagian 1: Sifat Fungsi Massa Probabilitas $f$\nPilih **semua** pernyataan yang **BENAR**:\n{{cb_prop}}\n\n#### Bagian 2: Evaluasi Log-Likelihood, NLL & Estimasi MLE ($N = 200$ Observasi)\n*Catatan: seluruh logaritma menggunakan logaritma natural ($\\ln$). Bulatkan jawaban numerik ke **3 angka di belakang koma** (misal `0.123`) hanya pada langkah akhir.*\n\nPetugas stasiun mengamati **$N = 200$ penumpang independen (i.i.d.)** dan mencatat frekuensi: **64** Mahasiswa UI ($p_1$), **52** Pekerja Kantoran ($p_2$), **44** Pelajar SMA ($p_3$), **28** Penumpang Umum ($p_4$), dan **12** Penumpang Prioritas ($p_5$). Misalkan $L(\\mathbf{p})$ adalah *likelihood* dari data tersebut:\n- $\\ln L(0.4,\\, 0.2,\\, 0.2,\\, 0.1,\\, 0.1) =$ {{ll_eval}}\n- Negative Log-Likelihood $-\\ln L(0.4,\\, 0.2,\\, 0.2,\\, 0.1,\\, 0.1) =$ {{nll_eval}}\n- Estimasi MLE untuk probabilitas masing-masing kategori: $\\hat{p}_1 =$ {{p1_mle}}, $\\hat{p}_3 =$ {{p3_mle}}, $\\hat{p}_5 =$ {{p5_mle}}\n- Nilai maksimum $\\ln L(\\hat{\\mathbf{p}}) =$ {{ll_max}}\n- Nilai minimum $-\\ln L(\\hat{\\mathbf{p}}) =$ {{nll_min}}\n\n#### Bagian 3: Efek Penskalaan Data ($200 \\to 600$) vs Perubahan Proporsi (+100 Prioritas)\nBandingkan dua skenario perubahan dataset terhadap kondisi awal ($N = 200$):\n- **Skenario I:** Data diperbanyak menjadi **600 observasi** dengan proporsi identik ($3\\times$ lipat: $192, 156, 132, 84, 36$).\n- **Skenario II:** Ditambahkan **100 observasi baru** yang **semuanya** berasal dari kategori 5 (Penumpang Prioritas), sehingga total $N = 300$.\n\nPilih **semua** pernyataan yang **BENAR**:\n{{cb_scale}}",
+        "blanks": [
+          {
+            "id": "cb_prop",
+            "inputType": "checkbox",
+            "answer": [
+              "b",
+              "d"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Peluang penumpang yang masuk adalah Pelajar SMA bernilai $p_2$."
+              },
+              {
+                "id": "b",
+                "label": "Peluang penumpang yang masuk BUKAN Mahasiswa UI adalah $1 - p_1 = p_2 + p_3 + p_4 + p_5$."
+              },
+              {
+                "id": "c",
+                "label": "Terdapat kombinasi parameter sah $(p_1,\\dots,p_5)$ sedemikian hingga $f((a,b,c,d,e)) > 1$."
+              },
+              {
+                "id": "d",
+                "label": "$\\sum_{u \\in S} f(u) = 1$ untuk setiap vektor probabilitas $\\mathbf{p}$ yang valid."
+              }
+            ],
+            "weight": 8
+          },
+          {
+            "id": "ll_eval",
+            "inputType": "number",
+            "answer": -305.252,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 7
+          },
+          {
+            "id": "nll_eval",
+            "inputType": "number",
+            "answer": 305.252,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 5
+          },
+          {
+            "id": "p1_mle",
+            "inputType": "number",
+            "answer": 0.32,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 3
+          },
+          {
+            "id": "p3_mle",
+            "inputType": "number",
+            "answer": 0.22,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 3
+          },
+          {
+            "id": "p5_mle",
+            "inputType": "number",
+            "answer": 0.06,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 3
+          },
+          {
+            "id": "ll_max",
+            "inputType": "number",
+            "answer": -298.405,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 7
+          },
+          {
+            "id": "nll_min",
+            "inputType": "number",
+            "answer": 298.405,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 6
+          },
+          {
+            "id": "cb_scale",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "c"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Pada Skenario I, formula $L(\\mathbf{p})$ berubah menjadi $(L_{\\text{awal}})^3$ dan nilai minimum $(-\\ln L)$ ikut berubah ($3\\times$ lebih besar), tetapi nilai MLE $\\hat{\\mathbf{p}}$ tetap sama."
+              },
+              {
+                "id": "b",
+                "label": "Pada Skenario I, karena jumlah observasi menjadi $3\\times$, nilai optimum $\\ln L(\\hat{\\mathbf{p}})$ tidak berubah dan hanya argmax $\\hat{\\mathbf{p}}$ yang ikut menjadi $3\\times$."
+              },
+              {
+                "id": "c",
+                "label": "Pada Skenario II, proporsi sampel berubah sehingga baik formula $L(\\mathbf{p})$, nilai optimum $\\ln L(\\hat{\\mathbf{p}})$, maupun parameter MLE $\\hat{\\mathbf{p}}$ seluruhnya ikut berubah."
+              },
+              {
+                "id": "d",
+                "label": "Pada Skenario II, nilai $\\hat{p}_1$ tetap $0.320$ karena hanya kategori 5 yang bertambah."
+              }
+            ],
+            "weight": 8
+          }
+        ],
+        "explanation": "Untuk $N=200$ observasi kategorikal i.i.d., $\\ln L(\\mathbf{p}) = 64\\ln p_1 + 52\\ln p_2 + 44\\ln p_3 + 28\\ln p_4 + 12\\ln p_5$. Estimasi MLE tercapai pada frekuensi relatif $\\hat{\\mathbf{p}} = (0.32, 0.26, 0.22, 0.14, 0.06)$ dengan $\\ln L(\\hat{\\mathbf{p}}) \\approx -298.405$. Penskalaan $3\\times$ (Skenario I) mengalikan $\\ln L$ dan $-\\ln L$ dengan $3$ tanpa mengubah $\\hat{\\mathbf{p}}$, sedangkan penambahan data tak proporsional (Skenario II) mengubah penyebut menjadi $300$ sehingga seluruh $\\hat{p}_k$ berubah.",
+        "workedSteps": [
+          "Bagian 1: Pelajar SMA adalah kategori ke-3 ($p_3$, bukan $p_2$); peluang bukan Mahasiswa UI adalah $1 - p_1 = p_2 + p_3 + p_4 + p_5$ (benar); $0 \\le p_k \\le 1$ menjamin $f(u) \\le 1$; $\\sum_{u\\in S} f(u) = \\sum_{k=1}^5 p_k = 1$ (benar).",
+          "Evaluasi pada $(0.4, 0.2, 0.2, 0.1, 0.1)$: $\\ln L = 64\\ln(0.4) + 52\\ln(0.2) + 44\\ln(0.2) + 28\\ln(0.1) + 12\\ln(0.1) = 64\\ln(0.4) + 96\\ln(0.2) + 40\\ln(0.1) = -305.252050 \\approx -305.252$, sehingga $-\\ln L \\approx 305.252$.",
+          "MLE kategorikal: $\\hat{p}_1 = 64/200 = 0.32$, $\\hat{p}_2 = 52/200 = 0.26$, $\\hat{p}_3 = 44/200 = 0.22$, $\\hat{p}_4 = 28/200 = 0.14$, $\\hat{p}_5 = 12/200 = 0.06$.",
+          "Evaluasi pada $\\hat{\\mathbf{p}}$: $\\ln L(\\hat{\\mathbf{p}}) = 64\\ln(0.32) + 52\\ln(0.26) + 44\\ln(0.22) + 28\\ln(0.14) + 12\\ln(0.06) = -298.405333 \\approx -298.405$, sehingga $-\\ln L_{\\min} \\approx 298.405$.",
+          "Skenario I vs II: Saat data $3\\times$ proporsi sama, $\\ln L_{\\text{baru}} = 3\\ln L_{\\text{awal}}$ (nilai optimum dikali $3$, $\\hat{\\mathbf{p}}$ tetap). Pada Skenario II ($N=300$, kategori 5 jadi $112$), $\\hat{p}_1 = 64/300 \\approx 0.213 \\ne 0.32$ dan $\\hat{p}_5 = 112/300 \\approx 0.373$."
+        ]
+      },
+      {
+        "id": "q2",
+        "type": "fill_in_group",
+        "points": 50,
+        "topic": "Distribusi Bernoulli & Gaussian",
+        "tags": [
+          "mle",
+          "bernoulli",
+          "logistic-regression",
+          "gaussian-sse",
+          "iid"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Variasi 2 — Level UAS: MLE Bernoulli, Conditional Likelihood Logistic Regression & Relasi Gaussian MLE–SSE)*\n\nSoal ini menguji variasi lain dari Likelihood dan MLE yang sering muncul pada model klasifikasi biner dan regresi linier:\n1. **Distribusi Bernoulli:** $Y \\in \\{0, 1\\}$ dengan PMF $f(y \\mid p) = p^y (1-p)^{1-y}$.\n2. **Conditional Likelihood Logistic Regression:** Model $\\hat{p}^{(i)} = P(y^{(i)} = 1 \\mid \\mathbf{x}^{(i)}; \\mathbf{w}) = \\sigma(\\mathbf{w}^\\top \\mathbf{x}^{(i)})$ untuk data i.i.d.\n3. **Gaussian Noise pada Linear Regression:** $y^{(i)} = \\mathbf{w}^\\top \\mathbf{x}^{(i)} + \\varepsilon^{(i)}$ dengan $\\varepsilon^{(i)} \\sim \\mathcal{N}(0, \\sigma^2)$ i.i.d.",
+        "template": "#### Bagian 1: MLE Distribusi Bernoulli (Deteksi Transaksi Fraud)\nSebuah bank mengamati **$N = 80$ transaksi independen (i.i.d.)**, terdiri dari **20 transaksi fraud ($y = 1$)** dan **60 transaksi normal ($y = 0$)**.\n\nPilih **semua** pernyataan yang **BENAR** mengenai model Bernoulli tersebut:\n{{cb_bern}}\n\nHitung nilai-nilai berikut (logaritma natural $\\ln$, presisi **3 tempat desimal**):\n- $\\ln L(0.5) =$ {{bern_ll_05}}\n- Estimasi MLE probabilitas transaksi fraud: $\\hat{p}_{\\text{MLE}} =$ {{bern_p_mle}}\n- Nilai maksimum $\\ln L(\\hat{p}_{\\text{MLE}}) =$ {{bern_ll_max}}\n- Rata-rata Negative Log-Likelihood ($-\\frac{1}{N}\\ln L(\\hat{p}_{\\text{MLE}})$) $=$ {{bern_mean_nll}}\n\n#### Bagian 2: Conditional Likelihood Logistic Regression & Ekuivalensi Gaussian MLE\nSuatu model **Logistic Regression** dievaluasi pada **4 sampel validasi i.i.d.** dan menghasilkan probabilitas prediksi $\\hat{p}^{(i)} = P(y=1 \\mid \\mathbf{x}^{(i)})$ sebagai berikut:\n\n| Sampel ke-$i$ | Label Asli $y^{(i)}$ | Prediksi Model $\\hat{p}^{(i)} = P(y=1\\mid\\mathbf{x}^{(i)})$ |\n| --- | --- | --- |\n| 1 | $1$ | $0.80$ |\n| 2 | $0$ | $0.25$ |\n| 3 | $1$ | $0.60$ |\n| 4 | $0$ | $0.10$ |\n\n- Total *likelihood* keempat sampel $L(\\mathbf{w}) = \\prod_{i=1}^4 (\\hat{p}^{(i)})^{y^{(i)}} (1 - \\hat{p}^{(i)})^{1 - y^{(i)}} =$ {{lr_like}}\n- Total *log-likelihood* $\\ln L(\\mathbf{w}) =$ {{lr_ll}}\n- Total *Binary Cross-Entropy (NLL)* yang diminimalkan $-\\ln L(\\mathbf{w}) =$ {{lr_nll}}\n\nPada **Linear Regression** dengan asumsi galat Gaussian $\\varepsilon^{(i)} \\sim \\mathcal{N}(0, \\sigma^2)$ i.i.d., memaksimalkan *log-likelihood* terhadap parameter $\\mathbf{w}$ secara matematis ekuivalen dengan: {{gauss_eq}}",
+        "blanks": [
+          {
+            "id": "cb_bern",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "c"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Fungsi log-likelihood Bernoulli adalah $\\ln L(p) = 20\\ln p + 60\\ln(1-p)$ dan maksimumnya tercapai saat turunannya $\\frac{20}{p} - \\frac{60}{1-p} = 0$."
+              },
+              {
+                "id": "b",
+                "label": "Karena jumlah transaksi normal lebih banyak, nilai $\\ln L(\\hat{p}_{\\text{MLE}})$ bernilai positif ($> 0$)."
+              },
+              {
+                "id": "c",
+                "label": "Memaksimalkan $\\ln L(p)$ terhadap $p$ persis sama dengan meminimalkan rata-rata Binary Cross-Entropy (NLL) pada data konstan."
+              },
+              {
+                "id": "d",
+                "label": "Jika data digandakan menjadi $160$ transaksi dengan rasio sama ($40$ fraud, $120$ normal), maka estimasi MLE $\\hat{p}_{\\text{MLE}}$ ikut naik menjadi $0.50$."
+              }
+            ],
+            "weight": 8
+          },
+          {
+            "id": "bern_ll_05",
+            "inputType": "number",
+            "answer": -55.452,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 6
+          },
+          {
+            "id": "bern_p_mle",
+            "inputType": "number",
+            "answer": 0.25,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 4
+          },
+          {
+            "id": "bern_ll_max",
+            "inputType": "number",
+            "answer": -44.987,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 7
+          },
+          {
+            "id": "bern_mean_nll",
+            "inputType": "number",
+            "answer": 0.562,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 5
+          },
+          {
+            "id": "lr_like",
+            "inputType": "number",
+            "answer": 0.324,
+            "decimals": 3,
+            "tolerance": 0.003,
+            "weight": 6
+          },
+          {
+            "id": "lr_ll",
+            "inputType": "number",
+            "answer": -1.127,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 5
+          },
+          {
+            "id": "lr_nll",
+            "inputType": "number",
+            "answer": 1.127,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 5
+          },
+          {
+            "id": "gauss_eq",
+            "inputType": "select",
+            "answer": "sse",
+            "options": [
+              {
+                "id": "mae",
+                "label": "Meminimalkan Mean Absolute Error (MAE / norm L1)"
+              },
+              {
+                "id": "sse",
+                "label": "Meminimalkan Sum of Squared Errors (SSE) tanpa bergantung nilai varians"
+              },
+              {
+                "id": "cce",
+                "label": "Meminimalkan Categorical Cross-Entropy (CCE) multikelas"
+              },
+              {
+                "id": "max_var",
+                "label": "Memaksimalkan kuadrat norma bobot w tanpa melibatkan target y"
+              }
+            ],
+            "weight": 4
+          }
+        ],
+        "explanation": "Pada Bernoulli ($20$ sukses dari $80$), $\\ln L(p) = 20\\ln p + 60\\ln(1-p)$ mencapai maksimum di $\\hat{p} = 20/80 = 0.25$ dengan $\\ln L(0.25) \\approx -44.987$ dan rata-rata NLL $\\approx 0.562$. Pada 4 sampel Logistic Regression, untuk label $y=0$ digunakan $1 - \\hat{p}$, sehingga $L = 0.8 \\times (1-0.25) \\times 0.6 \\times (1-0.1) = 0.324$. Pada Linear Regression dengan noise Gaussian $\\mathcal{N}(0,\\sigma^2)$, $\\ln L(\\mathbf{w}) = -\\frac{N}{2}\\ln(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum (y_i - \\mathbf{w}^\\top\\mathbf{x}_i)^2$, sehingga memaksimalkan terhadap $\\mathbf{w}$ identik dengan meminimalkan **SSE**.",
+        "workedSteps": [
+          "Bagian 1 (Bernoulli): Turunan $\\frac{d}{dp}[20\\ln p + 60\\ln(1-p)] = \\frac{20}{p} - \\frac{60}{1-p} = 0 \\implies 20(1-p) = 60p \\implies \\hat{p}_{\\text{MLE}} = 20/80 = 0.25$. Karena probabilitas $p \\in (0,1)$, $\\ln L$ selalu bernilai negatif.",
+          "Evaluasi $p=0.5$: $\\ln L(0.5) = 80\\ln(0.5) = -55.451774 \\approx -55.452$.",
+          "Evaluasi $\\hat{p}=0.25$: $\\ln L(0.25) = 20\\ln(0.25) + 60\\ln(0.75) = -44.986812 \\approx -44.987$; rata-rata NLL $= -(-44.986812)/80 = 0.562335 \\approx 0.562$.",
+          "Bagian 2 (Logistic Conditional Likelihood): $P(y^{(1)}=1) = 0.80$, $P(y^{(2)}=0) = 1 - 0.25 = 0.75$, $P(y^{(3)}=1) = 0.60$, $P(y^{(4)}=0) = 1 - 0.10 = 0.90$. Kalikan keempatnya: $L = 0.80 \\times 0.75 \\times 0.60 \\times 0.90 = 0.324$.",
+          "Ambil logaritma: $\\ln L = \\ln(0.324) = -1.127012 \\approx -1.127$, dan NLL/BCE $= -\\ln L \\approx 1.127$.",
+          "Gaussian MLE: Pada $\\ln L(\\mathbf{w}) = -\\frac{N}{2}\\ln(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\text{SSE}(\\mathbf{w})$, suku konstan tidak mengandung $\\mathbf{w}$ dan $\\frac{1}{2\\sigma^2} > 0$, sehingga memaksimalkan $\\ln L(\\mathbf{w})$ persis sama dengan meminimalkan **SSE**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kasdad-latihan-nn-backprop-excel",
+    "course": "KASDAD",
+    "section": "latihan-slide",
+    "title": "Latihan Khusus UAS — NN Backpropagation & Autodiff (Siap Praktik Excel)",
+    "description": "Paket latihan khusus bertaraf UAS & Worksheet 5 untuk melatih pengerjaan Neural Networks Backpropagation / Autodiff menggunakan Excel versi lama (2007–2016) maupun kalkulator: (1) Multikelas Sigmoid + Softmax + CCE + Update GD, (2) Multilabel Tanh + Sigmoid + Mean BCE ala UAS Genap 25/26, dan (3) Regresi Softplus + Arctan (Radian) + ½(ŷ - y)² ala Kelas B & UAS Genap 24/25.",
+    "suggestedMinutes": 75,
+    "topics": [
+      "FFNN Forward Pass",
+      "Backpropagation & Autodiff",
+      "Softmax & Multilabel BCE",
+      "Softplus & Arctan",
+      "Excel Lama Workflow"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": true,
+    "cheatSheet": "### Workflow Cepat NN Backprop di Excel Lama (2007–2016)\n1. **Jangan membulatkan di tengah sel!** Biarkan Excel menyimpan presisi penuh, dan bulatkan **3 tempat desimal hanya saat menyalin jawaban akhir** (kecuali jika soal meminta format khusus).\n2. **Pra-aktivasi ($\\mathbf{p} = W\\mathbf{x} + \\mathbf{b}$):** pakai `=SUMPRODUCT(baris_W, $x_kolom) + b` atau `MMULT` (blok sel output -> tekan `Ctrl+Shift+Enter`). Pakai `F4` (`$A$1`) agar bisa langsung di-drag!\n3. **Aktivasi Excel Lama:** Sigmoid `=1/(1+EXP(-p))`, Tanh `=TANH(p)`, Softplus `=LN(1+EXP(p))` *(ingat: `LN`, bukan `LOG`!)*, Arctan `=ATAN(p)` *(otomatis radian)*, Softmax stabil `E=EXP(p-MAX($p))` lalu `=E/SUM($E)`.\n4. **Shortcut Adjoint Output ($\\overline{\\mathbf{p}^{(2)}}$):**\n   - Softmax + CCE: $\\mathbf{a}^{(2)} - \\mathbf{y}_{\\text{onehot}}$\n   - Multilabel Sigmoid + Mean BCE ($K$ label): $\\frac{1}{K}(\\mathbf{a}^{(2)} - \\mathbf{y})$\n   - Arctan + $\\frac{1}{2}(\\hat{y}-y)^2$: $(\\hat{y} - y) \\cdot \\frac{1}{1+(p^{(2)})^2}$\n5. **Propagasi Mundur:** $\\overline{\\mathbf{a}^{(1)}} = (W^{(2)})^\\top \\overline{\\mathbf{p}^{(2)}}$, lalu kalikan elemen per elemen dengan turunan aktivasi layer 1 (`a*(1-a)` untuk Sigmoid, `1-a^2` untuk Tanh, `1/(1+EXP(-p))` untuk Softplus).",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "fill_in_group",
+        "points": 35,
+        "topic": "Backpropagation & Autodiff",
+        "tags": [
+          "ffnn",
+          "sigmoid",
+          "softmax",
+          "cce",
+          "autodiff",
+          "excel"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Variasi 1 — Multikelas 3 Kelas: Sigmoid Hidden → Softmax Output + CCE Loss, gaya WS5 & Autodiff)*\n\nDiberikan sebuah *feed-forward neural network* (FFNN) 2 layer untuk **klasifikasi 3 kelas** dengan **layer 1 memakai aktivasi Sigmoid** $\\sigma(z) = (1 + e^{-z})^{-1}$ dan **layer 2 memakai aktivasi Softmax** + *Categorical Cross-Entropy Loss* $L = -\\sum_{k=1}^3 y_k \\ln a_k^{(2)}$. Parameter awal jaringan adalah:\n$$W^{(1)} = \\begin{bmatrix} 0.6 & -0.4 & 0.5 \\\\ -0.5 & 0.8 & 0.3 \\\\ 0.4 & 0.2 & -0.7 \\end{bmatrix}, \\qquad \\mathbf{b}^{(1)} = \\begin{bmatrix} 0.2 \\\\ -0.3 \\\\ 0.4 \\end{bmatrix}$$\n$$W^{(2)} = \\begin{bmatrix} 0.5 & -0.3 & 0.4 \\\\ -0.2 & 0.7 & 0.3 \\\\ 0.4 & 0.2 & -0.6 \\end{bmatrix}, \\qquad \\mathbf{b}^{(2)} = \\begin{bmatrix} 0.1 \\\\ -0.1 \\\\ 0.2 \\end{bmatrix}$$\n\nInput yang diberikan adalah $\\mathbf{x} = (0.5,\\; -1.0,\\; 0.8)^\\top$ dengan target *ground truth* **Kelas 2**, yakni $\\mathbf{y} = (0,\\; 1,\\; 0)^\\top$.\n\n💡 *Tips Excel Lama:* Untuk Softmax, hitung kolom `EXP(p - MAX($p$1:$p$3))` lalu bagi dengan `SUM(...)`; untuk loss pakai `-LN(a2_2)` *(ingat `LN`, bukan `LOG`)*; simpan presisi penuh di Excel dan bulatkan ke **3 angka di belakang koma** hanya pada langkah akhir!",
+        "template": "#### A. Forward Phase\n- Pra-aktivasi layer 1 $\\mathbf{p}^{(1)} = W^{(1)}\\mathbf{x} + \\mathbf{b}^{(1)}$: $p_1^{(1)} =$ {{p1_1}}, $p_2^{(1)} =$ {{p1_2}}, $p_3^{(1)} =$ {{p1_3}}\n- Aktivasi layer 1 (Sigmoid) $\\mathbf{a}^{(1)}$: $a_1^{(1)} =$ {{a1_1}}, $a_2^{(1)} =$ {{a1_2}}, $a_3^{(1)} =$ {{a1_3}}\n- Pra-aktivasi layer 2 $\\mathbf{p}^{(2)} = W^{(2)}\\mathbf{a}^{(1)} + \\mathbf{b}^{(2)}$: $p_1^{(2)} =$ {{p2_1}}, $p_2^{(2)} =$ {{p2_2}}, $p_3^{(2)} =$ {{p2_3}}\n- Aktivasi layer 2 (Softmax) $\\mathbf{a}^{(2)}$: $a_1^{(2)} =$ {{a2_1}}, $a_2^{(2)} =$ {{a2_2}}, $a_3^{(2)} =$ {{a2_3}}\n- Categorical Cross-Entropy Loss $L = -\\ln(a_2^{(2)}) =$ {{loss}}\n\n#### B. Backward Phase (Adjoint $\\overline{v} \\equiv \\frac{\\partial L}{\\partial v}$)\n- Gradien output loss thd $a_2^{(2)}$: $\\overline{a_2^{(2)}} =$ {{da2_2}} *(sedangkan $\\overline{a_1^{(2)}} = \\overline{a_3^{(2)}} = 0$)*\n- Adjoint bias/pra-aktivasi layer 2 $\\overline{\\mathbf{b}^{(2)}} = \\overline{\\mathbf{p}^{(2)}}$: $\\overline{b_1^{(2)}} =$ {{db2_1}}, $\\overline{b_2^{(2)}} =$ {{db2_2}}, $\\overline{b_3^{(2)}} =$ {{db2_3}}\n- Elemen terpilih gradien $\\overline{W^{(2)}}$: $\\overline{w_{21}^{(2)}} =$ {{dw2_21}}, $\\overline{w_{32}^{(2)}} =$ {{dw2_32}}\n- Adjoint aktivasi hidden $\\overline{\\mathbf{a}^{(1)}} = (W^{(2)})^\\top \\overline{\\mathbf{p}^{(2)}}$: $\\overline{a_1^{(1)}} =$ {{da1_1}}, $\\overline{a_2^{(1)}} =$ {{da1_2}}, $\\overline{a_3^{(1)}} =$ {{da1_3}}\n- Adjoint bias/pra-aktivasi hidden $\\overline{\\mathbf{b}^{(1)}} = \\overline{\\mathbf{p}^{(1)}}$: $\\overline{b_1^{(1)}} =$ {{db1_1}}, $\\overline{b_2^{(1)}} =$ {{db1_2}}, $\\overline{b_3^{(1)}} =$ {{db1_3}}\n- Elemen terpilih gradien $\\overline{W^{(1)}}$: $\\overline{w_{12}^{(1)}} =$ {{dw1_12}}, $\\overline{w_{23}^{(1)}} =$ {{dw1_23}}\n\n#### C. 1 Langkah Update Gradient Descent ($\\alpha = 0.2$)\n- $w_{21}^{(2)\\text{baru}} = w_{21}^{(2)} - 0.2\\,\\overline{w_{21}^{(2)}} =$ {{w2_21_new}}\n- $w_{12}^{(1)\\text{baru}} = w_{12}^{(1)} - 0.2\\,\\overline{w_{12}^{(1)}} =$ {{w1_12_new}}",
+        "blanks": [
+          {
+            "id": "p1_1",
+            "inputType": "number",
+            "answer": 1.3,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p1_2",
+            "inputType": "number",
+            "answer": -1.11,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p1_3",
+            "inputType": "number",
+            "answer": -0.16,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_1",
+            "inputType": "number",
+            "answer": 0.786,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_2",
+            "inputType": "number",
+            "answer": 0.248,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_3",
+            "inputType": "number",
+            "answer": 0.46,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p2_1",
+            "inputType": "number",
+            "answer": 0.603,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p2_2",
+            "inputType": "number",
+            "answer": 0.054,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p2_3",
+            "inputType": "number",
+            "answer": 0.288,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a2_1",
+            "inputType": "number",
+            "answer": 0.433,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "a2_2",
+            "inputType": "number",
+            "answer": 0.25,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "a2_3",
+            "inputType": "number",
+            "answer": 0.316,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "loss",
+            "inputType": "number",
+            "answer": 1.385,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "da2_2",
+            "inputType": "number",
+            "answer": -3.993,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_1",
+            "inputType": "number",
+            "answer": 0.433,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_2",
+            "inputType": "number",
+            "answer": -0.75,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_3",
+            "inputType": "number",
+            "answer": 0.316,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "dw2_21",
+            "inputType": "number",
+            "answer": -0.589,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw2_32",
+            "inputType": "number",
+            "answer": 0.078,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "da1_1",
+            "inputType": "number",
+            "answer": 0.493,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da1_2",
+            "inputType": "number",
+            "answer": -0.591,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da1_3",
+            "inputType": "number",
+            "answer": -0.241,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_1",
+            "inputType": "number",
+            "answer": 0.083,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_2",
+            "inputType": "number",
+            "answer": -0.11,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_3",
+            "inputType": "number",
+            "answer": -0.06,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "dw1_12",
+            "inputType": "number",
+            "answer": -0.083,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw1_23",
+            "inputType": "number",
+            "answer": -0.088,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "w2_21_new",
+            "inputType": "number",
+            "answer": -0.082,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "w1_12_new",
+            "inputType": "number",
+            "answer": -0.383,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          }
+        ],
+        "explanation": "Forward pass memberi $\\mathbf{p}^{(1)} = (1.3, -1.11, -0.16)$, $\\mathbf{a}^{(1)} = (0.786, 0.248, 0.46)$, dan $\\mathbf{a}^{(2)} = (0.433, 0.25, 0.316)$ dengan $L = -\\ln(0.25) = 1.385$. Karena output menggunakan Softmax + CCE, gradien pra-aktivasi output langsung $\\overline{\\mathbf{p}^{(2)}} = \\mathbf{a}^{(2)} - \\mathbf{y} = (0.433, -0.75, 0.316)$, lalu dipropagasikan melalui $(W^{(2)})^\\top$ dan dikalikan $a_j^{(1)}(1-a_j^{(1)})$ ke layer 1.",
+        "workedSteps": [
+          "Layer 1 forward: $\\mathbf{p}^{(1)} = (1.3, -1.11, -0.16)$, aktivasi sigmoid $\\mathbf{a}^{(1)} = 1/(1+e^{-\\mathbf{p}^{(1)}}) = (0.786, 0.248, 0.46)$.",
+          "Layer 2 forward: $\\mathbf{p}^{(2)} = (0.603, 0.054, 0.288)$, softmax $\\mathbf{a}^{(2)} = (0.433, 0.25, 0.316)$, dan loss $L = -\\ln(a_2^{(2)}) = 1.385$.",
+          "Backward output: $\\overline{a_2^{(2)}} = -1/0.25043 = -3.993$; dengan Softmax+CCE berlaku $\\overline{\\mathbf{b}^{(2)}} = \\overline{\\mathbf{p}^{(2)}} = \\mathbf{a}^{(2)} - (0,1,0) = (0.433, -0.75, 0.316)$.",
+          "Gradien bobot layer 2: $\\overline{w_{21}^{(2)}} = \\overline{p_2^{(2)}}\\,a_1^{(1)} = -0.589$ dan $\\overline{w_{32}^{(2)}} = \\overline{p_3^{(2)}}\\,a_2^{(1)} = 0.078$.",
+          "Backward hidden: $\\overline{\\mathbf{a}^{(1)}} = (W^{(2)})^\\top \\overline{\\mathbf{p}^{(2)}} = (0.493, -0.591, -0.241)$, lalu $\\overline{\\mathbf{b}^{(1)}} = \\overline{\\mathbf{p}^{(1)}} = \\overline{\\mathbf{a}^{(1)}} \\odot \\mathbf{a}^{(1)} \\odot (1-\\mathbf{a}^{(1)}) = (0.083, -0.11, -0.06)$.",
+          "Gradien bobot layer 1 & update ($\\alpha=0.2$): $\\overline{w_{12}^{(1)}} = \\overline{p_1^{(1)}}\\,x_2 = -0.083$, $\\overline{w_{23}^{(1)}} = \\overline{p_2^{(1)}}\\,x_3 = -0.088$; $w_{21}^{(2)\\text{baru}} = -0.2 - 0.2(-0.589) = -0.082$ dan $w_{12}^{(1)\\text{baru}} = -0.4 - 0.2(-0.083) = -0.383$."
+        ]
+      },
+      {
+        "id": "q2",
+        "type": "fill_in_group",
+        "points": 35,
+        "topic": "Softmax & Multilabel BCE",
+        "tags": [
+          "ffnn",
+          "tanh",
+          "multilabel",
+          "mean-bce",
+          "autodiff",
+          "excel"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Variasi 2 — Multilabel 3 Label: Tanh Hidden → Sigmoid Output + Mean BCE, gaya UAS Genap 2025/2026 Q26)*\n\nDiberikan FFNN 2 layer untuk klasifikasi **multilabel dengan 3 target independen** (Label **A, B, C**). Layer 1 memakai aktivasi **Tanh** ($a^{(1)} = \\tanh(p^{(1)})$) dan layer 2 memakai **3 unit Sigmoid independen** dengan *Mean Binary Cross-Entropy Loss* (rata-rata terhadap $K = 3$ label):\n$$L = -\\frac{1}{3}\\sum_{k=1}^{3}\\left[y_k\\ln a_k^{(2)} + (1 - y_k)\\ln\\left(1 - a_k^{(2)}\\right)\\right]$$\n\nParameter awal jaringan, input, dan target *ground truth* adalah:\n$$W^{(1)} = \\begin{bmatrix} 0.8 & -0.6 \\\\ -0.5 & 0.9 \\\\ 0.7 & 0.5 \\end{bmatrix}, \\quad \\mathbf{b}^{(1)} = \\begin{bmatrix} 0.2 \\\\ 0.1 \\\\ -0.2 \\end{bmatrix}, \\qquad \\mathbf{x} = \\begin{bmatrix} 0.6 \\\\ -0.4 \\end{bmatrix}, \\quad \\mathbf{y} = \\begin{bmatrix} 1 \\\\ 0 \\\\ 1 \\end{bmatrix}$$\n$$W^{(2)} = \\begin{bmatrix} 0.6 & -0.4 & 0.5 \\\\ 0.3 & 0.5 & -0.7 \\\\ -0.5 & 0.4 & 0.8 \\end{bmatrix}, \\quad \\mathbf{b}^{(2)} = \\begin{bmatrix} 0.1 \\\\ -0.2 \\\\ 0.3 \\end{bmatrix}$$\n\n💡 *Tips Excel Lama:* Gunakan `=TANH(z)`, turunan tanh $= 1 - a^2$ (`=1-a^2`), dan pada Mean BCE untuk $3$ label ingat faktor pembagi $1/3$: $\\overline{p_k^{(2)}} = \\frac{1}{3}(a_k^{(2)} - y_k)$! Bulatkan ke **3 angka di belakang koma** hanya di jawaban akhir.",
+        "template": "#### A. Forward Phase & Prediksi Multilabel\n- Pra-aktivasi layer 1 $\\mathbf{p}^{(1)}$: $p_1^{(1)} =$ {{p1_1}}, $p_2^{(1)} =$ {{p1_2}}, $p_3^{(1)} =$ {{p1_3}}\n- Aktivasi layer 1 (Tanh) $\\mathbf{a}^{(1)}$: $a_1^{(1)} =$ {{a1_1}}, $a_2^{(1)} =$ {{a1_2}}, $a_3^{(1)} =$ {{a1_3}}\n- Aktivasi layer 2 (Sigmoid per label) $\\mathbf{a}^{(2)}$: $a_1^{(2)} =$ {{a2_1}}, $a_2^{(2)} =$ {{a2_2}}, $a_3^{(2)} =$ {{a2_3}}\n- Mean BCE Loss $L =$ {{loss}}\n- Dengan *threshold* $0.5$, prediksi label dari FFNN adalah: {{pred_labels}}\n\n#### B. Backward Phase (Adjoint $\\overline{v} \\equiv \\frac{\\partial L}{\\partial v}$)\n- Adjoint aktivasi output $\\overline{\\mathbf{a}^{(2)}}$: $\\overline{a_1^{(2)}} =$ {{da2_1}}, $\\overline{a_2^{(2)}} =$ {{da2_2}}, $\\overline{a_3^{(2)}} =$ {{da2_3}}\n- Adjoint pra-aktivasi/bias output $\\overline{\\mathbf{b}^{(2)}} = \\overline{\\mathbf{p}^{(2)}}$: $\\overline{b_1^{(2)}} =$ {{db2_1}}, $\\overline{b_2^{(2)}} =$ {{db2_2}}, $\\overline{b_3^{(2)}} =$ {{db2_3}}\n- Elemen terpilih gradien $\\overline{W^{(2)}}$: $\\overline{w_{12}^{(2)}} =$ {{dw2_12}}, $\\overline{w_{31}^{(2)}} =$ {{dw2_31}}\n- Adjoint aktivasi hidden $\\overline{\\mathbf{a}^{(1)}}$: $\\overline{a_1^{(1)}} =$ {{da1_1}}, $\\overline{a_2^{(1)}} =$ {{da1_2}}, $\\overline{a_3^{(1)}} =$ {{da1_3}}\n- Adjoint bias/pra-aktivasi hidden $\\overline{\\mathbf{b}^{(1)}} = \\overline{\\mathbf{p}^{(1)}}$: $\\overline{b_1^{(1)}} =$ {{db1_1}}, $\\overline{b_2^{(1)}} =$ {{db1_2}}, $\\overline{b_3^{(1)}} =$ {{db1_3}}\n- Elemen terpilih gradien $\\overline{W^{(1)}}$: $\\overline{w_{11}^{(1)}} =$ {{dw1_11}}, $\\overline{w_{32}^{(1)}} =$ {{dw1_32}}\n\n#### C. 1 Langkah Update Gradient Descent ($\\alpha = 0.5$)\n- $b_1^{(2)\\text{baru}} = b_1^{(2)} - 0.5\\,\\overline{b_1^{(2)}} =$ {{b2_1_new}}\n- $w_{11}^{(1)\\text{baru}} = w_{11}^{(1)} - 0.5\\,\\overline{w_{11}^{(1)}} =$ {{w1_11_new}}",
+        "blanks": [
+          {
+            "id": "p1_1",
+            "inputType": "number",
+            "answer": 0.92,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p1_2",
+            "inputType": "number",
+            "answer": -0.56,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p1_3",
+            "inputType": "number",
+            "answer": 0.02,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_1",
+            "inputType": "number",
+            "answer": 0.726,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_2",
+            "inputType": "number",
+            "answer": -0.508,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_3",
+            "inputType": "number",
+            "answer": 0.02,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a2_1",
+            "inputType": "number",
+            "answer": 0.679,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "a2_2",
+            "inputType": "number",
+            "answer": 0.438,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "a2_3",
+            "inputType": "number",
+            "answer": 0.438,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "loss",
+            "inputType": "number",
+            "answer": 0.596,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "pred_labels",
+            "inputType": "select",
+            "answer": "only_a",
+            "options": [
+              {
+                "id": "none",
+                "label": "Tidak berlabel apa pun"
+              },
+              {
+                "id": "only_a",
+                "label": "Hanya berlabel A"
+              },
+              {
+                "id": "only_b",
+                "label": "Hanya berlabel B"
+              },
+              {
+                "id": "only_c",
+                "label": "Hanya berlabel C"
+              },
+              {
+                "id": "a_and_b",
+                "label": "Berlabel A dan B"
+              },
+              {
+                "id": "a_and_c",
+                "label": "Berlabel A dan C"
+              },
+              {
+                "id": "b_and_c",
+                "label": "Berlabel B dan C"
+              },
+              {
+                "id": "all_three",
+                "label": "Berlabel A, B, dan C sekaligus"
+              }
+            ],
+            "weight": 2
+          },
+          {
+            "id": "da2_1",
+            "inputType": "number",
+            "answer": -0.491,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da2_2",
+            "inputType": "number",
+            "answer": 0.593,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da2_3",
+            "inputType": "number",
+            "answer": -0.761,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_1",
+            "inputType": "number",
+            "answer": -0.107,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_2",
+            "inputType": "number",
+            "answer": 0.146,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db2_3",
+            "inputType": "number",
+            "answer": -0.187,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "dw2_12",
+            "inputType": "number",
+            "answer": 0.054,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw2_31",
+            "inputType": "number",
+            "answer": -0.136,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "da1_1",
+            "inputType": "number",
+            "answer": 0.073,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da1_2",
+            "inputType": "number",
+            "answer": 0.041,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "da1_3",
+            "inputType": "number",
+            "answer": -0.306,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_1",
+            "inputType": "number",
+            "answer": 0.035,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_2",
+            "inputType": "number",
+            "answer": 0.03,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "db1_3",
+            "inputType": "number",
+            "answer": -0.305,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "dw1_11",
+            "inputType": "number",
+            "answer": 0.021,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw1_32",
+            "inputType": "number",
+            "answer": 0.122,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "b2_1_new",
+            "inputType": "number",
+            "answer": 0.154,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "w1_11_new",
+            "inputType": "number",
+            "answer": 0.79,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          }
+        ],
+        "explanation": "Layer 1 memberi $\\mathbf{p}^{(1)} = (0.92, -0.56, 0.02)$ dan $\\mathbf{a}^{(1)} = \\tanh(\\mathbf{p}^{(1)}) = (0.726, -0.508, 0.02)$. Output sigmoid memberi $\\mathbf{a}^{(2)} = (0.679, 0.438, 0.438)$ dengan Mean BCE $L = 0.596$. Dengan threshold $0.5$, unit di atas ambang adalah A. Pada backward Mean BCE ($K=3$), $\\overline{\\mathbf{p}^{(2)}} = \\frac{1}{3}(\\mathbf{a}^{(2)} - \\mathbf{y})$, lalu dipropagasikan melewati $\\tanh'(p^{(1)}) = 1 - (a^{(1)})^2$.",
+        "workedSteps": [
+          "Layer 1 forward (Tanh): $\\mathbf{p}^{(1)} = (0.92, -0.56, 0.02)$, sehingga $\\mathbf{a}^{(1)} = \\tanh(\\mathbf{p}^{(1)}) = (0.726, -0.508, 0.02)$.",
+          "Layer 2 forward (Sigmoid): $\\mathbf{p}^{(2)} = (0.749, -0.25, -0.25)$, sehingga $\\mathbf{a}^{(2)} = (0.679, 0.438, 0.438)$ dan Mean BCE $L = -\\frac{1}{3}(\\ln a_1^{(2)} + \\ln(1-a_2^{(2)}) + \\ln a_3^{(2)}) = 0.596$.",
+          "Backward output: $\\overline{a_k^{(2)}} = -\\frac{1}{3}\\left(\\frac{y_k}{a_k^{(2)}} - \\frac{1-y_k}{1-a_k^{(2)}}\\right) = (-0.491, 0.593, -0.761)$, dan $\\overline{\\mathbf{b}^{(2)}} = \\overline{\\mathbf{p}^{(2)}} = \\frac{1}{3}(\\mathbf{a}^{(2)} - \\mathbf{y}) = (-0.107, 0.146, -0.187)$.",
+          "Gradien bobot layer 2: $\\overline{w_{12}^{(2)}} = \\overline{p_1^{(2)}}\\,a_2^{(1)} = 0.054$ dan $\\overline{w_{31}^{(2)}} = \\overline{p_3^{(2)}}\\,a_1^{(1)} = -0.136$.",
+          "Backward hidden (turunan Tanh $1 - a^2$): $\\overline{\\mathbf{a}^{(1)}} = (W^{(2)})^\\top \\overline{\\mathbf{p}^{(2)}} = (0.073, 0.041, -0.306)$, lalu $\\overline{\\mathbf{b}^{(1)}} = \\overline{\\mathbf{p}^{(1)}} = (0.035, 0.03, -0.305)$.",
+          "Gradien bobot layer 1 & update ($\\alpha=0.5$): $\\overline{w_{11}^{(1)}} = 0.021$, $\\overline{w_{32}^{(1)}} = 0.122$; $b_1^{(2)\\text{baru}} = 0.1 - 0.5(-0.107) = 0.154$ dan $w_{11}^{(1)\\text{baru}} = 0.8 - 0.5(0.021) = 0.79$."
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "fill_in_group",
+        "points": 30,
+        "topic": "Softplus & Arctan",
+        "tags": [
+          "ffnn",
+          "softplus",
+          "arctan",
+          "regression",
+          "autodiff",
+          "excel"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Variasi 3 — Regresi Non-Linear: Softplus Hidden → Arctan Output [RADIAN] + $E = \\frac{1}{2}(\\hat{y}-y)^2$, gaya Latihan Kelas B & UAS Genap 2024/2025 Q12)*\n\nDiberikan FFNN 2 layer untuk tugas regresi skalar dengan **layer 1 memakai fungsi aktivasi Softplus** ($\\text{softplus}(p) = \\ln(1 + e^p)$, turunan $\\sigma(p) = \\frac{1}{1+e^{-p}}$) dan **layer 2 memakai fungsi aktivasi $\\arctan(p)$** *(mode RADIAN)* dengan fungsi *loss* $E = \\frac{1}{2}(\\hat{y} - y)^2$:\n$$W^{(1)} = \\begin{bmatrix} 0.6 & -0.4 \\\\ -0.3 & 0.8 \\end{bmatrix}, \\quad \\mathbf{b}^{(1)} = \\begin{bmatrix} 0.2 \\\\ -0.1 \\end{bmatrix}, \\qquad W^{(2)} = \\begin{bmatrix} 0.7 & -0.5 \\end{bmatrix}, \\quad b^{(2)} = 0.3$$\n\nInput yang diberikan adalah $\\mathbf{x} = (1.5,\\; -0.5)^\\top$ dengan target kontinu $y = 0.8$.\n\n💡 *Tips Excel Lama:* Gunakan `=LN(1+EXP(p))` untuk Softplus dan `=ATAN(p)` untuk $\\arctan$ (otomatis dalam radian; jika pakai kalkulator **pastikan mode `RAD`**!). Turunan $\\arctan(p)$ adalah `=1/(1+p^2)`.",
+        "template": "#### A. Forward Phase\n- Pra-aktivasi layer 1 $\\mathbf{p}^{(1)} = W^{(1)}\\mathbf{x} + \\mathbf{b}^{(1)}$: $p_1^{(1)} =$ {{p1_1}}, $p_2^{(1)} =$ {{p1_2}}\n- Aktivasi layer 1 (Softplus) $\\mathbf{a}^{(1)}$: $a_1^{(1)} =$ {{a1_1}}, $a_2^{(1)} =$ {{a1_2}}\n- Pra-aktivasi output $p^{(2)} = W^{(2)}\\mathbf{a}^{(1)} + b^{(2)} =$ {{p2}}\n- Output prediksi $\\hat{y} = \\arctan(p^{(2)}) =$ {{yhat}} *(radian)*\n- Nilai Loss $E = \\frac{1}{2}(\\hat{y} - y)^2 =$ {{loss}}\n\n#### B. Backward Phase (Adjoint $\\overline{v} \\equiv \\frac{\\partial E}{\\partial v}$)\n- Adjoint output $\\overline{\\hat{y}} = \\hat{y} - y =$ {{dyhat}}\n- Adjoint pra-aktivasi/bias output $\\overline{b^{(2)}} = \\overline{p^{(2)}} = \\overline{\\hat{y}}\\cdot \\frac{1}{1+(p^{(2)})^2} =$ {{dp2}}\n- Gradien bobot layer 2 $\\overline{W^{(2)}}$: $\\overline{w_{11}^{(2)}} =$ {{dw2_11}}, $\\overline{w_{12}^{(2)}} =$ {{dw2_12}}\n- Adjoint aktivasi hidden $\\overline{\\mathbf{a}^{(1)}} = (W^{(2)})^\\top \\overline{p^{(2)}}$: $\\overline{a_1^{(1)}} =$ {{da1_1}}, $\\overline{a_2^{(1)}} =$ {{da1_2}}\n- Adjoint bias/pra-aktivasi hidden $\\overline{b_j^{(1)}} = \\overline{p_j^{(1)}} = \\overline{a_j^{(1)}}\\cdot\\sigma(p_j^{(1)})$: $\\overline{p_1^{(1)}} =$ {{dp1_1}}, $\\overline{p_2^{(1)}} =$ {{dp1_2}}\n- Elemen terpilih gradien $\\overline{W^{(1)}}$: $\\overline{w_{11}^{(1)}} =$ {{dw1_11}}, $\\overline{w_{22}^{(1)}} =$ {{dw1_22}}\n\n#### C. 1 Langkah Update Gradient Descent ($\\alpha = 0.1$)\n- $w_{11}^{(2)\\text{baru}} = w_{11}^{(2)} - 0.1\\,\\overline{w_{11}^{(2)}} =$ {{w2_11_new}}\n- $w_{11}^{(1)\\text{baru}} = w_{11}^{(1)} - 0.1\\,\\overline{w_{11}^{(1)}} =$ {{w1_11_new}}",
+        "blanks": [
+          {
+            "id": "p1_1",
+            "inputType": "number",
+            "answer": 1.3,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "p1_2",
+            "inputType": "number",
+            "answer": -0.95,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1
+          },
+          {
+            "id": "a1_1",
+            "inputType": "number",
+            "answer": 1.541,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "a1_2",
+            "inputType": "number",
+            "answer": 0.327,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "p2",
+            "inputType": "number",
+            "answer": 1.215,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "yhat",
+            "inputType": "number",
+            "answer": 0.882,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 2
+          },
+          {
+            "id": "loss",
+            "inputType": "number",
+            "answer": 0.003,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dyhat",
+            "inputType": "number",
+            "answer": 0.082,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dp2",
+            "inputType": "number",
+            "answer": 0.033,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 2
+          },
+          {
+            "id": "dw2_11",
+            "inputType": "number",
+            "answer": 0.051,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw2_12",
+            "inputType": "number",
+            "answer": 0.011,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "da1_1",
+            "inputType": "number",
+            "answer": 0.023,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "da1_2",
+            "inputType": "number",
+            "answer": -0.017,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dp1_1",
+            "inputType": "number",
+            "answer": 0.018,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 2
+          },
+          {
+            "id": "dp1_2",
+            "inputType": "number",
+            "answer": -0.005,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 2
+          },
+          {
+            "id": "dw1_11",
+            "inputType": "number",
+            "answer": 0.027,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "dw1_22",
+            "inputType": "number",
+            "answer": 0.002,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "w2_11_new",
+            "inputType": "number",
+            "answer": 0.695,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          },
+          {
+            "id": "w1_11_new",
+            "inputType": "number",
+            "answer": 0.597,
+            "decimals": 3,
+            "tolerance": 0.004,
+            "weight": 1.5
+          }
+        ],
+        "explanation": "Layer 1 Softplus menghasilkan $\\mathbf{p}^{(1)} = (1.3, -0.95)$ dan $\\mathbf{a}^{(1)} = \\ln(1+e^{\\mathbf{p}^{(1)}}) = (1.541, 0.327)$. Output Arctan (radian) menghasilkan $p^{(2)} = 1.215$, $\\hat{y} = 0.882$, dan $E = 0.003$. Pada backward pass, turunan $\\arctan(p^{(2)})$ adalah $1/(1+(p^{(2)})^2)$, dan turunan Softplus adalah fungsi Sigmoid $\\sigma(p^{(1)})$.",
+        "workedSteps": [
+          "Layer 1 forward (Softplus): $p_1^{(1)} = 0.6(1.5)-0.4(-0.5)+0.2 = 1.3$, $p_2^{(1)} = -0.3(1.5)+0.8(-0.5)-0.1 = -0.95$; $\\mathbf{a}^{(1)} = \\ln(1+e^{\\mathbf{p}^{(1)}}) = (1.541, 0.327)$.",
+          "Layer 2 forward (Arctan radian): $p^{(2)} = 0.7(1.54101) - 0.5(0.32696) + 0.3 = 1.215$; $\\hat{y} = \\arctan(1.21523) = 0.882$ rad; $E = \\frac{1}{2}(0.88225 - 0.8)^2 = 0.003$.",
+          "Backward output: $\\overline{\\hat{y}} = \\hat{y} - y = 0.082$; $\\overline{p^{(2)}} = \\overline{b^{(2)}} = \\frac{\\overline{\\hat{y}}}{1 + (p^{(2)})^2} = 0.033$; $\\overline{w_{11}^{(2)}} = 0.051$, $\\overline{w_{12}^{(2)}} = 0.011$.",
+          "Backward hidden (Softplus' = Sigmoid): $\\overline{\\mathbf{a}^{(1)}} = (0.7,\\; -0.5)^\\top \\overline{p^{(2)}} = (0.023, -0.017)$, lalu kalikan dengan $\\sigma(1.3)=0.786$ dan $\\sigma(-0.95)=0.279$ untuk memperoleh $\\overline{\\mathbf{p}^{(1)}} = (0.018, -0.005)$.",
+          "Gradien bobot layer 1 & update ($\\alpha=0.1$): $\\overline{w_{11}^{(1)}} = 0.027$, $\\overline{w_{22}^{(1)}} = 0.002$; $w_{11}^{(2)\\text{baru}} = 0.7 - 0.1(0.051) = 0.695$ dan $w_{11}^{(1)\\text{baru}} = 0.6 - 0.1(0.027) = 0.597$."
+        ]
+      }
+    ]
+  },
+  {
     "id": "jarkom-kuis-q03-tahun-ini",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",

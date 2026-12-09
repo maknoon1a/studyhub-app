@@ -224,6 +224,7 @@ public class SeedService {
 									|| id.startsWith("jarkom-to-uas-")
 									|| id.startsWith("jarkom-kuis-")
 									|| id.startsWith("kasdad-uas-")
+									|| id.startsWith("kasdad-latihan-")
 									|| id.equals("kasdad-ws3-regression"))
 									&& (!qNode.equals(existingQ)
 											|| !title.equals(existing.getTitle())
