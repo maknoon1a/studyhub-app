@@ -213,7 +213,9 @@ public class SeedService {
 							("tenses".equals(section)
 									|| id.startsWith("jarkom-bab-security-")
 									|| id.startsWith("jarkom-to-uas-")
-									|| id.startsWith("kasdad-uas-"))
+									|| id.startsWith("jarkom-kuis-")
+									|| id.startsWith("kasdad-uas-")
+									|| id.equals("kasdad-ws3-regression"))
 									&& (!qNode.equals(existingQ)
 											|| !title.equals(existing.getTitle())
 											|| !desc.equals(existing.getDescription()));

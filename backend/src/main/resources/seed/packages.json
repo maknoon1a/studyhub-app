@@ -4460,8 +4460,8 @@
           "minibatch-gd"
         ],
         "difficulty": "hard",
-        "stem": "**Bagian (b):** Dengan data training yang sama (perhatikan pada tabel Batch 2 sesuai worksheet asli, data ke-6 memiliki $y = 3.6$), jalankan **Minibatch Gradient Descent** ($1\\text{ batch} = 5\\text{ data}$) selama 1 epoch dengan learning rate $\\alpha = 0.05$ dan vektor awal $\\mathbf{w} = (w_0, w_1, w_2) = (1, 0, 1)$. Bulatkan hingga 3 angka di belakang koma bila perlu.",
-        "template": "#### Batch 1 (Data 1–5)\n| Data Ke | $x_1$ | $x_2$ | $y$ | $h(x)$ | $(h(x) - y)x_0$ | $(h(x) - y)x_1$ | $(h(x) - y)x_2$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 3.5 | 4 | {{b1_r1_g0}} | 1 | {{b1_r1_g2}} |\n| 2 | 4 | -2 | -1.5 | {{b1_r2_h}} | 0.5 | 2 | {{b1_r2_g2}} |\n| 3 | 2.5 | 5 | 5.2 | 6 | {{b1_r3_g0}} | {{b1_r3_g1}} | 4 |\n| 4 | -5 | 3 | 3 | 4 | {{b1_r4_g0}} | {{b1_r4_g1}} | 3 |\n| 5 | 3 | 4.2 | 6 | {{b1_r5_h}} | -0.8 | {{b1_r5_g1}} | -3.36 |\n\nNilai parameter setelah memproses **batch pertama**:\n- $w_0 =$ {{w0_b1}}\n- $w_1 =$ {{w1_b1}}\n- $w_2 =$ {{w2_b1}}\n\n#### Batch 2 (Data 6–10)\n| Data Ke | $x_1$ | $x_2$ | $y$ | $h(x)$ | $(h(x) - y)x_0$ | $(h(x) - y)x_1$ | $(h(x) - y)x_2$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 6 | 6 | -2 | 3.6 | 0.034 | -3.566 | {{b2_r6_g1}} | {{b2_r6_g2}} |\n| 7 | 4 | 5 | 6.2 | 5.345 | {{b2_r7_g0}} | {{b2_r7_g1}} | -4.275 |\n| 8 | 6 | 4.5 | 5 | {{b2_r8_h}} | 0.189 | {{b2_r8_g1}} | 0.848 |\n| 9 | 2 | 3 | 3.5 | {{b2_r9_h}} | 0.019 | 0.038 | {{b2_r9_g2}} |\n| 10 | 5 | 7 | 8 | {{b2_r10_h}} | {{b2_r10_g0}} | -4.745 | -6.643 |\n\nMaka nilai parameter yang didapatkan setelah menerapkan Minibatch Gradient Descent selama 1 epoch adalah:\n- $w_0 =$ {{w0_b2}}\n- $w_1 =$ {{w1_b2}}\n- $w_2 =$ {{w2_b2}}\n\nApabila saya menggunakan **minibatch gradient descent** dengan batch size yang berbeda (1 batch = 2 data), maka nilai parameter akan diupdate sebanyak {{updates_bs2}} kali dalam 1 epoch.",
+        "stem": "**Bagian (b):** Dengan data training yang sama (konsisten dengan Data 1–10 pada Soal 1, yaitu data ke-6 memiliki $y = -0.5$), jalankan **Minibatch Gradient Descent** ($1\\text{ batch} = 5\\text{ data}$) selama 1 epoch dengan learning rate $\\alpha = 0.05$ dan vektor awal $\\mathbf{w} = (w_0, w_1, w_2) = (1, 0, 1)$. Bulatkan hingga 3 angka di belakang koma bila perlu.",
+        "template": "#### Batch 1 (Data 1–5)\n| Data Ke | $x_1$ | $x_2$ | $y$ | $h(x)$ | $(h(x) - y)x_0$ | $(h(x) - y)x_1$ | $(h(x) - y)x_2$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 3.5 | 4 | {{b1_r1_g0}} | 1 | {{b1_r1_g2}} |\n| 2 | 4 | -2 | -1.5 | {{b1_r2_h}} | 0.5 | 2 | {{b1_r2_g2}} |\n| 3 | 2.5 | 5 | 5.2 | 6 | {{b1_r3_g0}} | {{b1_r3_g1}} | 4 |\n| 4 | -5 | 3 | 3 | 4 | {{b1_r4_g0}} | {{b1_r4_g1}} | 3 |\n| 5 | 3 | 4.2 | 6 | {{b1_r5_h}} | -0.8 | {{b1_r5_g1}} | -3.36 |\n\nNilai parameter setelah memproses **batch pertama**:\n- $w_0 =$ {{w0_b1}}\n- $w_1 =$ {{w1_b1}}\n- $w_2 =$ {{w2_b1}}\n\n#### Batch 2 (Data 6–10)\n| Data Ke | $x_1$ | $x_2$ | $y$ | $h(x)$ | $(h(x) - y)x_0$ | $(h(x) - y)x_1$ | $(h(x) - y)x_2$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 6 | 6 | -2 | -0.5 | 0.034 | 0.534 | {{b2_r6_g1}} | {{b2_r6_g2}} |\n| 7 | 4 | 5 | 6.2 | 5.345 | {{b2_r7_g0}} | {{b2_r7_g1}} | -4.275 |\n| 8 | 6 | 4.5 | 5 | {{b2_r8_h}} | 0.189 | {{b2_r8_g1}} | 0.848 |\n| 9 | 2 | 3 | 3.5 | {{b2_r9_h}} | 0.019 | 0.038 | {{b2_r9_g2}} |\n| 10 | 5 | 7 | 8 | {{b2_r10_h}} | {{b2_r10_g0}} | -4.745 | -6.643 |\n\nMaka nilai parameter yang didapatkan setelah menerapkan Minibatch Gradient Descent selama 1 epoch adalah:\n- $w_0 =$ {{w0_b2}}\n- $w_1 =$ {{w1_b2}}\n- $w_2 =$ {{w2_b2}}\n\nApabila saya menggunakan **minibatch gradient descent** dengan batch size yang berbeda (1 batch = 2 data), maka nilai parameter akan diupdate sebanyak {{updates_bs2}} kali dalam 1 epoch.",
         "blanks": [
           {
             "id": "b1_r1_g0",
@@ -4560,14 +4560,14 @@
           {
             "id": "b2_r6_g1",
             "inputType": "number",
-            "answer": -21.396,
+            "answer": 3.204,
             "decimals": 3,
             "tolerance": 0.003
           },
           {
             "id": "b2_r6_g2",
             "inputType": "number",
-            "answer": 7.132,
+            "answer": -1.068,
             "decimals": 3,
             "tolerance": 0.003
           },
@@ -4630,7 +4630,7 @@
           {
             "id": "w0_b2",
             "inputType": "number",
-            "answer": 1.158,
+            "answer": 0.953,
             "decimals": 3,
             "tolerance": 0.003,
             "weight": 1.5
@@ -4638,7 +4638,7 @@
           {
             "id": "w1_b2",
             "inputType": "number",
-            "answer": 1.54,
+            "answer": 0.31,
             "decimals": 3,
             "tolerance": 0.003,
             "weight": 1.5
@@ -4646,7 +4646,7 @@
           {
             "id": "w2_b2",
             "inputType": "number",
-            "answer": 0.937,
+            "answer": 1.347,
             "decimals": 3,
             "tolerance": 0.003,
             "weight": 1.5
@@ -4660,13 +4660,13 @@
             "weight": 1.5
           }
         ],
-        "explanation": "Setelah Batch 1 (data 1–5), jumlah gradien adalah $(2.0, -2.4, 4.14)$, menghasilkan bobot sementara $\\mathbf{w}^{(1)} = (0.9, 0.12, 0.793)$. Bobot ini langsung dipakai mengevaluasi Batch 2 (data 6–10), menghasilkan total gradien Batch 2 sebesar $(-5.1625, -28.392, -2.8808)$ dan bobot akhir epoch 1 $\\mathbf{w}^{(2)} \\approx (1.158, 1.540, 0.937)$. Untuk 10 data dengan batch size 2, terdapat $10/2 = 5$ kali update per epoch.",
+        "explanation": "Setelah Batch 1 (data 1–5), jumlah gradien adalah $(2.0, -2.4, 4.14)$, menghasilkan bobot sementara $\\mathbf{w}^{(1)} = (0.9, 0.12, 0.793)$. Bobot ini langsung dipakai mengevaluasi Batch 2 (data 6–10 dengan $y^{(6)} = -0.5$ konsisten dari tabel awal), menghasilkan total gradien Batch 2 sebesar $(-1.0625, -3.792, -11.0808)$ dan bobot akhir epoch 1 $\\mathbf{w}^{(2)} \\approx (0.953, 0.310, 1.347)$. Untuk 10 data dengan batch size 2, terdapat $10/2 = 5$ kali update per epoch.",
         "workedSteps": [
           "Batch 1 (data 1–5) memakai $\\mathbf{w} = (1, 0, 1)$: $\\sum g_0 = 2.0$, $\\sum g_1 = -2.4$, $\\sum g_2 = 4.14$.",
           "Update setelah Batch 1: $w_0 = 1 - 0.05(2.0) = 0.9$, $w_1 = 0 - 0.05(-2.4) = 0.12$, $w_2 = 1 - 0.05(4.14) = 0.793$.",
-          "Batch 2 (data 6–10) memakai $(0.9, 0.12, 0.793)$: $h(x^{(6)}) = 0.034$, $h(x^{(7)}) = 5.345$, $h(x^{(8)}) = 5.1885$, $h(x^{(9)}) = 3.519$, $h(x^{(10)}) = 7.051$.",
-          "Jumlah gradien Batch 2: $\\sum g_0 = -5.1625$, $\\sum g_1 = -28.392$, $\\sum g_2 = -2.8808$.",
-          "Update setelah Batch 2: $w_0 = 0.9 - 0.05(-5.1625) = 1.1581$, $w_1 = 0.12 - 0.05(-28.392) = 1.5396$, $w_2 = 0.793 - 0.05(-2.8808) = 0.9370$.",
+          "Batch 2 (data 6–10, dengan $y^{(6)} = -0.5$) memakai $(0.9, 0.12, 0.793)$: $h(x^{(6)}) = 0.034$ ($e_6 = 0.534$, $g_{6,1} = 3.204$, $g_{6,2} = -1.068$), $h(x^{(7)}) = 5.345$, $h(x^{(8)}) = 5.1885$, $h(x^{(9)}) = 3.519$, $h(x^{(10)}) = 7.051$.",
+          "Jumlah gradien Batch 2: $\\sum g_0 = -1.0625$, $\\sum g_1 = -3.792$, $\\sum g_2 = -11.08075$.",
+          "Update setelah Batch 2: $w_0 = 0.9 - 0.05(-1.0625) = 0.9531 \\approx 0.953$, $w_1 = 0.12 - 0.05(-3.792) = 0.3096 \\approx 0.310$, $w_2 = 0.793 - 0.05(-11.08075) = 1.3470 \\approx 1.347$.",
           "Dengan 10 data dan batch size 2, jumlah update dalam 1 epoch $= 10 / 2 = 5$ kali."
         ]
       },
@@ -4680,8 +4680,8 @@
           "sgd"
         ],
         "difficulty": "hard",
-        "stem": "**Bagian (c):** Dengan data yang sama (menggunakan $y^{(6)} = 3.6$ pada data ke-6 seperti pada tabel Batch 2 Soal 2, sesuai nilai petunjuk $w_2 = 0.537$ di akhir epoch), jalankan **Stochastic Gradient Descent** selama 1 epoch dengan learning rate $\\alpha = 0.05$ dan vektor awal $\\mathbf{w} = (w_0, w_1, w_2) = (1, 0, 1)$. Bulatkan hingga 3 angka di belakang koma.",
-        "template": "Apabila saya menggunakan **Stochastic Gradient Descent**, maka nilai parameter akan diupdate sebanyak {{sgd_updates}} kali dalam 1 epoch.\n\n#### Nilai parameter setelah update pertama (data ke-1, epoch 1)\n- $w_0 = 0.975$\n- $w_1 =$ {{w1_first}}\n- $w_2 =$ {{w2_first}}\n\n#### Nilai parameter setelah update terakhir (data ke-10, epoch 1)\n- $w_0 =$ {{w0_last}}\n- $w_1 =$ {{w1_last}}\n- $w_2 = 0.537$",
+        "stem": "**Bagian (c):** Dengan data yang sama (konsisten dengan Data 1–10 pada Soal 1, yaitu data ke-6 memiliki $y^{(6)} = -0.5$, dengan petunjuk $w_2 = 1.355$ di akhir epoch), jalankan **Stochastic Gradient Descent** selama 1 epoch dengan learning rate $\\alpha = 0.05$ dan vektor awal $\\mathbf{w} = (w_0, w_1, w_2) = (1, 0, 1)$. Bulatkan hingga 3 angka di belakang koma.",
+        "template": "Apabila saya menggunakan **Stochastic Gradient Descent**, maka nilai parameter akan diupdate sebanyak {{sgd_updates}} kali dalam 1 epoch.\n\n#### Nilai parameter setelah update pertama (data ke-1, epoch 1)\n- $w_0 = 0.975$\n- $w_1 =$ {{w1_first}}\n- $w_2 =$ {{w2_first}}\n\n#### Nilai parameter setelah update terakhir (data ke-10, epoch 1)\n- $w_0 =$ {{w0_last}}\n- $w_1 =$ {{w1_last}}\n- $w_2 = 1.355$",
         "blanks": [
           {
             "id": "sgd_updates",
@@ -4709,7 +4709,7 @@
           {
             "id": "w0_last",
             "inputType": "number",
-            "answer": 0.98,
+            "answer": 0.844,
             "decimals": 3,
             "tolerance": 0.004,
             "weight": 2
@@ -4717,18 +4717,18 @@
           {
             "id": "w1_last",
             "inputType": "number",
-            "answer": 0.985,
+            "answer": -0.104,
             "decimals": 3,
             "tolerance": 0.004,
             "weight": 2
           }
         ],
-        "explanation": "SGD memperbarui bobot setiap kali memproses 1 data training, sehingga untuk 10 data dilakukan 10 kali update dalam 1 epoch. Setelah data ke-1 $(2, 3, 3.5)$, diperoleh $(0.975, -0.05, 0.925)$. Setelah seluruh 10 data diproses secara berurutan (dengan $y^{(6)} = 3.6$), diperoleh bobot akhir $(0.980, 0.985, 0.537)$.",
+        "explanation": "SGD memperbarui bobot setiap kali memproses 1 data training, sehingga untuk 10 data dilakukan 10 kali update dalam 1 epoch. Setelah data ke-1 $(2, 3, 3.5)$, diperoleh $(0.975, -0.05, 0.925)$. Setelah seluruh 10 data diproses secara berurutan (konsisten dengan $y^{(6)} = -0.5$), diperoleh bobot akhir $(0.844, -0.104, 1.355)$.",
         "workedSteps": [
           "Jumlah update SGD dalam 1 epoch sama dengan jumlah sampel $N = 10$.",
           "Update 1 pada data $(2, 3, 3.5)$: $h = 4$, $e = 0.5 \\Rightarrow w_0 = 0.975$, $w_1 = 0 - 0.05(0.5)(2) = -0.05$, $w_2 = 1 - 0.05(0.5)(3) = 0.925$.",
-          "Lanjutkan update berurutan untuk data 2 s.d. 10 (dengan $y^{(6)} = 3.6$): setelah data 5 $\\to (0.950, 0.454, 1.029)$; setelah data 6 $\\to (1.049, 1.050, 0.831)$; setelah data 9 $\\to (0.949, 0.834, 0.325)$.",
-          "Update 10 pada data $(5, 7, 8)$ menghasilkan $w_0 = 0.9796 \\approx 0.980$, $w_1 = 0.9849 \\approx 0.985$, dan $w_2 = 0.5371 \\approx 0.537$."
+          "Lanjutkan update berurutan untuk data 2 s.d. 10 (dengan $y^{(6)} = -0.5$): setelah data 5 $\\to (0.950, 0.454, 1.029)$; setelah data 6 ($h=1.613, e=2.113$) $\\to (0.844, -0.180, 1.241)$; setelah data 9 $\\to (0.811, -0.269, 1.125)$.",
+          "Update 10 pada data $(5, 7, 8)$ ($h=7.341, e=-0.659$) menghasilkan $w_0 = 0.8437 \\approx 0.844$, $w_1 = -0.1039 \\approx -0.104$, dan $w_2 = 1.3554 \\approx 1.355$."
         ]
       },
       {
@@ -20542,8 +20542,8 @@
     "id": "jarkom-kuis-q03-tahun-ini",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",
-    "title": "Kuis 3 Tahun Ini (Q03) — Network & Link Layer",
-    "description": "Kuis 3 Jaringan Komputer (Q03) Tahun Ini mencakup Distance Vector iterasi pertama, BGP/iBGP/eBGP intra-AS dan antar-AS, algoritma Dijkstra langkah demi langkah, enkapsulasi TCP/IPv4/Ethernet, IP/MAC forwarding lintas subnet, serta simulasi self-learning multi-switch Ethernet.",
+    "title": "Kuis 3 (Q03) Gasal 2026/2027 — Network & Link Layer",
+    "description": "Kuis 3 Jaringan Komputer (Q03) Semester Gasal 2026/2027 (18 November 2026, 6 soal, 100 poin) mencakup Distance Vector iterasi pertama, BGP/iBGP/eBGP intra-AS dan antar-AS, algoritma Dijkstra langkah demi langkah, enkapsulasi TCP/IPv4/Ethernet, IP/MAC forwarding lintas subnet, serta simulasi self-learning multi-switch Ethernet.",
     "suggestedMinutes": 50,
     "topics": [
       "Distance Vector",
@@ -21463,8 +21463,8 @@
     "id": "jarkom-kuis-q03-tahun-lalu",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",
-    "title": "Kuis 3 Tahun Lalu (Q03) — Link State, Distance Vector & BGP",
-    "description": "Kuis 3 Jaringan Komputer (Q03) Tahun Lalu berisi 20 soal (86 poin): Link State routing (Dijkstra) 5-node & 6-node, Distance Vector iterasi pertama, konsep VLAN, ICMP (ping/traceroute), OSPF, BGP (NEXT-HOP & AS-PATH), Ethernet, ARP forwarding table, dan SDN.",
+    "title": "Kuis 3 (Q03) Gasal 2025/2026 — Link State, Distance Vector & BGP",
+    "description": "Kuis 3 Jaringan Komputer (Q03) Semester Gasal 2025/2026 (12 November 2025, 20 soal, 86 poin): Link State routing (Dijkstra) 5-node & 6-node, Distance Vector iterasi pertama, konsep VLAN, ICMP (ping/traceroute), OSPF, BGP (NEXT-HOP & AS-PATH), Ethernet, ARP forwarding table, dan SDN.",
     "suggestedMinutes": 50,
     "topics": [
       "Link State (Dijkstra)",
@@ -22363,11 +22363,666 @@
     ]
   },
   {
+    "id": "jarkom-kuis-q04-gasal-2025-2026",
+    "course": "JARKOMDAT",
+    "section": "latihan-kuis",
+    "title": "Kuis 4 (Q04) Gasal 2025/2026 — Link Layer, NAT & Security in Computer Networks",
+    "description": "Kuis 4 Jaringan Komputer (Q04) Semester Gasal 2025/2026 (3 Desember 2025, 12 soal, 20 poin). Soal 1–3 mencakup Link Layer & NAT (FDM/TDM/CDMA, store-and-forward switch, serta trace MAC & IP Address melewati NAT Router); Soal 4–12 mencakup Security in Computer Networks (notasi kriptografi, HMAC vs Hash, digital signature, digital certificate/CA, spoofing, IDS false positive, dan perhitungan totien RSA z).",
+    "suggestedMinutes": 40,
+    "topics": [
+      "Multiple Access (FDM/TDM/CDMA)",
+      "Ethernet Switch",
+      "NAT & Hop-by-Hop MAC/IP",
+      "Cryptography Notation",
+      "HMAC & Hash Functions",
+      "Digital Signature & Certificate",
+      "Spoofing & IDS",
+      "RSA Cryptography"
+    ],
+    "difficulty": "medium",
+    "allowOpenBook": false,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "true_false",
+        "points": 1,
+        "topic": "Multiple Access (FDM/TDM/CDMA)",
+        "tags": [
+          "channel-partitioning",
+          "fdm",
+          "tdm",
+          "cdma",
+          "link-layer"
+        ],
+        "difficulty": "easy",
+        "stem": "While FDM and TDM assign time slots and frequencies, respectively, to the nodes, CDMA assigns a different code to each node.",
+        "correctAnswer": false,
+        "referenceReason": "Salah (False). Urutan FDM dan TDM terbalik: **TDM** (Time Division Multiplexing) membagi kanal ke dalam *time slots*, sedangkan **FDM** (Frequency Division Multiplexing) membagi spektrum ke dalam pita *frequencies*. CDMA memang memberikan kode berbeda (*unique code*) ke tiap node.",
+        "explanation": "Jebakan urutan kata *respectively*: FDM (*Frequency* Division Multiplexing) = frekuensi; TDM (*Time* Division Multiplexing) = slot waktu. Pernyataan menyebut FDM → time slots dan TDM → frequencies, sehingga salah."
+      },
+      {
+        "id": "q2",
+        "type": "true_false",
+        "points": 1,
+        "topic": "Ethernet Switch",
+        "tags": [
+          "switch",
+          "store-and-forward",
+          "collision-less",
+          "link-layer"
+        ],
+        "difficulty": "easy",
+        "stem": "A switch is not only “collision-less” but is also a bona-fide store-and-forward packet switch.",
+        "correctAnswer": true,
+        "referenceReason": "Benar (True). Sesuai Kurose & Ross, Ethernet switch bersifat *collision-less* (tiap port adalah collision domain terpisah dengan link full-duplex & buffering) sekaligus merupakan *bona-fide store-and-forward packet switch* yang menerima seluruh frame terlebih dahulu, memeriksa header/CRC, lalu meneruskannya ke port keluar.",
+        "explanation": "Berbeda dengan hub (repeater Layer 1 yang hanya mengulang bit dan menciptakan 1 collision domain besar), Ethernet switch bekerja di Layer 2 secara *store-and-forward* dengan buffer per port sehingga bebas tabrakan (*collision-less*)."
+      },
+      {
+        "id": "q3",
+        "type": "fill_in_group",
+        "points": 6,
+        "topic": "NAT & Hop-by-Hop MAC/IP",
+        "tags": [
+          "nat",
+          "mac-address",
+          "ip-address",
+          "hop-by-hop",
+          "forwarding"
+        ],
+        "difficulty": "medium",
+        "stem": "Consider the above network connection between 2 hosts and a server. Please complete the information about source and destination IP Address as well as MAC Address of a packet that is sent from **Komputer A** to **Server SCeLE** at various locations:\n\n- **Komputer A:** IP `192.168.1.120`, MAC `77:77:77:77:77:77`\n- **NAT Router (LAN):** IP `192.168.1.1`, MAC `33:33:33:33:33:33`\n- **NAT Router (WAN):** IP `36.100.52.38`, MAC `11:11:11:11:11:11`\n- **Router ISP:** IP `36.100.52.1`, MAC `AA:AA:AA:AA:AA:AA`\n- **Router UI:** IP `152.118.148.1`, MAC `CC:CC:CC:CC:CC:CC`\n- **Server SCeLE:** IP `152.118.148.95`, MAC `DD:DD:DD:DD:DD:DD`",
+        "media": [
+          {
+            "kind": "image",
+            "src": "asset:jarkom-q4-2526-q3-nat-mac.png",
+            "alt": "Topologi Komputer A dan B melalui Switch X, NAT Router, Router ISP, Internet, Router UI, hingga Server SCeLE dengan alamat IP dan MAC masing-masing interface.",
+            "caption": "Topologi jaringan Komputer A → NAT Router → Router ISP → Router UI → Server SCeLE"
+          }
+        ],
+        "template": "| Location | Source MAC | Destination MAC | Source IP | Destination IP |\n| --- | --- | --- | --- | --- |\n| **Komputer A** | {{loc1_smac}} | {{loc1_dmac}} | {{loc1_sip}} | {{loc1_dip}} |\n| **NAT router to Router ISP** | {{loc2_smac}} | {{loc2_dmac}} | {{loc2_sip}} | {{loc2_dip}} |\n| **Router UI to Server SCeLE** | {{loc3_smac}} | {{loc3_dmac}} | {{loc3_sip}} | {{loc3_dip}} |",
+        "blanks": [
+          {
+            "id": "loc1_smac",
+            "inputType": "text",
+            "answer": "77:77:77:77:77:77",
+            "weight": 1
+          },
+          {
+            "id": "loc1_dmac",
+            "inputType": "text",
+            "answer": "33:33:33:33:33:33",
+            "weight": 1
+          },
+          {
+            "id": "loc1_sip",
+            "inputType": "text",
+            "answer": "192.168.1.120",
+            "weight": 1
+          },
+          {
+            "id": "loc1_dip",
+            "inputType": "text",
+            "answer": "152.118.148.95",
+            "weight": 1
+          },
+          {
+            "id": "loc2_smac",
+            "inputType": "text",
+            "answer": "11:11:11:11:11:11",
+            "weight": 1
+          },
+          {
+            "id": "loc2_dmac",
+            "inputType": "text",
+            "answer": "AA:AA:AA:AA:AA:AA",
+            "weight": 1
+          },
+          {
+            "id": "loc2_sip",
+            "inputType": "text",
+            "answer": "36.100.52.38",
+            "weight": 1
+          },
+          {
+            "id": "loc2_dip",
+            "inputType": "text",
+            "answer": "152.118.148.95",
+            "weight": 1
+          },
+          {
+            "id": "loc3_smac",
+            "inputType": "text",
+            "answer": "CC:CC:CC:CC:CC:CC",
+            "weight": 1
+          },
+          {
+            "id": "loc3_dmac",
+            "inputType": "text",
+            "answer": "DD:DD:DD:DD:DD:DD",
+            "weight": 1
+          },
+          {
+            "id": "loc3_sip",
+            "inputType": "text",
+            "answer": "36.100.52.38",
+            "weight": 1
+          },
+          {
+            "id": "loc3_dip",
+            "inputType": "text",
+            "answer": "152.118.148.95",
+            "weight": 1
+          }
+        ],
+        "explanation": "Alamat MAC bersifat **hop-by-hop** (selalu berganti setiap melewati router, dan **tidak** berubah di Switch X karena switch transparan), sedangkan alamat IP bersifat **end-to-end** kecuali ketika melewati **NAT Router** yang menerjemahkan Source IP privat (`192.168.1.120`) menjadi Source IP publik WAN (`36.100.52.38`). Destination IP (`152.118.148.95`) tetap sama dari awal hingga akhir.",
+        "workedSteps": [
+          "**1. Lokasi Komputer A (LAN privat → gateway LAN NAT Router):** Switch X transparan. Src MAC = Komputer A (`77:77:77:77:77:77`), Dst MAC = default gateway LAN NAT Router (`33:33:33:33:33:33`), Src IP = `192.168.1.120`, Dst IP = `152.118.148.95`.",
+          "**2. Lokasi NAT Router ke Router ISP:** NAT Router menerjemahkan Src IP privat → IP publik WAN (`36.100.52.38`) dan membungkus ulang frame L2: Src MAC = interface WAN NAT Router (`11:11:11:11:11:11`), Dst MAC = Router ISP (`AA:AA:AA:AA:AA:AA`), Dst IP tetap `152.118.148.95`.",
+          "**3. Lokasi Router UI ke Server SCeLE:** Router UI (non-NAT) tidak mengubah IP (`Src IP = 36.100.52.38`, `Dst IP = 152.118.148.95`), hanya mengganti header L2: Src MAC = Router UI (`CC:CC:CC:CC:CC:CC`), Dst MAC = Server SCeLE (`DD:DD:DD:DD:DD:DD`)."
+        ]
+      },
+      {
+        "id": "q4",
+        "type": "fill_in_group",
+        "points": 3,
+        "topic": "Cryptography Notation",
+        "tags": [
+          "cryptography",
+          "notation",
+          "symmetric",
+          "public-key",
+          "mac",
+          "digital-signature"
+        ],
+        "difficulty": "medium",
+        "stem": "Please match the objective of cryptography solution with the corresponding cryptography notation. The cryptography notation is defined as follows:\n- `m` = message\n- `Ks` = Symmetric key\n- `Ks+` = Sender's public key\n- `Ks-` = Sender's private key\n- `Kr+` = Receiver's public key\n- `Kr-` = Receiver's private key\n- `H(m)` = hashed of a message\n- `MAC` = Message Authentication Code",
+        "template": "Match each cryptography objective to its exact notation:\n\n1. Ensuring **integrity and authenticity** of a message by using **symmetric key cryptography**:\n{{m1_mac_sym}}\n\n2. Ensuring **confidentiality** of a message by using **combination of symmetric and public key cryptography**:\n{{m2_conf_hybrid}}\n\n3. Ensuring **integrity and authenticity** of a message by using **message digest and public key cryptography**:\n{{m3_sig_digest}}\n\n4. Ensuring **confidentiality** of a message by using **public key cryptography**:\n{{m4_conf_pk}}\n\n5. Ensuring **confidentiality, integrity and authenticity** of a message by using **public key cryptography** *(sesuai naskah asli — menggunakan skema hibrida lengkap)*:\n{{m5_cia_hybrid}}\n\n6. Ensuring **integrity and authenticity** of a message by using **public key cryptography**:\n{{m6_sig_pk}}",
+        "blanks": [
+          {
+            "id": "m1_mac_sym",
+            "inputType": "select",
+            "answer": "mac_sym",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m2_conf_hybrid",
+            "inputType": "select",
+            "answer": "conf_hybrid",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m3_sig_digest",
+            "inputType": "select",
+            "answer": "sig_digest",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m4_conf_pk",
+            "inputType": "select",
+            "answer": "conf_pk",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m5_cia_hybrid",
+            "inputType": "select",
+            "answer": "cia_hybrid",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          },
+          {
+            "id": "m6_sig_pk",
+            "inputType": "select",
+            "answer": "sig_pk",
+            "weight": 1,
+            "options": [
+              {
+                "id": "mac_sym",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "conf_pk",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "conf_hybrid",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "sig_pk",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "sig_digest",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "cia_hybrid",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m))), verify( m = Ks+(Ks-(m)) )"
+              }
+            ]
+          }
+        ],
+        "explanation": "Pola kunci yang anti-terbalik:\n- **Confidentiality (PK):** enkripsi pakai `Kr+` (public key penerima), dekripsi pakai `Kr-`.\n- **Confidentiality (Hibrida):** pesan dienkripsi pakai `Ks` (cepat), lalu `Ks` dibungkus `Kr+(Ks)`.\n- **Integrity & Authenticity (Sym):** `MAC(Ks, m)` memakai shared secret `Ks`.\n- **Integrity & Authenticity (PK):** sign pakai `Ks-(m)` (private key pengirim), verifikasi pakai `Ks+`.\n- **Integrity & Authenticity (Digest + PK):** hash dulu `H(m)`, sign pakai `Ks-(H(m))`, verifikasi bandingkan `H(m) = Ks+(Ks-(H(m)))`.\n- **Confidentiality + Integrity + Authenticity (Lengkap):** bungkus `(m, Ks-(m))` dengan `Ks`, dan kirim `Kr+(Ks)` agar penerima membuka `Ks` pakai `Kr-`, mendekripsi pesan + signature dengan `Ks`, lalu memverifikasi dengan `Ks+`."
+      },
+      {
+        "id": "q5",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "HMAC & Hash Functions",
+        "tags": [
+          "hmac",
+          "mac",
+          "integrity",
+          "authentication",
+          "sha-1",
+          "aes"
+        ],
+        "difficulty": "easy",
+        "stem": "Which cryptographic technique provides both data integrity and authentication?",
+        "options": [
+          {
+            "id": "a",
+            "text": "AES"
+          },
+          {
+            "id": "b",
+            "text": "3DES"
+          },
+          {
+            "id": "c",
+            "text": "HMAC"
+          },
+          {
+            "id": "d",
+            "text": "SHA-1"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "**HMAC** (*Hash-based Message Authentication Code*) menggabungkan fungsi hash kriptografis dengan *shared secret key* ($K_S$), sehingga sekaligus menjamin **data integrity** (perubahan bit terdeteksi) dan **authentication** (hanya pemilik $K_S$ yang dapat membuat tag MAC valid).\n- **AES & 3DES** adalah enkripsi blok simetris untuk *confidentiality* saja.\n- **SHA-1** adalah fungsi hash polos tanpa kunci rahasia — hanya mendeteksi perubahan (integritas terhadap error tak sengaja), **tidak** memberikan autentikasi sumber karena siapa pun bisa menghitung ulang hash pesan palsu."
+      },
+      {
+        "id": "q6",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Digital Signature & Certificate",
+        "tags": [
+          "digital-signature",
+          "asymmetric",
+          "private-key"
+        ],
+        "difficulty": "easy",
+        "stem": "Which key does a sender need to use to digitally sign a data if an asymmetric key algorithm is used?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sender's public key"
+          },
+          {
+            "id": "b",
+            "text": "Sender's private key"
+          },
+          {
+            "id": "c",
+            "text": "Receiver's public key"
+          },
+          {
+            "id": "d",
+            "text": "Receiver's private key"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Untuk membuat **digital signature**, pengirim (*sender*) menggunakan **Sender's private key** ($K_s^-$) karena hanya pengirim yang memiliki kunci privat tersebut (menjamin autentikasi dan *non-repudiation*). Penerima kemudian memverifikasi tanda tangan memakai **Sender's public key** ($K_s^+$). Sebaliknya, **Receiver's public key** ($K_r^+$) dipakai untuk *enkripsi kerahasiaan*, dan **Receiver's private key** ($K_r^-$) hanya dimiliki penerima untuk dekripsi."
+      },
+      {
+        "id": "q7",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Digital Signature & Certificate",
+        "tags": [
+          "digital-certificate",
+          "ca",
+          "pki",
+          "trusted-third-party"
+        ],
+        "difficulty": "easy",
+        "stem": "What technology has a function of using trusted third-party protocols to issue credentials that are accepted as an authoritative identity?",
+        "options": [
+          {
+            "id": "a",
+            "text": "hashing algorithms"
+          },
+          {
+            "id": "b",
+            "text": "digital certificates"
+          },
+          {
+            "id": "c",
+            "text": "digital signatures"
+          },
+          {
+            "id": "d",
+            "text": "symmetric keys"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "**Digital certificates** diterbitkan oleh *trusted third-party* bernama **Certificate Authority (CA)** untuk mengikat identitas suatu entitas (website, orang, router) dengan *public key*-nya secara resmi dan otoritatif sehingga mencegah serangan MITM. *Hashing algorithms* hanya menghasilkan digest, *digital signatures* menandatangani data/sertifikat tetapi tanpa CA tidak membuktikan kepemilikan kunci publik secara otoritatif, dan *symmetric keys* tidak melibatkan kredensial identitas berbasis CA."
+      },
+      {
+        "id": "q8",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Digital Signature & Certificate",
+        "tags": [
+          "digital-signature",
+          "integrity",
+          "authenticity",
+          "non-repudiation"
+        ],
+        "difficulty": "easy",
+        "stem": "Which three services are provided through digital signatures?",
+        "options": [
+          {
+            "id": "a",
+            "text": "integrity, authenticity and confidentiality"
+          },
+          {
+            "id": "b",
+            "text": "authenticity, authorization and accounting"
+          },
+          {
+            "id": "c",
+            "text": "integrity, authenticity and non-repudiation"
+          },
+          {
+            "id": "d",
+            "text": "authenticity, confidentiality and compression"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Tiga layanan keamanan yang diberikan oleh **digital signature** adalah **integrity** (pesan tidak diubah), **authenticity** (membuktikan identitas pembuat tanda tangan), dan **non-repudiation** (penandatangan tidak dapat menyangkal pernah menandatangani pesan). Digital signature **TIDAK** menyediakan *confidentiality* (pesan tetap plaintext kecuali dienkripsi terpisah), bukan pula AAA (*authorization/accounting*) maupun *compression*."
+      },
+      {
+        "id": "q9",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "HMAC & Hash Functions",
+        "tags": [
+          "hash-function",
+          "integrity",
+          "detection"
+        ],
+        "difficulty": "easy",
+        "stem": "Which statement describes the usage of hash function?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hash function can be used to prevent changes of data, but does not detect the changes"
+          },
+          {
+            "id": "b",
+            "text": "Hash function can be used to detect the changes of data, but does not protect against changes of data"
+          },
+          {
+            "id": "c",
+            "text": "Hash function can be used to detect and prevent changes of data"
+          },
+          {
+            "id": "d",
+            "text": "Hash function can be used to detect and fix changes of data"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Fungsi hash bersifat *detektif*, bukan *preventif* atau *korektif*: perubahan 1 bit saja pada pesan menghasilkan nilai hash yang jauh berbeda (*avalanche effect*), sehingga hash **dapat mendeteksi perubahan data**, tetapi **tidak dapat mencegah/melindungi** data agar tidak diubah di tengah jalan dan **tidak bisa memperbaiki** (*fix*) data yang rusak."
+      },
+      {
+        "id": "q10",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Spoofing & IDS",
+        "tags": [
+          "spoofing",
+          "mac-spoofing",
+          "ip-spoofing",
+          "attacks"
+        ],
+        "difficulty": "easy",
+        "stem": "In what type of attack is a cybercriminal changes his MAC or IP address into the target's address?",
+        "options": [
+          {
+            "id": "a",
+            "text": "DoS"
+          },
+          {
+            "id": "b",
+            "text": "Spoofing"
+          },
+          {
+            "id": "c",
+            "text": "MITM"
+          },
+          {
+            "id": "d",
+            "text": "Session hijacking"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "**Spoofing** (MAC spoofing / IP spoofing) adalah serangan pemalsuan alamat identitas perangkat (MAC atau IP) menjadi alamat pihak target agar dapat menyamar (*impersonation*). DoS bertujuan melumpuhkan ketersediaan layanan; MITM mencegat komunikasi di tengah dua pihak; Session hijacking mengambil alih sesi aktif yang sudah terautentikasi."
+      },
+      {
+        "id": "q11",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Spoofing & IDS",
+        "tags": [
+          "ids",
+          "false-positive",
+          "confusion-matrix",
+          "operational-security"
+        ],
+        "difficulty": "easy",
+        "stem": "Which term is used to describe legitimate traffic that is mistakenly detected as unauthorized traffic by IDSs?",
+        "options": [
+          {
+            "id": "a",
+            "text": "True negative"
+          },
+          {
+            "id": "b",
+            "text": "False negative"
+          },
+          {
+            "id": "c",
+            "text": "True positive"
+          },
+          {
+            "id": "d",
+            "text": "False positive"
+          }
+        ],
+        "correctOptionIds": [
+          "d"
+        ],
+        "explanation": "Dalam evaluasi **IDS** (*Intrusion Detection System*):\n- **False Positive (FP):** trafik normal/sah (*legitimate*) **salah dideteksi** sebagai serangan/ilegal (alarm palsu!).\n- **False Negative (FN):** serangan nyata yang **lolos** tidak terdeteksi IDS.\n- **True Positive (TP):** serangan nyata yang **benar terdeteksi** sebagai serangan.\n- **True Negative (TN):** trafik normal yang **benar dianggap normal**."
+      },
+      {
+        "id": "q12",
+        "type": "fill_in_group",
+        "points": 2,
+        "topic": "RSA Cryptography",
+        "tags": [
+          "rsa",
+          "totient",
+          "public-key",
+          "cryptography"
+        ],
+        "difficulty": "easy",
+        "stem": "If the RSA Public Key is $(85, 13)$, what is the value of $z = (p - 1)(q - 1)$?",
+        "template": "Nilai $z = (p - 1)(q - 1)$ adalah {{rsa_z}}.",
+        "blanks": [
+          {
+            "id": "rsa_z",
+            "inputType": "number",
+            "answer": 64,
+            "decimals": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Dari kunci publik RSA $(n, e) = (85, 13)$, diketahui modulus $n = p \\times q = 85$. Faktorisasi prima $85 = 5 \\times 17$, sehingga $p = 5$ dan $q = 17$. Maka nilai fungsi totien Euler adalah $z = (p - 1)(q - 1) = (5 - 1)(17 - 1) = 4 \\times 16 = \\mathbf{64}$. (Periksa: $\\gcd(13, 64) = 1$, valid sebagai eksponen publik $e$.)",
+        "workedSteps": [
+          "Identifikasi parameter dari Public Key $(n, e) = (85, 13) \\Rightarrow n = 85, e = 13$.",
+          "Faktorkan $n = p \\times q = 85 = 5 \\times 17$ (keduanya bilangan prima).",
+          "Hitung $z = (p - 1)(q - 1) = (5 - 1)(17 - 1) = 4 \\times 16 = 64$."
+        ]
+      }
+    ]
+  },
+  {
     "id": "jarkom-kuis-q04-tahun-lalu",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",
-    "title": "Kuis 4 Tahun Lalu (Q04) — Network Layer Control Plane",
-    "description": "Kuis 4 Jaringan Komputer (Q04) Tahun Lalu mencakup 11 soal (40 poin) tentang Network Layer Control Plane: forwarding vs routing, OSPF & multiple areas, per-router control plane, iBGP, Distance Vector, kebijakan intra-AS vs inter-AS, serta tabel Link State routing (Dijkstra) dari node B.",
+    "title": "Kuis 4 (Q04) Gasal 2024/2025 — Network Layer Control Plane",
+    "description": "Kuis 4 Jaringan Komputer (Q04) Semester Gasal 2024/2025 (6 November 2024, 11 soal, 40 poin) tentang Network Layer Control Plane: forwarding vs routing, OSPF & multiple areas, per-router control plane, iBGP, Distance Vector, kebijakan intra-AS vs inter-AS, serta tabel Link State routing (Dijkstra) dari node B.",
     "suggestedMinutes": 50,
     "topics": [
       "Control Plane & Data Plane",
@@ -22874,8 +23529,8 @@
     "id": "jarkom-kuis-q05-tahun-lalu",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",
-    "title": "Kuis 5 Tahun Lalu (Q05) — Link Layer & LANs",
-    "description": "Kuis 5 Jaringan Komputer (Q05) Tahun Lalu mencakup 10 soal (20 poin) tentang Link Layer & LANs: analogi Link Layer, perbandingan router vs switch, standar IEEE 802.3 Ethernet & CSMA/CD, peran ARP & default gateway, self-learning switch table, serta forwarding IP/MAC pada router.",
+    "title": "Kuis 5 (Q05) Gasal 2024/2025 — Link Layer & LANs",
+    "description": "Kuis 5 Jaringan Komputer (Q05) Semester Gasal 2024/2025 (20 November 2024, 10 soal, 20 poin) tentang Link Layer & LANs: analogi Link Layer, perbandingan router vs switch, standar IEEE 802.3 Ethernet & CSMA/CD, peran ARP & default gateway, self-learning switch table, serta forwarding IP/MAC pada router.",
     "suggestedMinutes": 45,
     "topics": [
       "Link Layer Services",
@@ -23231,8 +23886,8 @@
     "id": "jarkom-kuis-q06-tahun-lalu",
     "course": "JARKOMDAT",
     "section": "latihan-kuis",
-    "title": "Kuis 6 Tahun Lalu (Q06) — Security in Computer Networks",
-    "description": "Kuis 6 Jaringan Komputer (Q06) Tahun Lalu mencakup 18 soal (34 poin) tentang Security in Computer Networks: integritas pesan & hash, digital signature, digital certificate & Certificate Authority (CA), kriptografi asimetris, perhitungan RSA (totient z, kunci privat d, enkripsi), klasifikasi serangan (CIA Triad & Authentication), serta firewall.",
+    "title": "Kuis 6 (Q06) Gasal 2024/2025 — Security in Computer Networks",
+    "description": "Kuis 6 Jaringan Komputer (Q06) Semester Gasal 2024/2025 (4 Desember 2024, 18 soal, 34 poin) tentang Security in Computer Networks: integritas pesan & hash, digital signature, digital certificate & Certificate Authority (CA), kriptografi asimetris, perhitungan RSA (totient z, kunci privat d, enkripsi), klasifikasi serangan (CIA Triad & Authentication), serta firewall.",
     "suggestedMinutes": 45,
     "topics": [
       "CIA Triad & Attacks",
