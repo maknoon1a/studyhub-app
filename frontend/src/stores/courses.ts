@@ -55,6 +55,7 @@ export const useCoursesStore = defineStore('courses', () => {
     if (sec) return sec.label
     if (sectionId === 'latihan-kuis') return 'Latihan Kuis'
     if (sectionId === 'latihan-uas') return 'Latihan UAS'
+    if (sectionId === 'latihan-uas-materi') return 'Latihan UAS per Materi'
     if (sectionId === 'latihan-scele') return 'Latihan SCELE'
     if (sectionId === 'latihan-slide') return 'Latihan Slide'
     if (sectionId === 'worksheet') return 'Worksheet'

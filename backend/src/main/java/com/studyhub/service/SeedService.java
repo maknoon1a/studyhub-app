@@ -64,7 +64,8 @@ public class SeedService {
 					"Kecerdasan Artifisial & Sains Data Dasar",
 					1,
 					List.of(
-							new CourseSectionDto("latihan-uas", "Latihan UAS"),
+							new CourseSectionDto("latihan-uas", "Latihan UAS (Full Naskah)"),
+							new CourseSectionDto("latihan-uas-materi", "Latihan UAS per Materi"),
 							new CourseSectionDto("latihan-scele", "Latihan SCELE"),
 							new CourseSectionDto("worksheet", "Worksheet"),
 							new CourseSectionDto("latihan-slide", "Latihan Slide")
@@ -145,6 +146,14 @@ public class SeedService {
 					if (!ensured.equals(ec.getSectionsJson())) {
 						ec.setSectionsJson(ensured);
 						builtinCourseRepository.save(ec);
+					}
+				});
+			} else if ("KASDAD".equals(spec.code())) {
+				builtinCourseRepository.findById("KASDAD").ifPresent(kc -> {
+					String ensured = ensureKasdadSections(kc.getSectionsJson());
+					if (!ensured.equals(kc.getSectionsJson())) {
+						kc.setSectionsJson(ensured);
+						builtinCourseRepository.save(kc);
 					}
 				});
 			}
@@ -247,6 +256,12 @@ public class SeedService {
 					.add(uc.getCode().toUpperCase(Locale.ROOT));
 			if ("ENGLISH".equalsIgnoreCase(uc.getCode())) {
 				String ensured = ensureEnglishSections(uc.getSectionsJson());
+				if (!ensured.equals(uc.getSectionsJson())) {
+					uc.setSectionsJson(ensured);
+					courseRepository.save(uc);
+				}
+			} else if ("KASDAD".equalsIgnoreCase(uc.getCode())) {
+				String ensured = ensureKasdadSections(uc.getSectionsJson());
 				if (!ensured.equals(uc.getSectionsJson())) {
 					uc.setSectionsJson(ensured);
 					courseRepository.save(uc);
@@ -538,6 +553,29 @@ public class SeedService {
 		}
 		if (!hasTenses) {
 			updated.add(new CourseSectionDto("tenses", "Tenses"));
+		}
+		String result = jsonCodec.write(updated);
+		return result.equals(existingJson) ? existingJson : result;
+	}
+
+	private String ensureKasdadSections(String existingJson) {
+		List<CourseSectionDto> current = parseSections(existingJson);
+		List<CourseSectionDto> updated = new ArrayList<>();
+		boolean hasUasMateri = current.stream().anyMatch(s -> "latihan-uas-materi".equalsIgnoreCase(s.id()));
+		boolean inserted = false;
+		for (CourseSectionDto s : current) {
+			if ("latihan-uas".equalsIgnoreCase(s.id()) && "Latihan UAS".equalsIgnoreCase(s.label())) {
+				updated.add(new CourseSectionDto(s.id(), "Latihan UAS (Full Naskah)"));
+			} else {
+				updated.add(s);
+			}
+			if (!hasUasMateri && !inserted && "latihan-uas".equalsIgnoreCase(s.id())) {
+				updated.add(new CourseSectionDto("latihan-uas-materi", "Latihan UAS per Materi"));
+				inserted = true;
+			}
+		}
+		if (!hasUasMateri && !inserted) {
+			updated.add(0, new CourseSectionDto("latihan-uas-materi", "Latihan UAS per Materi"));
 		}
 		String result = jsonCodec.write(updated);
 		return result.equals(existingJson) ? existingJson : result;
