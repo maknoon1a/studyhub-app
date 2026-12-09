@@ -225,7 +225,8 @@ public class SeedService {
 									|| id.startsWith("jarkom-kuis-")
 									|| id.startsWith("kasdad-uas-")
 									|| id.startsWith("kasdad-latihan-")
-									|| id.equals("kasdad-ws3-regression"))
+									|| id.equals("kasdad-ws3-regression")
+									|| id.startsWith("kasdad-ws-"))
 									&& (!qNode.equals(existingQ)
 											|| !title.equals(existing.getTitle())
 											|| !desc.equals(existing.getDescription()));

@@ -9341,6 +9341,1102 @@
     ]
   },
   {
+    "id": "kasdad-ws-regression-generated",
+    "course": "KASDAD",
+    "section": "worksheet",
+    "title": "Worksheet Generated — Regression Pelengkap UAS",
+    "description": "Worksheet latihan pelengkap Worksheet 3 yang melatih seluruh topik hitungan regresi di UAS KASDD yang belum tercakup di WS 3: Closed-Form Normal Equation Linear Regression, Conditional Bernoulli Likelihood & NLL (BCE) Logistic Regression dalam bentuk matriks, Softmax Regression (logits, shift-invariance, CCE loss, gradien & update bobot), Regularization Ridge (L2) vs Lasso (L1) & Ridge Closed-Form, dimensi One-Hot Encoding & jumlah parameter, serta skala loss (1/2 SSE vs 1/2 MSE vs MSE) & decision boundary.",
+    "suggestedMinutes": 75,
+    "topics": [
+      "Linear Regression",
+      "Closed-Form Normal Equation",
+      "Logistic Regression & NLL",
+      "Softmax Regression & CCE",
+      "Ridge & Lasso Regularization",
+      "Gradient Descent & Parameter Counting"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": true,
+    "cheatSheet": "### Ringkasan Rumus Pelengkap UAS — Regression\n\n- **Normal Equation (OLS):** $\\hat{\\mathbf{w}} = (\\mathbf{X}^\\top \\mathbf{X})^{-1}\\mathbf{X}^\\top \\mathbf{y}$ dengan $\\mathbf{X} = [\\mathbf{1}, \\mathbf{x}_1, \\dots]$. Syarat invers: kolom $\\mathbf{X}$ bebas linier.\n- **Skala Loss Regresi Linear ($n$ data):** $\\text{SSE} = \\sum e_i^2$, $\\frac{1}{2}\\text{SSE} \\Rightarrow \\nabla = \\mathbf{X}^\\top(\\hat{\\mathbf{y}}-\\mathbf{y})$, $\\frac{1}{2}\\text{MSE} \\Rightarrow \\nabla = \\frac{1}{n}\\mathbf{X}^\\top(\\hat{\\mathbf{y}}-\\mathbf{y})$, $\\text{MSE} \\Rightarrow \\nabla = \\frac{2}{n}\\mathbf{X}^\\top(\\hat{\\mathbf{y}}-\\mathbf{y})$. Langkah $\\Delta\\mathbf{w}$ tetap sama bila $\\alpha_{\\frac{1}{2}\\text{MSE}} = n\\cdot\\alpha_{\\frac{1}{2}\\text{SSE}}$.\n- **Logistic Regression & Bernoulli NLL:** $o^{(i)} = \\sigma(\\mathbf{w}^\\top \\mathbf{x}^{(i)})$, likelihood i.i.d. $L(\\mathbf{w}) = \\prod_i (o^{(i)})^{y^{(i)}}(1-o^{(i)})^{1-y^{(i)}}$, NLL $= -\\sum_i [y^{(i)}\\ln o^{(i)} + (1-y^{(i)})\\ln(1-o^{(i)})]$, gradien batch $\\nabla_{\\mathbf{w}} L = \\mathbf{X}^\\top(\\mathbf{o}-\\mathbf{y})$, log-odds $\\ln\\frac{o}{1-o} = \\mathbf{w}^\\top \\mathbf{x}$.\n- **Softmax Regression ($K$ kelas):** $p_k = \\frac{e^{z_k}}{\\sum_j e^{z_j}}$ (*shift-invariant*: $\\text{softmax}(\\mathbf{z}+c) = \\text{softmax}(\\mathbf{z})$), CCE $= -\\ln p_{\\text{benar}}$, gradien baris kelas $k$: $\\nabla_{\\mathbf{w}_k} L = (p_k - y_k)\\mathbf{x}$, total parameter $= K(D+1)$.\n- **Regularization ($w_0$ tidak diregularisasi):**\n  - **Ridge ($L_2$):** $E_{\\text{Ridge}} = E_{\\text{ori}} + \\frac{\\lambda}{2}\\sum_{j=1}^M w_j^2$, gradien $j\\ge 1$: $+\\lambda w_j$, closed-form $\\hat{\\mathbf{w}}_{\\text{Ridge}} = (\\mathbf{X}^\\top\\mathbf{X} + \\lambda \\mathbf{I})^{-1}\\mathbf{X}^\\top\\mathbf{y}$.\n  - **Lasso ($L_1$):** $E_{\\text{Lasso}} = E_{\\text{ori}} + \\lambda\\sum_{j=1}^M |w_j|$, gradien $j\\ge 1$: $+\\lambda\\,\\text{sgn}(w_j)$ (mendorong *sparsity*/seleksi fitur).",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "fill_in_group",
+        "points": 18,
+        "topic": "Linear Regression",
+        "tags": [
+          "normal-equation",
+          "closed-form",
+          "sse",
+          "mse"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Ganjil 2025/2026 Soal 11: Closed-Form Normal Equation)*\n\nDiberikan sebuah *training set* univariat untuk model regresi linier $h_{\\mathbf{w}}(\\mathbf{x}) = w_0 + w_1 x_1$ dengan vektor input $\\mathbf{x}^{(i)} = (1, x_1^{(i)})^\\top$ dan target $y^{(i)}$ sebagai berikut:\n- Data ke-1: $x_1^{(1)} = -2,\\; y^{(1)} = 1$\n- Data ke-2: $x_1^{(2)} = 0,\\; y^{(2)} = 2$\n- Data ke-3: $x_1^{(3)} = 2,\\; y^{(3)} = 5$\n- Data ke-4: $x_1^{(4)} = 4,\\; y^{(4)} = 8$\n\nHitung parameter optimal $\\hat{\\mathbf{w}} = (w_0, w_1)^\\top$ menggunakan **Persamaan Normal (*Closed-Form*)** $\\hat{\\mathbf{w}} = (\\mathbf{X}^\\top\\mathbf{X})^{-1}\\mathbf{X}^\\top\\mathbf{y}$, lalu evaluasi error model pada data latih tersebut.",
+        "template": "#### 1. Matriks Gram ($\\mathbf{X}^\\top\\mathbf{X}$), Invers, dan $\\mathbf{X}^\\top\\mathbf{y}$\n$$\\mathbf{X}^\\top\\mathbf{X} = \\begin{bmatrix} A & B \\\\ B & C \\end{bmatrix}, \\qquad (\\mathbf{X}^\\top\\mathbf{X})^{-1} = \\begin{bmatrix} D & E \\\\ E & F \\end{bmatrix}, \\qquad \\mathbf{X}^\\top\\mathbf{y} = \\begin{bmatrix} G \\\\ H \\end{bmatrix}$$\n- $A = \\sum_{i=1}^4 1 =$ {{xtx00}}, $\\;B = \\sum_{i=1}^4 x_1^{(i)} =$ {{xtx01}}, $\\;C = \\sum_{i=1}^4 (x_1^{(i)})^2 =$ {{xtx11}}\n- Determinan $\\det(\\mathbf{X}^\\top\\mathbf{X}) =$ {{det_xtx}}\n- Elemen invers $(\\mathbf{X}^\\top\\mathbf{X})^{-1}$: $D =$ {{inv00}}, $\\;E =$ {{inv01}}, $\\;F =$ {{inv11}}\n- Elemen $\\mathbf{X}^\\top\\mathbf{y}$: $G =$ {{xty0}}, $\\;H =$ {{xty1}}\n\n#### 2. Bobot Optimal & Prediksi (*Closed-Form*)\n- $w_0 =$ {{w0}}, $\\;w_1 =$ {{w1}}\n- Prediksi pada $x_1 = 5$: $\\hat{y} =$ {{y_pred_5}}\n\n#### 3. Evaluasi Error pada Training Set\n| $i$ | $x_1^{(i)}$ | $y^{(i)}$ | $\\hat{y}^{(i)} = h_{\\hat{\\mathbf{w}}}(\\mathbf{x}^{(i)})$ | $e^{(i)} = \\hat{y}^{(i)} - y^{(i)}$ | $(e^{(i)})^2$ |\n| --- | --- | --- | --- | --- | --- |\n| 1 | $-2$ | $1$ | {{yh1}} | $-0.6$ | $0.36$ |\n| 2 | $0$ | $2$ | $2.8$ | {{err2}} | $0.64$ |\n| 3 | $2$ | $5$ | $5.2$ | $0.2$ | $0.04$ |\n| 4 | $4$ | $8$ | {{yh4}} | $-0.4$ | $0.16$ |\n\n- $\\text{SSE} = \\sum_{i=1}^4 (\\hat{y}^{(i)} - y^{(i)})^2 =$ {{sse}}\n- $J(\\hat{\\mathbf{w}}) = \\frac{1}{2}\\text{SSE} =$ {{half_sse}}\n- $\\text{MSE} = \\frac{1}{4}\\text{SSE} =$ {{mse}}\n\n#### 4. Konsep Syarat Invers & Normal Equation\nPilih semua pernyataan yang **BENAR**:\n{{cb_normal}}",
+        "blanks": [
+          {
+            "id": "xtx00",
+            "inputType": "number",
+            "answer": 4,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "xtx01",
+            "inputType": "number",
+            "answer": 4,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "xtx11",
+            "inputType": "number",
+            "answer": 24,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "det_xtx",
+            "inputType": "number",
+            "answer": 80,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "inv00",
+            "inputType": "number",
+            "answer": 0.3,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "inv01",
+            "inputType": "number",
+            "answer": -0.05,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "inv11",
+            "inputType": "number",
+            "answer": 0.05,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "xty0",
+            "inputType": "number",
+            "answer": 16,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "xty1",
+            "inputType": "number",
+            "answer": 40,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "w0",
+            "inputType": "number",
+            "answer": 2.8,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.5
+          },
+          {
+            "id": "w1",
+            "inputType": "number",
+            "answer": 1.2,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.5
+          },
+          {
+            "id": "y_pred_5",
+            "inputType": "number",
+            "answer": 8.8,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "yh1",
+            "inputType": "number",
+            "answer": 0.4,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "err2",
+            "inputType": "number",
+            "answer": 0.8,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "yh4",
+            "inputType": "number",
+            "answer": 7.6,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "sse",
+            "inputType": "number",
+            "answer": 1.2,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "half_sse",
+            "inputType": "number",
+            "answer": 0.6,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "mse",
+            "inputType": "number",
+            "answer": 0.3,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "cb_normal",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "b"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "$\\mathbf{X}^\\top \\mathbf{X}$ dapat diinvers jika dan hanya jika kolom-kolom $\\mathbf{X}$ saling bebas linier (tidak ada multikolinearitas sempurna)."
+              },
+              {
+                "id": "b",
+                "label": "Jika $\\mathbf{X}^\\top \\mathbf{X}$ singular, solusi tetap dapat dicari dengan Gradient Descent atau Ridge closed-form $(\\mathbf{X}^\\top\\mathbf{X} + \\lambda \\mathbf{I})^{-1}\\mathbf{X}^\\top\\mathbf{y}$ untuk $\\lambda > 0$."
+              },
+              {
+                "id": "c",
+                "label": "Metode *closed-form* memerlukan penentuan *learning rate* $\\alpha$ sebelum menghitung $\\hat{\\mathbf{w}}$."
+              },
+              {
+                "id": "d",
+                "label": "Rumus $(\\mathbf{X}^\\top\\mathbf{X})^{-1}\\mathbf{X}^\\top\\mathbf{y}$ juga memberikan minimum global NLL pada *logistic regression* secara langsung."
+              }
+            ],
+            "weight": 2
+          }
+        ],
+        "explanation": "Normal Equation menyelesaikan $\\nabla_{\\mathbf{w}} J = \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{w}-\\mathbf{y}) = \\mathbf{0}$ secara analitik dalam satu langkah tanpa iterasi/learning rate, menghasilkan $\\hat{\\mathbf{w}} = (2.8,\\; 1.2)^\\top$, $\\text{SSE}=1.2$, $\\frac{1}{2}\\text{SSE}=0.6$, dan $\\text{MSE}=0.3$.",
+        "workedSteps": [
+          "Bentuk matriks desain $\\mathbf{X} = \\begin{bmatrix} 1 & -2 \\\\ 1 & 0 \\\\ 1 & 2 \\\\ 1 & 4 \\end{bmatrix}$ dan $\\mathbf{y} = [1, 2, 5, 8]^\\top$.",
+          "$\\mathbf{X}^\\top\\mathbf{X} = \\begin{bmatrix} 4 & 4 \\\\ 4 & 24 \\end{bmatrix}$ dengan determinan $4(24) - 4^2 = 80$.",
+          "$(\\mathbf{X}^\\top\\mathbf{X})^{-1} = \\frac{1}{80}\\begin{bmatrix} 24 & -4 \\\\ -4 & 4 \\end{bmatrix} = \\begin{bmatrix} 0.3 & -0.05 \\\\ -0.05 & 0.05 \\end{bmatrix}$.",
+          "$\\mathbf{X}^\\top\\mathbf{y} = \\begin{bmatrix} 1+2+5+8 \\\\ -2+0+10+32 \\end{bmatrix} = \\begin{bmatrix} 16 \\\\ 40 \\end{bmatrix}$.",
+          "$\\hat{\\mathbf{w}} = (\\mathbf{X}^\\top\\mathbf{X})^{-1}\\mathbf{X}^\\top\\mathbf{y} = \\begin{bmatrix} 0.3(16) - 0.05(40) \\\\ -0.05(16) + 0.05(40) \\end{bmatrix} = \\begin{bmatrix} 2.8 \\\\ 1.2 \\end{bmatrix}$. Prediksi di $x_1 = 5$: $\\hat{y} = 2.8 + 1.2(5) = 8.8$.",
+          "Error: $(-0.6, 0.8, 0.2, -0.4) \\Rightarrow \\text{SSE} = 0.36+0.64+0.04+0.16 = 1.2$, $\\frac{1}{2}\\text{SSE} = 0.6$, $\\text{MSE} = 1.2/4 = 0.3$."
+        ]
+      },
+      {
+        "id": "q2",
+        "type": "fill_in_group",
+        "points": 20,
+        "topic": "Logistic Regression",
+        "tags": [
+          "logistic-regression",
+          "bernoulli",
+          "likelihood",
+          "nll",
+          "matrix-gradient"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Ganjil 2025/2026 Soal 13 & Genap 2025/2026 Soal 6, 9, 10)*\n\nDiketahui model *logistic regression* $F(\\mathbf{x}) = \\sigma(\\mathbf{w}^\\top \\mathbf{x}) = (1 + e^{-\\mathbf{w}^\\top \\mathbf{x}})^{-1}$ dengan input $\\mathbf{x} = (1, x_1, x_2)^\\top$ dan bobot sementara $\\mathbf{w} = (-3,\\; 1,\\; 2)^\\top$. Satu *batch* berisi $n = 3$ observasi **i.i.d.** direpresentasikan oleh matriks desain $\\mathbf{X}$ dan vektor label biner $\\mathbf{y}$:\n$$\\mathbf{X} = \\begin{bmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 0 & 1 \\end{bmatrix}, \\qquad \\mathbf{y} = \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}$$\n\nGunakan **Negative Log-Likelihood (NLL)** berbasis *natural log*: $L_{\\text{NLL}}(\\mathbf{w}) = -\\sum_{i=1}^{3} \\left[y^{(i)}\\ln o^{(i)} + (1 - y^{(i)})\\ln(1 - o^{(i)})\\right]$ dan *learning rate* $\\alpha = 0.1$. *(Petunjuk: $\\sigma(1) \\approx 0.731,\\; \\sigma(-1) \\approx 0.269$; $\\ln(0.5) \\approx -0.693,\\; \\ln(0.731) \\approx -0.313,\\; \\ln(0.269) \\approx -1.313$. Pembulatan 3 desimal.)*",
+        "template": "#### 1. Tabel Perhitungan *Forward Pass*, Bernoulli Likelihood, NLL & Galat\n| $i$ | $\\mathbf{x}^{(i)\\top}$ | $y^{(i)}$ | $z^{(i)} = \\mathbf{w}^\\top\\mathbf{x}^{(i)}$ | $o^{(i)} = \\sigma(z^{(i)})$ | $P(Y=y^{(i)}\\mid \\mathbf{x}^{(i)})$ | $\\text{NLL}_i$ | $(o^{(i)}-y^{(i)})$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | $(1, 1, 1)$ | $1$ | {{z1}} | {{o1}} | $0.500$ | {{nll1}} | $-0.500$ |\n| 2 | $(1, 2, 1)$ | $0$ | {{z2}} | {{o2}} | {{p2}} | {{nll2}} | {{res2}} |\n| 3 | $(1, 0, 1)$ | $0$ | {{z3}} | {{o3}} | {{p3}} | {{nll3}} | $0.269$ |\n\n#### 2. Total Conditional Likelihood & NLL Batch\n- Total *likelihood* gabungan (asumsi i.i.d.) $L(\\mathbf{w}) = \\prod_{i=1}^3 P(Y=y^{(i)}\\mid\\mathbf{x}^{(i)}) =$ {{total_lik}}\n- Total Sum-NLL $L_{\\text{NLL}}(\\mathbf{w}) = \\sum_{i=1}^3 \\text{NLL}_i =$ {{total_nll}}\n- Rata-rata Mean-NLL $\\frac{1}{3}L_{\\text{NLL}}(\\mathbf{w}) =$ {{mean_nll}}\n\n#### 3. Gradien Matriks $\\nabla_{\\mathbf{w}} L_{\\text{NLL}} = \\mathbf{X}^\\top(\\mathbf{o} - \\mathbf{y})$ & Update Bobot ($\\alpha = 0.1$)\n- $\\partial L_{\\text{NLL}} / \\partial w_0 =$ {{gw0}}, $\\;\\partial L_{\\text{NLL}} / \\partial w_1 =$ {{gw1}}, $\\;\\partial L_{\\text{NLL}} / \\partial w_2 =$ {{gw2}}\n- Bobot baru: $w_0^{\\text{baru}} =$ {{w0_new}}, $\\;w_1^{\\text{baru}} =$ {{w1_new}}, $\\;w_2^{\\text{baru}} =$ {{w2_new}}\n\n#### 4. Log-Odds, Threshold Prediksi & Distribusi Target\n- Pada sampel ke-2 ($\\mathbf{w}$ awal), nilai *log-odds* $\\ln\\left(\\frac{o^{(2)}}{1 - o^{(2)}}\\right) =$ {{log_odds2}}, sehingga prediksi kelas dengan ambang $o \\ge 0.5$ adalah {{pred_class2}}.\n- Pilih semua pernyataan yang **BENAR** mengenai dasar probabilistik *logistic regression*:\n{{cb_bernoulli}}",
+        "blanks": [
+          {
+            "id": "z1",
+            "inputType": "number",
+            "answer": 0,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.7
+          },
+          {
+            "id": "o1",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.7
+          },
+          {
+            "id": "nll1",
+            "inputType": "number",
+            "answer": 0.693,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "z2",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.7
+          },
+          {
+            "id": "o2",
+            "inputType": "number",
+            "answer": 0.731,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.7
+          },
+          {
+            "id": "p2",
+            "inputType": "number",
+            "answer": 0.269,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.9
+          },
+          {
+            "id": "nll2",
+            "inputType": "number",
+            "answer": 1.313,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "res2",
+            "inputType": "number",
+            "answer": 0.731,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "z3",
+            "inputType": "number",
+            "answer": -1,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.7
+          },
+          {
+            "id": "o3",
+            "inputType": "number",
+            "answer": 0.269,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.7
+          },
+          {
+            "id": "p3",
+            "inputType": "number",
+            "answer": 0.731,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.9
+          },
+          {
+            "id": "nll3",
+            "inputType": "number",
+            "answer": 0.313,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "total_lik",
+            "inputType": "number",
+            "answer": 0.098,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "total_nll",
+            "inputType": "number",
+            "answer": 2.32,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "mean_nll",
+            "inputType": "number",
+            "answer": 0.773,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gw0",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gw1",
+            "inputType": "number",
+            "answer": 0.962,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gw2",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "w0_new",
+            "inputType": "number",
+            "answer": -3.05,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w1_new",
+            "inputType": "number",
+            "answer": 0.904,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w2_new",
+            "inputType": "number",
+            "answer": 1.95,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "log_odds2",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "pred_class2",
+            "inputType": "select",
+            "answer": "1",
+            "options": [
+              {
+                "id": "1",
+                "label": "Kelas 1 (positif)"
+              },
+              {
+                "id": "0",
+                "label": "Kelas 0 (negatif)"
+              }
+            ],
+            "weight": 0.8
+          },
+          {
+            "id": "cb_bernoulli",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "c",
+              "d"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Untuk satu observasi tunggal $y \\in \\{0, 1\\}$, target diasumsikan mengikuti distribusi **Bernoulli**, bukan distribusi Binomial."
+              },
+              {
+                "id": "b",
+                "label": "Jika $y^{(2)} = 0$ dan $o^{(2)} = 0.731$, maka kontribusi NLL sampel tersebut adalah $-\\ln(0.731)$."
+              },
+              {
+                "id": "c",
+                "label": "Hubungan linier pada *logistic regression* terjadi pada *log-odds* $\\ln\\left(\\frac{P(y=1\\mid\\mathbf{x})}{1-P(y=1\\mid\\mathbf{x})}\\right) = \\mathbf{w}^\\top \\mathbf{x}$."
+              },
+              {
+                "id": "d",
+                "label": "Meminimalkan Negative Log-Likelihood (NLL) dengan *gradient descent* ekuivalen dengan memaksimalkan *log-likelihood* fungsi Bernoulli bersyarat."
+              }
+            ],
+            "weight": 1.5
+          }
+        ],
+        "explanation": "Saat $y=0$, probabilitas label benar adalah $1-o$, sehingga NLL-nya $-\\ln(1-o)$ (bukan $-\\ln o$). Dengan $\\mathbf{z}=(0,1,-1)$, didapat $\\mathbf{o}=(0.500,0.731,0.269)$, likelihood gabungan $0.500\\times 0.269\\times 0.731 \\approx 0.098$, Sum-NLL $\\approx 2.320$, dan gradien matriks $\\mathbf{X}^\\top(\\mathbf{o}-\\mathbf{y}) = (0.500, 0.962, 0.500)^\\top$.",
+        "workedSteps": [
+          "Logit: $z^{(1)} = -3+1+2 = 0$; $z^{(2)} = -3+2+2 = 1$; $z^{(3)} = -3+0+2 = -1$.",
+          "Sigmoid: $o^{(1)} = 0.500$; $o^{(2)} = \\sigma(1) \\approx 0.731$; $o^{(3)} = \\sigma(-1) \\approx 0.269$.",
+          "Probabilitas label benar: $P_1 = o^{(1)} = 0.500$ ($y^{(1)}=1$), $P_2 = 1 - o^{(2)} \\approx 0.269$ ($y^{(2)}=0$), $P_3 = 1 - o^{(3)} \\approx 0.731$ ($y^{(3)}=0$). Total likelihood $= 0.500 \\times 0.269 \\times 0.731 \\approx 0.098$.",
+          "NLL per sampel: $-\\ln(0.5) \\approx 0.693$, $-\\ln(0.269) \\approx 1.313$, $-\\ln(0.731) \\approx 0.313$. Total Sum-NLL $= 2.320$, Mean-NLL $= 2.320 / 3 \\approx 0.773$.",
+          "Residual $\\mathbf{o}-\\mathbf{y} = (-0.500,\\; 0.731,\\; 0.269)^\\top$.",
+          "Gradien $\\mathbf{X}^\\top(\\mathbf{o}-\\mathbf{y})$: $g_0 = 1(-0.5)+1(0.731)+1(0.269) = 0.500$; $g_1 = 1(-0.5)+2(0.731)+0(0.269) = 0.962$; $g_2 = 1(-0.5)+1(0.731)+1(0.269) = 0.500$.",
+          "Update $\\mathbf{w} \\leftarrow \\mathbf{w} - 0.1\\nabla L_{\\text{NLL}} = (-3.050,\\; 0.904,\\; 1.950)^\\top$. Log-odds sampel 2 $= z^{(2)} = 1$."
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "fill_in_group",
+        "points": 18,
+        "topic": "Softmax Regression",
+        "tags": [
+          "softmax-regression",
+          "cce",
+          "shift-invariance",
+          "gradient-descent"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Genap 2025/2026 Soal 13, 15, 17)*\n\nSebuah model **Softmax Regression** digunakan untuk mengklasifikasikan artikel ke dalam 3 kelas (Kelas 1 = Ekonomi, Kelas 2 = Olahraga, Kelas 3 = Sains). Untuk sebuah artikel yang ground truth-nya adalah **Kelas 3 (Sains)** sehingga target one-hot-nya $\\mathbf{y} = (0, 0, 1)^\\top$, vektor inputnya $\\mathbf{x} = (x_0, x_1, x_2)^\\top = (1, 2, -1)^\\top$ dan matriks bobot saat ini adalah:\n$$\\mathbf{W} = \\begin{bmatrix} \\mathbf{w}_1^\\top \\\\ \\mathbf{w}_2^\\top \\\\ \\mathbf{w}_3^\\top \\end{bmatrix} = \\begin{bmatrix} 0 & 1 & 1 \\\\ 1 & 1 & 0 \\\\ 0 & 0 & -2 \\end{bmatrix}$$\n\nHitung *logits*, probabilitas Softmax, Categorical Cross-Entropy (CCE) loss, serta update parameter untuk 1 langkah Gradient Descent dengan *learning rate* $\\alpha = 0.5$. *(Pembulatan 3 angka di belakang titik; gunakan logaritma natural).*",
+        "template": "#### 1. Logits $\\mathbf{z} = \\mathbf{W}\\mathbf{x}$ & Probabilitas Softmax $\\mathbf{p} = \\text{softmax}(\\mathbf{z})$\n- Logits: $z_1 =$ {{z1}}, $\\;z_2 =$ {{z2}}, $\\;z_3 =$ {{z3}}\n- Probabilitas Softmax: $p_1 =$ {{p1}}, $\\;p_2 =$ {{p2}}, $\\;p_3 =$ {{p3}}\n- Kelas prediksi model sebelum update bobot: {{pred_before}}\n\n#### 2. Categorical Cross-Entropy (CCE) Loss & Sifat *Shift-Invariance*\n- CCE loss $L = -\\sum_{k=1}^3 y_k \\ln p_k =$ {{cce_loss}}\n- Andaikan skor logits digeser sebesar $+10$ menjadi $(11, 13, 12)$, berapakah nilai $p_3$ yang baru? $p_3^{\\text{geser}} =$ {{p3_shift}}\n\n#### 3. Gradien & Update Bobot Kelas Benar ($\\mathbf{w}_3$) dan Kelas Salah Terkuat ($\\mathbf{w}_2$)\nDengan rumus gradien per kelas $\\nabla_{\\mathbf{w}_k} L = (p_k - y_k)\\mathbf{x}$ dan $\\alpha = 0.5$:\n- $\\nabla_{\\mathbf{w}_3} L = ($ {{gw3_0}} , {{gw3_1}} , {{gw3_2}} $)$\n- $\\mathbf{w}_3^{\\text{baru}} = ($ {{w3_new0}} , {{w3_new1}} , {{w3_new2}} $)$\n- $\\nabla_{\\mathbf{w}_2} L = ($ {{gw2_0}} , {{gw2_1}} , {{gw2_2}} $)$\n- $\\mathbf{w}_2^{\\text{baru}} = ($ {{w2_new0}} , {{w2_new1}} , {{w2_new2}} $)$",
+        "blanks": [
+          {
+            "id": "z1",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "z2",
+            "inputType": "number",
+            "answer": 3,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "z3",
+            "inputType": "number",
+            "answer": 2,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 0.8
+          },
+          {
+            "id": "p1",
+            "inputType": "number",
+            "answer": 0.09,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "p2",
+            "inputType": "number",
+            "answer": 0.665,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "p3",
+            "inputType": "number",
+            "answer": 0.245,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "pred_before",
+            "inputType": "select",
+            "answer": "2",
+            "options": [
+              {
+                "id": "1",
+                "label": "Kelas 1 (Ekonomi)"
+              },
+              {
+                "id": "2",
+                "label": "Kelas 2 (Olahraga)"
+              },
+              {
+                "id": "3",
+                "label": "Kelas 3 (Sains)"
+              }
+            ],
+            "weight": 0.8
+          },
+          {
+            "id": "cce_loss",
+            "inputType": "number",
+            "answer": 1.408,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.3
+          },
+          {
+            "id": "p3_shift",
+            "inputType": "number",
+            "answer": 0.245,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gw3_0",
+            "inputType": "number",
+            "answer": -0.755,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gw3_1",
+            "inputType": "number",
+            "answer": -1.511,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gw3_2",
+            "inputType": "number",
+            "answer": 0.755,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w3_new0",
+            "inputType": "number",
+            "answer": 0.378,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w3_new1",
+            "inputType": "number",
+            "answer": 0.755,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w3_new2",
+            "inputType": "number",
+            "answer": -2.378,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gw2_0",
+            "inputType": "number",
+            "answer": 0.665,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gw2_1",
+            "inputType": "number",
+            "answer": 1.33,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gw2_2",
+            "inputType": "number",
+            "answer": -0.665,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w2_new0",
+            "inputType": "number",
+            "answer": 0.667,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w2_new1",
+            "inputType": "number",
+            "answer": 0.335,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "w2_new2",
+            "inputType": "number",
+            "answer": 0.333,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          }
+        ],
+        "explanation": "Logits $\\mathbf{z} = (1, 3, 2)$ sama persis pola selisihnya dengan soal UAS ($(e^1, e^3, e^2)$), menghasilkan probabilitas $(0.090, 0.665, 0.245)$ dan bersifat shift-invariant jika semua logit ditambah konstanta $+10$. CCE loss $= -\\ln(0.2447) \\approx 1.408$, lalu update mendorong bobot kelas benar $\\mathbf{w}_3$ mendekati $\\mathbf{x}$ dan menarik $\\mathbf{w}_2$ menjauhi $\\mathbf{x}$.",
+        "workedSteps": [
+          "Hitung logits: $z_1 = 0(1)+1(2)+1(-1) = 1$, $z_2 = 1(1)+1(2)+0(-1) = 3$, $z_3 = 0(1)+0(2)+(-2)(-1) = 2$.",
+          "Hitung eksponensial: $e^1 \\approx 2.71828$, $e^3 \\approx 20.08554$, $e^2 \\approx 7.38906$, jumlah $= 30.19288$.",
+          "Probabilitas Softmax: $p_1 \\approx 0.090$, $p_2 \\approx 0.665$, $p_3 \\approx 0.245$. Menggeser semua logit $+10$ mengalikan pembilang dan penyebut dengan $e^{10}$ yang saling meniadakan, jadi $p_3^{\\text{geser}} = 0.245$.",
+          "CCE loss: hanya kelas benar $y_3 = 1$ yang berkontribusi, sehingga $L = -\\ln(0.24473) \\approx 1.408$.",
+          "Gradien $\\mathbf{w}_3$: $(p_3 - 1)\\mathbf{x} = (-0.75527)(1, 2, -1) = (-0.755, -1.511, 0.755)$. Update $\\mathbf{w}_3^{\\text{baru}} = (0, 0, -2) - 0.5\\nabla_{\\mathbf{w}_3} L = (0.378, 0.755, -2.378)$.",
+          "Gradien $\\mathbf{w}_2$: $(p_2 - 0)\\mathbf{x} = (0.66524)(1, 2, -1) = (0.665, 1.330, -0.665)$. Update $\\mathbf{w}_2^{\\text{baru}} = (1, 1, 0) - 0.5\\nabla_{\\mathbf{w}_2} L = (0.667, 0.335, 0.333)$."
+        ]
+      },
+      {
+        "id": "q4",
+        "type": "fill_in_group",
+        "points": 20,
+        "topic": "Regularization",
+        "tags": [
+          "ridge",
+          "lasso",
+          "l2",
+          "l1",
+          "closed-form"
+        ],
+        "difficulty": "hard",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Ganjil 2024/2025 Soal 7 & Genap 2024/2025 Soal 3)*\n\n**Bagian A (Gradient Descent dengan Regularisasi):** Misalkan suatu model regresi dengan parameter $\\mathbf{w} = (w_0, w_1, w_2)^\\top = (1,\\; 2,\\; -0.5)^\\top$ (di mana $w_0$ adalah *bias/intercept* dan **tidak ikut diregularisasi**) memiliki nilai error tanpa regularisasi $E_{\\text{ori}}(\\mathbf{w}) = 4.0$ dan gradien tanpa regularisasi $\\nabla_{\\mathbf{w}} E_{\\text{ori}}(\\mathbf{w}) = (0.5,\\; 1.0,\\; -2.0)^\\top$. Diketahui hiperparameter regularisasi $\\lambda = 0.4$ dan *learning rate* $\\alpha = 0.1$.\n\nGunakan konvensi umum:\n- **Ridge ($L_2$):** $E_{\\text{Ridge}}(\\mathbf{w}) = E_{\\text{ori}}(\\mathbf{w}) + \\frac{\\lambda}{2}\\sum_{j=1}^2 w_j^2$\n- **Lasso ($L_1$):** $E_{\\text{Lasso}}(\\mathbf{w}) = E_{\\text{ori}}(\\mathbf{w}) + \\lambda\\sum_{j=1}^2 |w_j|$\n\n**Bagian B (*Closed-Form Ridge*):** Pada kasus terpisah tanpa bias dengan dua fitur ortogonal ($\\mathbf{X}^\\top\\mathbf{X} = \\begin{bmatrix} 4 & 0 \\\\ 0 & 4 \\end{bmatrix}$, $\\mathbf{X}^\\top\\mathbf{y} = \\begin{bmatrix} 8 \\\\ 12 \\end{bmatrix}$), bandingkan solusi OLS dengan *Ridge Closed-Form* $\\hat{\\mathbf{w}}_{\\text{Ridge}} = (\\mathbf{X}^\\top\\mathbf{X} + \\lambda \\mathbf{I})^{-1}\\mathbf{X}^\\top\\mathbf{y}$ untuk $\\lambda = 1$.",
+        "template": "#### 1. Bagian A — Loss, Gradien & 1 Langkah Update **Ridge ($L_2$)**\n- $E_{\\text{Ridge}}(\\mathbf{w}) =$ {{e_ridge}}\n- Gradien $\\nabla E_{\\text{Ridge}}(\\mathbf{w}) = ($ {{gr_0}} , {{gr_1}} , {{gr_2}} $)$\n- Bobot setelah 1 langkah GD $\\mathbf{w}_{\\text{Ridge}}^{\\text{baru}} = ($ {{wr_0}} , {{wr_1}} , {{wr_2}} $)$\n\n#### 2. Bagian A — Loss, Gradien & 1 Langkah Update **Lasso ($L_1$)**\n- $E_{\\text{Lasso}}(\\mathbf{w}) =$ {{e_lasso}}\n- Gradien $\\nabla E_{\\text{Lasso}}(\\mathbf{w}) = ($ {{gl_0}} , {{gl_1}} , {{gl_2}} $)$\n- Bobot setelah 1 langkah GD $\\mathbf{w}_{\\text{Lasso}}^{\\text{baru}} = ($ {{wl_0}} , {{wl_1}} , {{wl_2}} $)$\n\n#### 3. Bagian B — OLS vs *Ridge Closed-Form* ($\\lambda = 1$)\n- Solusi OLS ($\\lambda = 0$): $w_1^{\\text{OLS}} =$ {{w_ols1}}, $\\;w_2^{\\text{OLS}} =$ {{w_ols2}}\n- Solusi *Ridge Closed-Form* ($\\lambda = 1$): $w_1^{\\text{Ridge}} =$ {{w_rc1}}, $\\;w_2^{\\text{Ridge}} =$ {{w_rc2}}\n\n#### 4. Interpretasi *Feature Selection* & *Sparsity*\nPilih semua pernyataan yang **BENAR**:\n{{cb_reg}}",
+        "blanks": [
+          {
+            "id": "e_ridge",
+            "inputType": "number",
+            "answer": 4.85,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "gr_0",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gr_1",
+            "inputType": "number",
+            "answer": 1.8,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gr_2",
+            "inputType": "number",
+            "answer": -2.2,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "wr_0",
+            "inputType": "number",
+            "answer": 0.95,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "wr_1",
+            "inputType": "number",
+            "answer": 1.82,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "wr_2",
+            "inputType": "number",
+            "answer": -0.28,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "e_lasso",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "gl_0",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "gl_1",
+            "inputType": "number",
+            "answer": 1.4,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "gl_2",
+            "inputType": "number",
+            "answer": -2.4,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "wl_0",
+            "inputType": "number",
+            "answer": 0.95,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 0.8
+          },
+          {
+            "id": "wl_1",
+            "inputType": "number",
+            "answer": 1.86,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "wl_2",
+            "inputType": "number",
+            "answer": -0.26,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1
+          },
+          {
+            "id": "w_ols1",
+            "inputType": "number",
+            "answer": 2,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "w_ols2",
+            "inputType": "number",
+            "answer": 3,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "w_rc1",
+            "inputType": "number",
+            "answer": 1.6,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "w_rc2",
+            "inputType": "number",
+            "answer": 2.4,
+            "decimals": 3,
+            "tolerance": 0.005,
+            "weight": 1.2
+          },
+          {
+            "id": "cb_reg",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "b",
+              "d"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Pada model Lasso hasil training, jika bobot fitur $X_4$ bernilai $w_4 = 0$, maka $X_4$ tidak memberikan kontribusi pada prediksi model (*automatic feature selection*)."
+              },
+              {
+                "id": "b",
+                "label": "Ridge ($L_2$) mengecilkan bobot secara proporsional (*weight decay*) dan selalu membuat matriks $(\\mathbf{X}^\\top\\mathbf{X} + \\lambda \\mathbf{I})$ dapat diinvers untuk $\\lambda > 0$."
+              },
+              {
+                "id": "c",
+                "label": "Bias $w_0$ sebaiknya ikut dikenakan penalti besar oleh $L_1$/$L_2$ agar prediksi rata-rata tertarik menuju nol."
+              },
+              {
+                "id": "d",
+                "label": "Turunan suku penalti Lasso $\\lambda |w_j|$ adalah $\\lambda\\,\\text{sgn}(w_j)$, yang besarnya konstan terhadap $|w_j|$ (untuk $w_j \\ne 0$) sehingga mampu mendorong bobot kecil tepat ke $0$."
+              }
+            ],
+            "weight": 2
+          }
+        ],
+        "explanation": "Penalti Ridge memberi tambahan gradien $+\\lambda w_j$ ($0.4\\times 2 = +0.8$ dan $0.4\\times(-0.5) = -0.2$), sedangkan Lasso memberi $+\\lambda\\,\\text{sgn}(w_j)$ ($+0.4$ dan $-0.4$). Bias $w_0$ tidak diregularisasi sehingga gradiennya tetap $0.5$. Pada Bagian B, $\\mathbf{X}^\\top\\mathbf{X}+\\lambda\\mathbf{I} = \\text{diag}(5, 5)$ mengecilkan bobot $(2, 3)$ menjadi $(1.6, 2.4)$.",
+        "workedSteps": [
+          "Ridge loss: $4.0 + 0.2(2^2 + (-0.5)^2) = 4.0 + 0.2(4.25) = 4.85$. Gradien: $g_0 = 0.5$, $g_1 = 1.0 + 0.4(2) = 1.8$, $g_2 = -2.0 + 0.4(-0.5) = -2.2$.",
+          "Update Ridge: $w_0 = 1 - 0.1(0.5) = 0.95$, $w_1 = 2 - 0.1(1.8) = 1.82$, $w_2 = -0.5 - 0.1(-2.2) = -0.28$.",
+          "Lasso loss: $4.0 + 0.4(|2| + |-0.5|) = 4.0 + 1.0 = 5.0$. Gradien: $g_0 = 0.5$, $g_1 = 1.0 + 0.4(+1) = 1.4$, $g_2 = -2.0 + 0.4(-1) = -2.4$.",
+          "Update Lasso: $w_0 = 0.95$, $w_1 = 2 - 0.1(1.4) = 1.86$, $w_2 = -0.5 - 0.1(-2.4) = -0.26$.",
+          "Closed-form: $\\hat{\\mathbf{w}}_{\\text{OLS}} = (8/4, 12/4) = (2, 3)$, sedangkan $\\hat{\\mathbf{w}}_{\\text{Ridge}} = (8/(4+1), 12/(4+1)) = (1.6, 2.4)$."
+        ]
+      },
+      {
+        "id": "q5",
+        "type": "fill_in_group",
+        "points": 14,
+        "topic": "Linear Regression",
+        "tags": [
+          "one-hot-encoding",
+          "parameter-count",
+          "mini-batch-gd"
+        ],
+        "difficulty": "medium",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Ganjil 2024/2025 Soal 4, 6; Genap 2024/2025 Soal 4; Genap 2025/2026 Soal 4, 12)*\n\nSebuah dataset berjumlah $N = 240$ baris data memiliki **5 fitur numerik** dan **3 fitur kategorikal**:\n- `status_kerja` (3 kategori: kontrak, tetap, magang),\n- `tipe_akun` (4 kategori: basic, silver, gold, platinum),\n- `metode_bayar` (2 kategori: transfer, e-wallet).\n\nSeluruh fitur kategorikal diubah dengan ***full one-hot encoding*** (1 kolom biner per kategori), lalu ditambahkan satu komponen bias $x_0 = 1$ di depan vektor input $\\mathbf{x} = (1, x_1, \\dots, x_D)^\\top$. Asumsikan target klasifikasi memiliki **5 kelas** untuk model multikelas.",
+        "template": "#### 1. Dimensi Input Setelah *Full One-Hot Encoding*\n- Jumlah elemen/kolom biner yang dihasilkan oleh seluruh fitur kategorikal (di luar bias $x_0$): {{ohe_cols}}\n- Total dimensi fitur input $D$ (tidak termasuk bias $x_0$): {{dim_d}}\n- Panjang vektor input lengkap $\\mathbf{x} = (1, x_1, \\dots, x_D)^\\top$: {{vec_len}}\n\n#### 2. Jumlah Total Parameter (Bobot + Bias)\n- *Linear Regression* (prediksi 1 target numerik): {{p_lin}} parameter\n- *Logistic Regression* (klasifikasi biner): {{p_log}} parameter\n- *Softmax Regression* untuk **5 kelas** sekaligus: {{p_soft}} parameter\n- *One-vs-Rest (OvR) Logistic Regression* untuk **5 kelas** (5 classifier biner terpisah): {{p_ovr}} parameter\n\n#### 3. Perhitungan Jumlah *Update* Parameter (*Mini-Batch GD*, $N = 240$)\n- Jika `batch_size = 30`, banyak *update* parameter dalam 1 *epoch* adalah {{mb_per_epoch}} kali, dan selama **15 *epoch*** total *update*-nya adalah {{mb_15ep}} kali.\n- Jika `batch_size = 20` dan total sudah terjadi **600 kali *update* parameter**, maka model sudah dilatih selama {{mb_epochs}} *epoch*.\n- Jika menggunakan *Stochastic Gradient Descent* (`batch_size = 1`) selama **3 *epoch***, total *update* parameter adalah {{sgd_updates}} kali.\n- Jika menggunakan *Batch Gradient Descent* (`batch_size = 240`) selama **10 *epoch***, total *update* parameter adalah {{bgd_updates}} kali.",
+        "blanks": [
+          {
+            "id": "ohe_cols",
+            "inputType": "number",
+            "answer": 9,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.2
+          },
+          {
+            "id": "dim_d",
+            "inputType": "number",
+            "answer": 14,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.2
+          },
+          {
+            "id": "vec_len",
+            "inputType": "number",
+            "answer": 15,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "p_lin",
+            "inputType": "number",
+            "answer": 15,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.2
+          },
+          {
+            "id": "p_log",
+            "inputType": "number",
+            "answer": 15,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.2
+          },
+          {
+            "id": "p_soft",
+            "inputType": "number",
+            "answer": 75,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.5
+          },
+          {
+            "id": "p_ovr",
+            "inputType": "number",
+            "answer": 75,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.3
+          },
+          {
+            "id": "mb_per_epoch",
+            "inputType": "number",
+            "answer": 8,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.1
+          },
+          {
+            "id": "mb_15ep",
+            "inputType": "number",
+            "answer": 120,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.1
+          },
+          {
+            "id": "mb_epochs",
+            "inputType": "number",
+            "answer": 50,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1.2
+          },
+          {
+            "id": "sgd_updates",
+            "inputType": "number",
+            "answer": 720,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "bgd_updates",
+            "inputType": "number",
+            "answer": 10,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1
+          }
+        ],
+        "explanation": "Full one-hot encoding menghasilkan $3+4+2 = 9$ kolom biner sehingga $D = 5 + 9 = 14$ dan panjang $\\mathbf{x}$ menjadi $D+1 = 15$ (dengan bias). Model 1-vektor bobot memiliki $15$ parameter, sedangkan Softmax $5$ kelas (maupun $5$ model OvR) memiliki $5 \\times 15 = 75$ parameter.",
+        "workedSteps": [
+          "One-hot penuh menghasilkan $3 + 4 + 2 = 9$ elemen biner; ditambah $5$ fitur numerik $\\Rightarrow D = 14$, plus bias $x_0 = 1 \\Rightarrow 15$ dimensi.",
+          "Linear Regression dan Logistic Regression masing-masing memakai $1$ vektor bobot $\\in \\mathbb{R}^{15} \\Rightarrow 15$ parameter.",
+          "Softmax 5 kelas memakai matriks $\\mathbf{W} \\in \\mathbb{R}^{5 \\times 15} \\Rightarrow 5 \\times 15 = 75$ parameter (sama dengan 5 binary logistic classifier OvR: $5 \\times 15 = 75$, namun Softmax mengoptimalkan 1 CCE loss bersama secara simultan).",
+          "Mini-Batch: `batch_size=30` $\\Rightarrow 240/30 = 8$ update/epoch $\\times 15 = 120$; `batch_size=20` $\\Rightarrow 12$ update/epoch, $600 / 12 = 50$ epoch; SGD $= 240\\times 3 = 720$; Batch GD $= 1\\times 10 = 10$."
+        ]
+      },
+      {
+        "id": "q6",
+        "type": "fill_in_group",
+        "points": 10,
+        "topic": "Gradient Descent",
+        "tags": [
+          "loss-scaling",
+          "decision-boundary",
+          "linear-model",
+          "learning-rate"
+        ],
+        "difficulty": "medium",
+        "stem": "*(Pelengkap WS 3 — Topik UAS Genap 2024/2025 Soal 1, 2 & Ganjil 2025/2026 Soal 10 & Ganjil 2024/2025 Soal 5)*\n\n**Bagian A (Variasi Faktor Skala $\\frac{1}{2}$ vs $\\frac{1}{2n}$ vs $\\frac{1}{n}$):** Pada sebuah iterasi training Linear Regression dengan $n = 4$ sampel, diketahui nilai residual $(h_{\\mathbf{w}}(\\mathbf{x}^{(i)}) - y^{(i)})$ berturut-turut adalah $(2,\\; -1,\\; 1,\\; 2)$ dan nilai fitur $x_1^{(i)}$ berturut-turut adalah $(1,\\; 2,\\; -1,\\; 3)$.\n\n**Bagian B (*Decision Boundary*):** Sebuah model *logistic regression* 2-fitur memiliki persamaan batas keputusan $2 - 0.5x_1 + 1.0x_2 = 0$.",
+        "template": "#### 1. Perbandingan Gradien terhadap $w_1$ untuk 3 Konvensi Fungsi Biaya\n- Jika $J_1(\\mathbf{w}) = \\frac{1}{2}\\sum_{i=1}^n (h(\\mathbf{x}^{(i)}) - y^{(i)})^2$ (*½SSE*): $\\frac{\\partial J_1}{\\partial w_1} =$ {{g_half_sse}}\n- Jika $J_2(\\mathbf{w}) = \\frac{1}{2n}\\sum_{i=1}^n (h(\\mathbf{x}^{(i)}) - y^{(i)})^2$ (*½MSE*): $\\frac{\\partial J_2}{\\partial w_1} =$ {{g_half_mse}}\n- Jika $J_3(\\mathbf{w}) = \\frac{1}{n}\\sum_{i=1}^n (h(\\mathbf{x}^{(i)}) - y^{(i)})^2$ (*MSE murni*): $\\frac{\\partial J_3}{\\partial w_1} =$ {{g_mse}}\n- Agar update bobot $\\Delta w_1 = -\\alpha \\frac{\\partial J}{\\partial w_1}$ menggunakan $J_2$ (*½MSE*) **persis sama** dengan update menggunakan $J_1$ (*½SSE*) yang memakai $\\alpha_1 = 0.05$, maka learning rate $\\alpha_2$ harus diatur menjadi {{alpha_equiv}}.\n\n#### 2. *Decision Boundary* & Kelinearan Model\n- Pada *logistic regression* dengan $M = 6$ fitur ($\\mathbb{R}^6$), *decision boundary* $\\mathbf{w}^\\top\\mathbf{x} = 0$ membentuk *hyperplane* berdimensi {{hyper_dim}}.\n- Pada persamaan batas $2 - 0.5x_1 + 1.0x_2 = 0$, titik pada batas keputusan saat $x_1 = 6$ berada di $x_2 =$ {{x2_bound}}, dengan probabilitas prediksi $\\sigma(\\mathbf{w}^\\top\\mathbf{x}) =$ {{prob_bound}}.\n- Pilih semua pernyataan yang **BENAR**:\n{{cb_trap}}",
+        "blanks": [
+          {
+            "id": "g_half_sse",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "g_half_mse",
+            "inputType": "number",
+            "answer": 1.25,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "g_mse",
+            "inputType": "number",
+            "answer": 2.5,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "alpha_equiv",
+            "inputType": "number",
+            "answer": 0.2,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1.2
+          },
+          {
+            "id": "hyper_dim",
+            "inputType": "number",
+            "answer": 5,
+            "decimals": 0,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "x2_bound",
+            "inputType": "number",
+            "answer": 1,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 1
+          },
+          {
+            "id": "prob_bound",
+            "inputType": "number",
+            "answer": 0.5,
+            "decimals": 3,
+            "tolerance": 0.002,
+            "weight": 0.8
+          },
+          {
+            "id": "cb_trap",
+            "inputType": "checkbox",
+            "answer": [
+              "a",
+              "d"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "label": "Model $y = w_0 + w_1 x_1^2 + w_2 \\ln(x_2)$ tetap merupakan **model linier** karena linier terhadap parameter $(w_0, w_1, w_2)$."
+              },
+              {
+                "id": "b",
+                "label": "Model $y = w_0 + w_1^2 x_1 + w_2 x_2$ dan $y = \\sin(w_1 x_1)$ merupakan model linier."
+              },
+              {
+                "id": "c",
+                "label": "Jika setelah 100 iterasi *Gradient Descent* nilai *loss* masih tinggi dan menurun sangat lambat, hal itu menandakan *learning rate* terlalu besar."
+              },
+              {
+                "id": "d",
+                "label": "Jika setelah 100 iterasi *Gradient Descent* nilai *loss* masih tinggi dan menurun sangat lambat secara stabil, kemungkinan besar *learning rate* terlalu kecil."
+              }
+            ],
+            "weight": 3
+          }
+        ],
+        "explanation": "Hati-hati faktor $\\frac{1}{n}$ atau faktor $2$ di soal UAS: $\\sum (h-y)x_1 = 5$, sehingga $\\frac{1}{n}\\sum = 1.25$ dan $\\frac{2}{n}\\sum = 2.5$. Model disebut *linear model* jika linier terhadap **parameter** $w_j$ (meskipun fiturnya nonlinier seperti $x_1^2$ atau $\\ln x_2$).",
+        "workedSteps": [
+          "Hitung jumlah hasil kali residual dan $x_1$: $2(1) + (-1)(2) + 1(-1) + 2(3) = 2 - 2 - 1 + 6 = 5$.",
+          "Untuk $J_1$ ($\\frac{1}{2}$SSE): $5$; untuk $J_2$ ($\\frac{1}{2}$MSE): $5/4 = 1.25$; untuk $J_3$ (MSE tanpa $\\frac{1}{2}$): $2\\times(5/4) = 2.5$.",
+          "Agar $\\alpha_2 \\cdot (g_1/n) = \\alpha_1 \\cdot g_1$, haruslah $\\alpha_2 = n\\alpha_1 = 4 \\times 0.05 = 0.2$.",
+          "Dalam $\\mathbb{R}^6$, 1 persamaan kendala linier $\\mathbf{w}^\\top\\mathbf{x}=0$ mendefinisikan *hyperplane* berdimensi $6 - 1 = 5$. Saat $x_1=6$: $2 - 3 + x_2 = 0 \\Rightarrow x_2 = 1$, dan di batas keputusan $z=0 \\Rightarrow \\sigma(0)=0.5$."
+        ]
+      }
+    ]
+  },
+  {
     "id": "kasdad-ws4-clustering",
     "course": "KASDAD",
     "section": "worksheet",
