@@ -114,6 +114,13 @@ public class SeedService {
 	private static final String SYSTEM_USER_ID = "__system__";
 	private static final String SCORING_V2_NOTICE_KEY = "announcement-scoring-v2";
 	private static final String SCORING_V2_SEEDED_KEY = "release-notice-scoring-v2-seeded";
+	private static final Set<String> RETIRED_PACKAGE_IDS = Set.of(
+			"jarkom-latihan-4-gabungan-1",
+			"jarkom-latihan-5-gabungan-2",
+			"jarkom-latihan-6-ospf-dijkstra-delay",
+			"jarkom-latihan-7-nat-wireshark-crc",
+			"jarkom-latihan-8-security-rsa-rot-notasi"
+	);
 
 	private final BuiltinCourseRepository builtinCourseRepository;
 	private final BuiltinPackageRepository builtinPackageRepository;
@@ -171,8 +178,17 @@ public class SeedService {
 
 		int pkgsAdded = 0;
 		int pkgsUpgraded = 0;
+		int pkgsRetired = 0;
 		Set<String> addedIds = new HashSet<>();
 		Map<String, BuiltinPackageEntity> upgradedById = new HashMap<>();
+
+		for (String retiredId : RETIRED_PACKAGE_IDS) {
+			BuiltinPackageEntity obsolete = existingById.remove(retiredId);
+			if (obsolete != null) {
+				builtinPackageRepository.delete(obsolete);
+				pkgsRetired++;
+			}
+		}
 
 		JsonNode packagesNode = readClasspathJson("seed/packages.json");
 		List<BuiltinPackageEntity> batch = new ArrayList<>();
@@ -223,6 +239,8 @@ public class SeedService {
 									|| id.startsWith("jarkom-bab-security-")
 									|| id.startsWith("jarkom-to-uas-")
 									|| id.startsWith("jarkom-kuis-")
+									|| id.startsWith("jarkom-uas-")
+									|| id.startsWith("jarkom-latihan-")
 									|| id.startsWith("kasdad-uas-")
 									|| id.startsWith("kasdad-latihan-")
 									|| id.equals("kasdad-ws3-regression")
@@ -308,9 +326,31 @@ public class SeedService {
 			}
 		}
 
-		if (coursesAdded > 0 || pkgsAdded > 0 || pkgsUpgraded > 0) {
-			log.info("Synced DB built-in catalog: +{} courses, +{} new packages, {} upgraded packages.",
-					coursesAdded, pkgsAdded, pkgsUpgraded);
+		if (!RETIRED_PACKAGE_IDS.isEmpty()) {
+			int userRetired = 0;
+			for (UserEntity user : userRepository.findAll()) {
+				String userId = user.getId();
+				String userPrefix = userId.length() > 12 ? userId.substring(4, 12) : userId;
+				for (String retiredId : RETIRED_PACKAGE_IDS) {
+					String scopedId = userPrefix + "--" + retiredId;
+					if (scopedId.length() > 128) scopedId = scopedId.substring(0, 128);
+					var found = packageRepository.findByIdAndOwnerUserId(scopedId, userId);
+					if (found.isPresent()) {
+						PracticePackageEntity pp = found.get();
+						attemptRepository.deleteByOwnerUserIdAndPackageId(userId, pp.getId());
+						packageRepository.delete(pp);
+						userRetired++;
+					}
+				}
+			}
+			if (userRetired > 0) {
+				log.info("Removed {} retired built-in package copy/copies from user workspaces.", userRetired);
+			}
+		}
+
+		if (coursesAdded > 0 || pkgsAdded > 0 || pkgsUpgraded > 0 || pkgsRetired > 0) {
+			log.info("Synced DB built-in catalog: +{} courses, +{} new packages, {} upgraded packages, -{} retired packages.",
+					coursesAdded, pkgsAdded, pkgsUpgraded, pkgsRetired);
 		}
 
 		seedScoringV2ReleaseNoticeForExistingUsers();
