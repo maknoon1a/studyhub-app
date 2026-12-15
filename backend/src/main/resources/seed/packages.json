@@ -53069,8 +53069,8 @@
     "course": "JARKOMDAT",
     "section": "latihan-scele",
     "title": "Latihan Generated 3 — VLAN 802.1Q (2 Soal Panjang), MPLS & Firewall ACL",
-    "description": "2 soal panjang VLAN & Inter-VLAN Routing (Router-on-a-Stick 802.1Q, 31 isian persis pola Latihan SCELE 2 Soal 7 — Set A untuk belajar & Set B untuk latihan mandiri), ditambah 1 soal MPLS Forwarding Table (PPT W11) dan 1 soal Firewall Stateless vs Stateful ACL (PPT W12).",
-    "suggestedMinutes": 65,
+    "description": "2 soal panjang VLAN & Inter-VLAN Routing (Router-on-a-Stick 802.1Q, 31 isian persis pola Latihan SCELE 2 Soal 7 — Set A untuk belajar & Set B untuk latihan mandiri), ditambah 1 soal MPLS Forwarding Table (PPT W11) dan 2 soal Firewall Stateless vs Stateful ACL (Set A Independen & Set B Berurutan dengan First-Match & Connection Table).",
+    "suggestedMinutes": 75,
     "topics": [
       "VLAN & 802.1Q",
       "Router-on-a-Stick",
@@ -54442,6 +54442,411 @@
           "Paket 3 (`203.0.113.99:80 → 198.51.10.25:51000`, TCP ACK palsu): cocok **Rule 2** sehingga **Allow** di Stateless! Namun pada Stateful, kolom `check connection = x` gagal karena tidak ada sesi outbound yang cocok → **Deny**!",
           "Paket 4 (`198.51.10.30:49152 → 8.8.8.8:53`, UDP): cocok **Rule 3** (DNS query keluar) → **Allow** di keduanya.",
           "Paket 5 (`203.0.113.99:443 → 198.51.10.25:55000`, TCP ACK): Src Port `443` tidak cocok Rule 2 (`80`), jatuh ke **Rule 5** → **Deny** di keduanya."
+        ]
+      },
+      {
+        "id": "q5",
+        "type": "fill_in_group",
+        "points": 24,
+        "topic": "Firewall Stateless vs Stateful ACL",
+        "tags": [
+          "firewall",
+          "acl",
+          "stateless",
+          "stateful",
+          "first-match",
+          "ssh",
+          "https",
+          "security",
+          "w12"
+        ],
+        "difficulty": "medium",
+        "stem": "### Soal 5 — Evaluasi Berurutan Firewall Stateless vs Stateful ACL: HTTPS 443, SSH 22, DNS 53 & First-Match Blacklist (Latihan Mandiri)\n\nSebuah perusahaan dengan jaringan internal **`172.16.0.0/16`** memasang firewall dengan 6 aturan ACL di bawah: memblokir total trafik masuk dari IP berbahaya **`45.33.12.77`** (Rule 1), mengizinkan akses **HTTPS (TCP 443)** dan **DNS (UDP 53)** yang diinisiasi dari dalam (Rule 2–5), serta menolak seluruh trafik lain termasuk **SSH (TCP 22)** melalui *Default Deny* (Rule 6).\n\nBerbeda dari Soal 4, keenam paket berikut tiba **secara berurutan dari `t = 1` hingga `t = 6`** dengan *Connection Table* awal **KOSONG**. Setiap paket outbound yang lolos pada Stateful Firewall akan **dicatat** ke *Connection Table*, sehingga balasan inbound yang persis cocok (IP & port berkebalikan) dapat diloloskan!",
+        "media": [
+          {
+            "kind": "svg",
+            "code": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 205'><rect width='800' height='205' fill='#ffffff'/><rect x='3' y='3' width='794' height='199' rx='10' fill='#ffffff' stroke='#e2e8f0' stroke-width='1.5'/><text x='400' y='24' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='13.5' font-weight='700' fill='#0f172a'>Firewall ACL Set B — Evaluasi Berurutan (t = 1 s.d. t = 6) &amp; First-Match Blacklist</text><text x='400' y='40' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#64748b'>Internal subnet 172.16.0.0/16 · Connection Table Stateful diperbarui berurutan tiap paket outbound lolos</text><line x1='236' y1='126' x2='296' y2='126' stroke='#2563eb' stroke-width='2.2' stroke-linecap='round'/><polygon points='296,126 286.0,121.0 286.0,131.0' fill='#2563eb'/><text x='266.0' y='116.0' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#2563eb'>Outbound</text><line x1='564' y1='126' x2='504' y2='126' stroke='#dc2626' stroke-width='2.2' stroke-linecap='round'/><polygon points='504,126 514.0,131.0 514.0,121.0' fill='#dc2626'/><text x='534.0' y='116.0' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#dc2626'>Inbound</text><rect x='26' y='74' width='210' height='102' rx='9' fill='#eff6ff' stroke='#2563eb' stroke-width='2'/><text x='131.0' y='94' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='#0f172a'>Internal Network</text><text x='131.0' y='111' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#0369a1'>172.16.0.0/16</text><text x='131.0' y='127' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' fill='#1e293b'>Client A: 172.16.5.10</text><text x='131.0' y='142' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' fill='#1e293b'>Admin PC: 172.16.5.50</text><text x='131.0' y='158' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' fill='#475569'>(Izinkan HTTPS 443 &amp; DNS 53)</text><rect x='296' y='66' width='208' height='118' rx='9' fill='#fef9c3' stroke='#ca8a04' stroke-width='2'/><text x='400.0' y='85' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='#0f172a'>Firewall Router (ACL)</text><text x='400.0' y='101' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#b45309'>Evaluasi Top-to-Bottom</text><text x='400.0' y='116' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' fill='#b91c1c' font-weight='700'>Rule 1: Deny 45.33.12.77</text><text x='400.0' y='131' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' fill='#1e293b'>Rule 2–3: TCP HTTPS (443)</text><text x='400.0' y='146' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' fill='#1e293b'>Rule 4–5: UDP DNS (53)</text><text x='400.0' y='161' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' fill='#1e293b'>Rule 6: Default Deny All</text><text x='400.0' y='176' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='9.5' fill='#475569'>(Blokir SSH 22 &amp; port lain)</text><rect x='564' y='74' width='210' height='102' rx='9' fill='#fef2f2' stroke='#dc2626' stroke-width='2'/><text x='669.0' y='94' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='#0f172a'>External / Internet</text><text x='669.0' y='111' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#b91c1c'>Outside 172.16.0.0/16</text><text x='669.0' y='127' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' fill='#1e293b'>HTTPS: 104.18.2.40 · DNS: 1.1.1.1</text><text x='669.0' y='142' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.5' fill='#1e293b'>Remote SSH: 198.51.100.20</text><text x='669.0' y='158' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#dc2626'>Blacklist IP: 45.33.12.77</text><text x='400' y='197' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='10.2' font-weight='700' fill='#475569'>Perhatikan: Paket 1–6 datang berurutan! Paket outbound yang lolos dicatat Stateful untuk meloloskan balasan sahnya</text></svg>",
+            "alt": "Diagram Firewall ACL Set B antara jaringan internal 172.16.0.0/16 dan Internet dengan Rule 1 Blacklist",
+            "caption": "Topologi Firewall Stateless & Stateful ACL Set B (evaluasi berurutan t = 1 s.d. t = 6)."
+          }
+        ],
+        "template": "#### Tabel Access Control List (ACL) — Evaluasi Top-to-Bottom (*First-Match*)\n| Rule | Action | Source IP | Dest IP | Proto | Src Port | Dst Port | TCP Flag | Check Connection (Stateful) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **Rule 1** | `deny` | `45.33.12.77` | `172.16/16` | `all` | `all` | `all` | `all` | — |\n| **Rule 2** | `allow` | `172.16/16` | outside `172.16/16` | `TCP` | `> 1023` | `443` | `any` | — |\n| **Rule 3** | `allow` | outside `172.16/16` | `172.16/16` | `TCP` | `443` | `> 1023` | `ACK` | `x` |\n| **Rule 4** | `allow` | `172.16/16` | outside `172.16/16` | `UDP` | `> 1023` | `53` | — | — |\n| **Rule 5** | `allow` | outside `172.16/16` | `172.16/16` | `UDP` | `53` | `> 1023` | — | `x` |\n| **Rule 6** | `deny` | `all` | `all` | `all` | `all` | `all` | `all` | — |\n\n#### Evaluasi 6 Paket Berurutan (`t = 1` s.d. `t = 6`, Connection Table Awal = **KOSONG**)\nTentukan Rule pertama yang cocok (*first-match*), keputusan **Stateless Firewall**, serta keputusan **Stateful Firewall**:\n\n| Waktu | Paket (Src IP:Port → Dst IP:Port, Proto, Flag) | Rule Cocok (First-Match) | Keputusan Stateless | Keputusan Stateful |\n| --- | --- | --- | --- | --- |\n| **`t = 1`** | `172.16.5.10:51234 → 104.18.2.40:443`, `TCP`, `SYN` | {{acl2_1_r}} | {{acl2_1_sl}} | {{acl2_1_sf}} |\n| **`t = 2`** | `104.18.2.40:443 → 172.16.5.10:51234`, `TCP`, `ACK` | {{acl2_2_r}} | {{acl2_2_sl}} | {{acl2_2_sf}} |\n| **`t = 3`** | `104.18.2.40:443 → 172.16.5.50:55000`, `TCP`, `ACK` | {{acl2_3_r}} | {{acl2_3_sl}} | {{acl2_3_sf}} |\n| **`t = 4`** | `198.51.100.20:54321 → 172.16.5.50:22`, `TCP`, `SYN` | {{acl2_4_r}} | {{acl2_4_sl}} | {{acl2_4_sf}} |\n| **`t = 5`** | `1.1.1.1:53 → 172.16.5.10:60100`, `UDP`, — | {{acl2_5_r}} | {{acl2_5_sl}} | {{acl2_5_sf}} |\n| **`t = 6`** | `45.33.12.77:443 → 172.16.5.10:51234`, `TCP`, `ACK` | {{acl2_6_r}} | {{acl2_6_sl}} | {{acl2_6_sf}} |",
+        "blanks": [
+          {
+            "id": "acl2_1_r",
+            "inputType": "select",
+            "answer": "r2",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_1_sl",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_1_sf",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_2_r",
+            "inputType": "select",
+            "answer": "r3",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_2_sl",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_2_sf",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_3_r",
+            "inputType": "select",
+            "answer": "r3",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_3_sl",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_3_sf",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_4_r",
+            "inputType": "select",
+            "answer": "r6",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_4_sl",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_4_sf",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_5_r",
+            "inputType": "select",
+            "answer": "r5",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_5_sl",
+            "inputType": "select",
+            "answer": "allow",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_5_sf",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_6_r",
+            "inputType": "select",
+            "answer": "r1",
+            "options": [
+              {
+                "id": "r1",
+                "label": "Rule 1"
+              },
+              {
+                "id": "r2",
+                "label": "Rule 2"
+              },
+              {
+                "id": "r3",
+                "label": "Rule 3"
+              },
+              {
+                "id": "r4",
+                "label": "Rule 4"
+              },
+              {
+                "id": "r5",
+                "label": "Rule 5"
+              },
+              {
+                "id": "r6",
+                "label": "Rule 6 (Default Deny)"
+              }
+            ]
+          },
+          {
+            "id": "acl2_6_sl",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          },
+          {
+            "id": "acl2_6_sf",
+            "inputType": "select",
+            "answer": "deny",
+            "options": [
+              {
+                "id": "allow",
+                "label": "Allow"
+              },
+              {
+                "id": "deny",
+                "label": "Deny"
+              }
+            ]
+          }
+        ],
+        "explanation": "Soal ini menguji **3 prinsip inti Firewall ACL** sekaligus: (1) **Syarat lolos Stateful (`t = 2` vs `t = 3` & `t = 5`)**: pada `t = 2`, balasan `104.18.2.40:443 → 172.16.5.10:51234` **lolos di Stateful (`Allow`)** karena tepat berkebalikan dengan sesi outbound yang sudah dicatat pada `t = 1`. Sebaliknya, `t = 3` (ke host/port berbeda `172.16.5.50:55000`) dan `t = 5` (balasan UDP DNS tanpa query outbound) **lolos di Stateless** tetapi **ditolak (`Deny`) oleh Stateful**! (2) **Default Deny untuk layanan terlarang (`t = 4`)**: percobaan SSH masuk ke port `22` tidak cocok Rule 1–5 sehingga diblokir oleh **Rule 6**. (3) **Urutan *First-Match* (`t = 6`)**: meskipun paket dari `45.33.12.77` memakai port `443` dan flag `ACK`, evaluasi berhenti lebih dulu di **Rule 1 (`deny`)** sehingga langsung diblokir oleh keduanya.",
+        "workedSteps": [
+          "`t = 1` (`172.16.5.10:51234 → 104.18.2.40:443`, TCP SYN): cocok **Rule 2** (outbound HTTPS) → **Allow** di Stateless & Stateful. Stateful mencatat sesi `(172.16.5.10:51234 ↔ 104.18.2.40:443, TCP)` ke Connection Table.",
+          "`t = 2` (`104.18.2.40:443 → 172.16.5.10:51234`, TCP ACK): cocok **Rule 3** (inbound HTTPS ACK). Stateless → **Allow**. Stateful mengecek Connection Table (`x`) dan menemukan kecocokan persis dengan sesi dari `t = 1` → **Allow**!",
+          "`t = 3` (`104.18.2.40:443 → 172.16.5.50:55000`, TCP ACK): cocok **Rule 3** sehingga Stateless → **Allow**. Namun di Stateful, Connection Table hanya mencatat sesi milik `172.16.5.10:51234` (bukan `172.16.5.50:55000`) → **Deny**!",
+          "`t = 4` (`198.51.100.20:54321 → 172.16.5.50:22`, TCP SYN): percobaan SSH masuk ke port 22 gagal cocok Rule 1–5, jatuh ke **Rule 6 (Default Deny)** → **Deny** di keduanya.",
+          "`t = 5` (`1.1.1.1:53 → 172.16.5.10:60100`, UDP): cocok **Rule 5** (inbound UDP port 53) sehingga Stateless → **Allow**. Pada Stateful (`x`), tidak pernah ada DNS query outbound sebelumnya di Connection Table → **Deny**!",
+          "`t = 6` (`45.33.12.77:443 → 172.16.5.10:51234`, TCP ACK): karena evaluasi ACL berjalan *top-to-bottom* (*first-match*), paket langsung tertangkap **Rule 1 (`deny` untuk `45.33.12.77`)** sebelum pernah mencapai Rule 3 → **Deny** di Stateless maupun Stateful."
         ]
       }
     ]
