@@ -112,6 +112,7 @@ public class SeedService {
 	);
 
 	private static final String SYSTEM_USER_ID = "__system__";
+	private static final String OWNER_ONLY_SEED_PATH = "seed/owner_packages.json";
 	private static final String SCORING_V2_NOTICE_KEY = "announcement-scoring-v2";
 	private static final String SCORING_V2_SEEDED_KEY = "release-notice-scoring-v2-seeded";
 	private static final Set<String> RETIRED_PACKAGE_IDS = Set.of(
@@ -353,6 +354,7 @@ public class SeedService {
 					coursesAdded, pkgsAdded, pkgsUpgraded, pkgsRetired);
 		}
 
+		syncOwnerOnlyPackages();
 		seedScoringV2ReleaseNoticeForExistingUsers();
 	}
 
@@ -515,6 +517,12 @@ public class SeedService {
 		}
 
 		int packagesAdded = insertPackagesForUserAndCourses(userId, targetCodes);
+		boolean isOwnerUser = userRepository.findById(userId)
+				.map(u -> ownerPolicy.isOwner(u.getUsername()))
+				.orElse(false);
+		if (isOwnerUser) {
+			packagesAdded += syncOwnerOnlyPackagesForOwner(userId, targetCodes);
+		}
 
 		Set<String> builtinCodes = new HashSet<>();
 		for (BuiltinCourseEntity bc : allBuiltins) {
@@ -744,5 +752,152 @@ public class SeedService {
 		} catch (IOException e) {
 			throw new IllegalStateException("Failed to read seed resource: " + path, e);
 		}
+	}
+
+	private JsonNode readOptionalClasspathJson(String path) {
+		ClassPathResource resource = new ClassPathResource(path);
+		if (!resource.exists()) {
+			return null;
+		}
+		return readClasspathJson(path);
+	}
+
+	/**
+	 * Syncs private packages from seed/owner_packages.json exclusively into the configured
+	 * owner's workspace (e.g. omarmaknoon). Never written to builtin_packages and defensively
+	 * purged from any non-owner user workspace.
+	 */
+	private void syncOwnerOnlyPackages() {
+		JsonNode ownerNodes = readOptionalClasspathJson(OWNER_ONLY_SEED_PATH);
+		if (ownerNodes == null || !ownerNodes.isArray() || ownerNodes.isEmpty()) {
+			return;
+		}
+
+		Set<String> ownerOnlyIds = new HashSet<>();
+		for (JsonNode node : ownerNodes) {
+			String id = node.path("id").asString("").trim();
+			if (!id.isEmpty()) {
+				ownerOnlyIds.add(id);
+			}
+		}
+		if (ownerOnlyIds.isEmpty()) {
+			return;
+		}
+
+		// Guarantee owner-only packages never leak into the public built-in catalog
+		for (String id : ownerOnlyIds) {
+			if (builtinPackageRepository.existsById(id)) {
+				builtinPackageRepository.deleteById(id);
+			}
+		}
+
+		int syncedForOwner = 0;
+		int purgedFromNonOwners = 0;
+		for (UserEntity user : userRepository.findAll()) {
+			String userId = user.getId();
+			if (ownerPolicy.isOwner(user.getUsername())) {
+				Set<String> ownerCourses = new HashSet<>();
+				for (UserCourseEntity uc : courseRepository.findByOwnerUserIdOrderBySortOrderAscCreatedAtAsc(userId)) {
+					ownerCourses.add(uc.getCode().toUpperCase(Locale.ROOT));
+				}
+				syncedForOwner += syncOwnerOnlyPackagesForOwner(userId, ownerCourses, ownerNodes);
+			} else {
+				String userPrefix = userId.length() > 12 ? userId.substring(4, 12) : userId;
+				for (String id : ownerOnlyIds) {
+					String scopedId = userPrefix + "--" + id;
+					if (scopedId.length() > 128) scopedId = scopedId.substring(0, 128);
+					var leak = packageRepository.findByIdAndOwnerUserId(scopedId, userId);
+					if (leak.isPresent()) {
+						attemptRepository.deleteByOwnerUserIdAndPackageId(userId, leak.get().getId());
+						packageRepository.delete(leak.get());
+						purgedFromNonOwners++;
+					}
+				}
+			}
+		}
+
+		if (syncedForOwner > 0 || purgedFromNonOwners > 0) {
+			log.info("Synced owner-only packages for '{}': {} created/updated, {} purged from non-owners.",
+					ownerPolicy.getOwnerUsername(), syncedForOwner, purgedFromNonOwners);
+		}
+	}
+
+	private int syncOwnerOnlyPackagesForOwner(String ownerUserId, Set<String> allowedCourses) {
+		JsonNode ownerNodes = readOptionalClasspathJson(OWNER_ONLY_SEED_PATH);
+		if (ownerNodes == null || !ownerNodes.isArray() || ownerNodes.isEmpty()) {
+			return 0;
+		}
+		return syncOwnerOnlyPackagesForOwner(ownerUserId, allowedCourses, ownerNodes);
+	}
+
+	private int syncOwnerOnlyPackagesForOwner(String ownerUserId, Set<String> allowedCourses, JsonNode ownerNodes) {
+		String userPrefix = ownerUserId.length() > 12 ? ownerUserId.substring(4, 12) : ownerUserId;
+		List<PracticePackageEntity> toSave = new ArrayList<>();
+		int changed = 0;
+
+		for (JsonNode node : ownerNodes) {
+			String id = node.path("id").asString("").trim();
+			String course = node.path("course").asString("").trim().toUpperCase(Locale.ROOT);
+			if (id.isEmpty() || !allowedCourses.contains(course)) continue;
+
+			String scopedId = userPrefix + "--" + id;
+			if (scopedId.length() > 128) scopedId = scopedId.substring(0, 128);
+
+			String section = node.path("section").asString("").toLowerCase(Locale.ROOT);
+			String title = node.path("title").asString("");
+			String desc = node.path("description").asString("");
+			int minutes = Math.max(1, node.path("suggestedMinutes").asInt(30));
+			String topicsJson = jsonCodec.write(node.path("topics"));
+			String difficulty = node.path("difficulty").asString("medium");
+			boolean openBook = node.path("allowOpenBook").asBoolean(false);
+			String cheatSheet = node.hasNonNull("cheatSheet") ? node.path("cheatSheet").asString() : null;
+			JsonNode qNode = node.path("questions");
+			String questionsJson = jsonCodec.write(qNode);
+
+			PracticePackageEntity existing = packageRepository.findByIdAndOwnerUserId(scopedId, ownerUserId).orElse(null);
+			if (existing == null) {
+				toSave.add(PracticePackageEntity.builder()
+						.id(scopedId)
+						.ownerUserId(ownerUserId)
+						.course(course)
+						.section(section)
+						.title(title)
+						.description(desc)
+						.suggestedMinutes(minutes)
+						.topicsJson(topicsJson)
+						.difficulty(difficulty)
+						.allowOpenBook(openBook)
+						.cheatSheet(cheatSheet)
+						.questionsJson(questionsJson)
+						.seed(false)
+						.build());
+				changed++;
+			} else {
+				JsonNode existingQ = jsonCodec.readTree(existing.getQuestionsJson());
+				if (!qNode.equals(existingQ)
+						|| !title.equals(existing.getTitle())
+						|| !desc.equals(existing.getDescription())
+						|| !section.equalsIgnoreCase(existing.getSection())) {
+					existing.setCourse(course);
+					existing.setSection(section);
+					existing.setTitle(title);
+					existing.setDescription(desc);
+					existing.setSuggestedMinutes(minutes);
+					existing.setTopicsJson(topicsJson);
+					existing.setDifficulty(difficulty);
+					existing.setAllowOpenBook(openBook);
+					existing.setCheatSheet(cheatSheet);
+					existing.setQuestionsJson(questionsJson);
+					existing.setSeed(false);
+					toSave.add(existing);
+					changed++;
+				}
+			}
+		}
+
+		if (!toSave.isEmpty()) {
+			packageRepository.saveAll(toSave);
+		}
+		return changed;
 	}
 }

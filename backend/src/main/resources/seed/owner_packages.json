@@ -1,0 +1,1767 @@
+[
+  {
+    "id": "jarkom-uas-2025-2026-genap",
+    "course": "JARKOMDAT",
+    "section": "latihan-uas",
+    "title": "UAS Tahun Ajaran 2025/2026 Genap (Owner Only)",
+    "description": "Naskah Final Examination (F) Jaringan Komputer (26 Mei 2026, 10 soal, 40 poin) — khusus private owner omarmaknoon. Mencakup Forwarding/BGP, OSPF Link Cost & Dijkstra (10 router A–J), CRC & Broadcast MAC, ARP/Switch/Hop-by-Hop MAC-IP, Slotted ALOHA, Notasi Kriptografi, Stateful Firewall, dan IDS.",
+    "suggestedMinutes": 100,
+    "topics": [
+      "Control Plane & BGP",
+      "OSPF & Dijkstra Algorithm",
+      "Link Layer, CRC & Broadcast MAC",
+      "ARP, Switch & Hop-by-Hop Forwarding",
+      "Slotted ALOHA",
+      "Cryptography Notation",
+      "Firewall & IDS"
+    ],
+    "difficulty": "hard",
+    "allowOpenBook": false,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Control Plane & Forwarding",
+        "tags": [
+          "forwarding",
+          "routing-table",
+          "drop",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "easy",
+        "stem": "What a router does when it receives a packet in which the destination address is not found in its routing table?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It sends the packet to the gateway of last resort"
+          },
+          {
+            "id": "b",
+            "text": "It sends the packet to the next hop address"
+          },
+          {
+            "id": "c",
+            "text": "It discards the packet"
+          },
+          {
+            "id": "d",
+            "text": "It sends the packet over the route with the best metric"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Jika alamat IP tujuan paket tidak ditemukan di tabel routing (dan tidak ada *default route* / *gateway of last resort* yang dikonfigurasi), router langsung **membuang (*discard / drop*) paket tersebut** dan dapat mengirim pesan ICMP *Destination Unreachable* kembali ke pengirim.",
+        "workedSteps": [
+          "Router mencocokkan IP tujuan dengan seluruh entri di forwarding/routing table.",
+          "Jika tidak ada entri yang cocok sama sekali (tanpa default route), paket tidak dapat diteruskan → langsung di-discard (opsi c)."
+        ]
+      },
+      {
+        "id": "q2",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Inter-AS & Intra-AS Routing (BGP)",
+        "tags": [
+          "bgp",
+          "ebgp",
+          "ibgp",
+          "next-hop",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "medium",
+        "stem": "R-B receives an eBGP advertisement from R-D. When propagated into AS 1000 by iBGP, which router would be used as the next hop for R-C?",
+        "media": [
+          {
+            "kind": "svg",
+            "code": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 250'><rect width='760' height='250' fill='#ffffff'/><rect x='3' y='3' width='754' height='244' rx='10' fill='#ffffff' stroke='#e2e8f0' stroke-width='1.5'/><text x='380' y='24' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='13' font-weight='700' fill='#0f172a'>Inter-AS &amp; Intra-AS BGP Topology (AS 1000, AS 200, AS 300, AS 100, AS 400)</text><ellipse cx='145' cy='140' rx='112' ry='88' fill='#f1f5f9' stroke='#64748b' stroke-width='1.8'/><text x='186' y='138' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='#1e293b'>AS 1000</text><ellipse cx='365' cy='80' rx='76' ry='36' fill='#f1f5f9' stroke='#64748b' stroke-width='1.8'/><text x='365' y='105' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e293b'>AS 200</text><ellipse cx='365' cy='198' rx='66' ry='35' fill='#f1f5f9' stroke='#64748b' stroke-width='1.8'/><text x='365' y='222' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e293b'>AS 300</text><ellipse cx='510' cy='198' rx='62' ry='35' fill='#f1f5f9' stroke='#64748b' stroke-width='1.8'/><text x='510' y='222' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e293b'>AS 100</text><ellipse cx='645' cy='135' rx='95' ry='48' fill='#f1f5f9' stroke='#64748b' stroke-width='1.8'/><text x='655' y='168' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e293b'>AS 400</text><line x1='150' y1='80' x2='90' y2='140' stroke='#dc2626' stroke-width='2.4'/><text x='104' y='102' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#0f172a'>205</text><line x1='90' y1='140' x2='150' y2='195' stroke='#dc2626' stroke-width='2.4'/><text x='104' y='182' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#0f172a'>192</text><line x1='180' y1='80' x2='335' y2='75' stroke='#dc2626' stroke-width='2.4'/><line x1='180' y1='195' x2='335' y2='192' stroke='#dc2626' stroke-width='2.4'/><line x1='395' y1='192' x2='480' y2='192' stroke='#dc2626' stroke-width='2.4'/><line x1='395' y1='78' x2='582' y2='124' stroke='#dc2626' stroke-width='2.4'/><line x1='535' y1='185' x2='590' y2='145' stroke='#dc2626' stroke-width='2.4'/><line x1='634' y1='132' x2='712' y2='132' stroke='#dc2626' stroke-width='2.4'/><line x1='712' y1='114' x2='712' y2='150' stroke='#dc2626' stroke-width='2.8'/><text x='674' y='124' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#0f172a'>201.16.2.0/27</text><rect x='125' y='63' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='153' y='83' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-B</text><rect x='62' y='124' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='90' y='144' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-A</text><rect x='125' y='179' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='153' y='199' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-C</text><rect x='337' y='58' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='365' y='78' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-D</text><rect x='337' y='176' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='365' y='196' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-E</text><rect x='482' y='176' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='510' y='196' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-F</text><rect x='578' y='116' width='56' height='32' rx='14' fill='#0284c7' stroke='#0369a1' stroke-width='1.8'/><text x='606' y='136' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#ffffff'>R-G</text></svg>",
+            "alt": "BGP topology showing AS 1000 (R-B, R-A, R-C), AS 200 (R-D), AS 300 (R-E), AS 100 (R-F), and AS 400 (R-G)",
+            "caption": "Topologi AS 1000–AS 400 untuk propagasi eBGP/iBGP."
+          }
+        ],
+        "options": [
+          {
+            "id": "a",
+            "text": "R-E"
+          },
+          {
+            "id": "b",
+            "text": "R-D"
+          },
+          {
+            "id": "c",
+            "text": "R-A"
+          },
+          {
+            "id": "d",
+            "text": "R-B"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "Ketika `R-B` menyebarkan iklan rute eksternal dari `R-D` ke dalam `AS 1000` via **iBGP**, `R-C` melihat bahwa untuk mencapai gerbang keluar `R-B` (maupun `R-D`) di dalam `AS 1000`, satu-satunya jalur intra-AS dari `R-C` melewati **`R-A`** (`R-C —(192)— R-A —(205)— R-B`). Oleh karena itu next-hop lokal di tabel forwarding `R-C` adalah **`R-A`**.",
+        "workedSteps": [
+          "R-B belajar prefix `201.16.2.0/27` dari R-D lewat eBGP lalu menyebarkannya ke router internal AS 1000 (R-A dan R-C) via iBGP.",
+          "Dari sudut pandang R-C, tidak ada link langsung ke R-B; jalur intra-AS menuju R-B harus melewati tetangga langsungnya, yaitu **R-A** (opsi c)."
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "fill_in_group",
+        "points": 11,
+        "topic": "OSPF Link Cost & Dijkstra Algorithm",
+        "tags": [
+          "ospf",
+          "dijkstra",
+          "link-state",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "hard",
+        "stem": "### Question 3 — OSPF Link Cost Matrix & Dijkstra Shortest Path from Router `F`\n\nGiven the network topology with routers (`A`–`J`) and link speeds in the figure below, assign the OSPF cost value for each connected link using the Cost Reference table, then complete every step of **Dijkstra's Algorithm** from source router **`F`** to all other routers (`A`–`J`).",
+        "media": [
+          {
+            "kind": "svg",
+            "code": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 370'><rect width='680' height='370' fill='#ffffff'/><rect x='3' y='3' width='674' height='364' rx='10' fill='#ffffff' stroke='#e2e8f0' stroke-width='1.5'/><text x='340' y='23' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='13' font-weight='700' fill='#0f172a'>Network Topology (Routers A–J) with Link Bandwidths (Source Router = F)</text><line x1='165' y1='58' x2='95' y2='195' stroke='#475569' stroke-width='2'/><rect x='65.0' y='111.5' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='94.0' y='124.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>800 Gbps</text><line x1='165' y1='58' x2='340' y2='88' stroke='#475569' stroke-width='2'/><rect x='239.5' y='48.0' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='264.5' y='60.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>25 Gbps</text><line x1='165' y1='58' x2='255' y2='195' stroke='#475569' stroke-width='2'/><rect x='157.0' y='129.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='182.0' y='142.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>40 Gbps</text><line x1='165' y1='325' x2='95' y2='195' stroke='#475569' stroke-width='2'/><rect x='67.0' y='259.0' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='96.0' y='271.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>200 Gbps</text><line x1='165' y1='325' x2='340' y2='290' stroke='#475569' stroke-width='2'/><rect x='209.5' y='284.5' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='238.5' y='297.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>200 Gbps</text><line x1='165' y1='325' x2='515' y2='325' stroke='#475569' stroke-width='2'/><rect x='315.0' y='334.0' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='340.0' y='346.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>10 Gbps</text><line x1='95' y1='195' x2='255' y2='195' stroke='#475569' stroke-width='2'/><rect x='146.0' y='175.0' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='175.0' y='187.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>800 Gbps</text><line x1='340' y1='88' x2='255' y2='195' stroke='#475569' stroke-width='2'/><rect x='248.5' y='128.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='273.5' y='141.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>40 Gbps</text><line x1='340' y1='88' x2='515' y2='58' stroke='#475569' stroke-width='2'/><rect x='396.5' y='49.0' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='421.5' y='61.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>40 Gbps</text><line x1='340' y1='88' x2='420' y2='195' stroke='#475569' stroke-width='2'/><rect x='381.0' y='126.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='406.0' y='139.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>40 Gbps</text><line x1='340' y1='290' x2='255' y2='195' stroke='#475569' stroke-width='2'/><rect x='244.5' y='243.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='269.5' y='256.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>40 Gbps</text><line x1='340' y1='290' x2='515' y2='325' stroke='#475569' stroke-width='2'/><rect x='416.5' y='286.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='441.5' y='299.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>5 Gbps</text><line x1='255' y1='195' x2='420' y2='195' stroke='#475569' stroke-width='2'/><rect x='308.5' y='175.0' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='337.5' y='187.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>200 Gbps</text><line x1='515' y1='325' x2='420' y2='195' stroke='#475569' stroke-width='2'/><rect x='464.5' y='253.0' width='58' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='493.5' y='265.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>100 Mbps</text><line x1='515' y1='325' x2='585' y2='195' stroke='#475569' stroke-width='2'/><rect x='547.0' y='259.0' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='572.0' y='271.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>1 Gbps</text><line x1='515' y1='58' x2='585' y2='195' stroke='#475569' stroke-width='2'/><rect x='555.0' y='113.5' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='580.0' y='126.0' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>5 Gbps</text><line x1='420' y1='195' x2='585' y2='195' stroke='#475569' stroke-width='2'/><rect x='477.5' y='175.0' width='50' height='17' rx='4' fill='#ffffff' stroke='#cbd5e1' stroke-width='0.9'/><text x='502.5' y='187.5' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10' font-weight='700' fill='#1e293b'>1 Gbps</text><circle cx='165' cy='58' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='165' y='63' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>A</text><circle cx='340' cy='88' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='340' y='93' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>D</text><circle cx='515' cy='58' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='515' y='63' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>H</text><circle cx='95' cy='195' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='95' y='200' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>C</text><circle cx='255' cy='195' r='21' fill='#dbeafe' stroke='#1d4ed8' stroke-width='2.6'/><text x='255' y='200' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>F</text><circle cx='420' cy='195' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='420' y='200' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>I</text><circle cx='585' cy='195' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='585' y='200' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>J</text><circle cx='165' cy='325' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='165' y='330' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>B</text><circle cx='340' cy='290' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='340' y='295' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>E</text><circle cx='515' cy='325' r='21' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><text x='515' y='330' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='14' font-weight='700' fill='#0f172a'>G</text></svg>",
+            "alt": "Network topology of routers A through J with link bandwidths",
+            "caption": "Topologi 10 router (A–J) dengan bandwidth masing-masing link."
+          }
+        ],
+        "template": "#### Link Speed → Cost Reference\n| Link Speed | `800 Gbps` | `200 Gbps` | `40 Gbps` | `25 Gbps` | `10 Gbps` | `5 Gbps` | `1 Gbps` | `100 Mbps` | `10 Mbps` |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **Cost Reference** | `1` | `1` | `5` | `8` | `20` | `40` | `200` | `2000` | `20000` |\n\n#### Bagian 1 — Assign OSPF Link Cost Matrix\n| Router | A | B | C | D | E | F | G | H | I | J |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **A** | — | — | {{c_A_C}} | {{c_A_D}} | — | {{c_A_F}} | — | — | — | — |\n| **B** | — | — | {{c_B_C}} | — | {{c_B_E}} | — | {{c_B_G}} | — | — | — |\n| **C** | {{c_C_A}} | {{c_C_B}} | — | — | — | {{c_C_F}} | — | — | — | — |\n| **D** | {{c_D_A}} | — | — | — | — | {{c_D_F}} | — | {{c_D_H}} | {{c_D_I}} | — |\n| **E** | — | {{c_E_B}} | — | — | — | {{c_E_F}} | {{c_E_G}} | — | — | — |\n| **F** | {{c_F_A}} | — | {{c_F_C}} | {{c_F_D}} | {{c_F_E}} | — | — | — | {{c_F_I}} | — |\n| **G** | — | {{c_G_B}} | — | — | {{c_G_E}} | — | — | — | {{c_G_I}} | {{c_G_J}} |\n| **H** | — | — | — | {{c_H_D}} | — | — | — | — | — | {{c_H_J}} |\n| **I** | — | — | — | {{c_I_D}} | — | {{c_I_F}} | {{c_I_G}} | — | — | {{c_I_J}} |\n| **J** | — | — | — | — | — | — | {{c_J_G}} | {{c_J_H}} | {{c_J_I}} | — |\n\n#### Bagian 2 — Dijkstra Algorithm Steps from Router `F`\n- Kolom `N'` diisi daftar router terpilih (contoh: `F`, `FC`, `FCI`, ...).\n- Kolom `D(x),p(x)` diisi `biaya,prev` tanpa spasi (contoh: `5,F`), atau `inf` jika belum terjangkau.\n- Jika terjadi seri (*tie*), pilih router yang lebih awal secara alfabetis.\n\n| Step | N' | D(A),p(A) | D(B),p(B) | D(C),p(C) | D(D),p(D) | D(E),p(E) | D(G),p(G) | D(H),p(H) | D(I),p(I) | D(J),p(J) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **0** | {{d_0_N}} | {{d_0_A}} | {{d_0_B}} | {{d_0_C}} | {{d_0_D}} | {{d_0_E}} | {{d_0_G}} | {{d_0_H}} | {{d_0_I}} | {{d_0_J}} |\n| **1** | {{d_1_N}} | {{d_1_A}} | {{d_1_B}} | — | {{d_1_D}} | {{d_1_E}} | {{d_1_G}} | {{d_1_H}} | {{d_1_I}} | {{d_1_J}} |\n| **2** | {{d_2_N}} | {{d_2_A}} | {{d_2_B}} | — | {{d_2_D}} | {{d_2_E}} | {{d_2_G}} | {{d_2_H}} | — | {{d_2_J}} |\n| **3** | {{d_3_N}} | — | {{d_3_B}} | — | {{d_3_D}} | {{d_3_E}} | {{d_3_G}} | {{d_3_H}} | — | {{d_3_J}} |\n| **4** | {{d_4_N}} | — | — | — | {{d_4_D}} | {{d_4_E}} | {{d_4_G}} | {{d_4_H}} | — | {{d_4_J}} |\n| **5** | {{d_5_N}} | — | — | — | {{d_5_D}} | — | {{d_5_G}} | {{d_5_H}} | — | {{d_5_J}} |\n| **6** | {{d_6_N}} | — | — | — | — | — | {{d_6_G}} | {{d_6_H}} | — | {{d_6_J}} |\n| **7** | {{d_7_N}} | — | — | — | — | — | {{d_7_G}} | — | — | {{d_7_J}} |\n| **8** | {{d_8_N}} | — | — | — | — | — | — | — | — | {{d_8_J}} |",
+        "blanks": [
+          {
+            "id": "c_A_C",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_A_D",
+            "inputType": "number",
+            "answer": 8,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_A_F",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_B_C",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_B_E",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_B_G",
+            "inputType": "number",
+            "answer": 20,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_C_A",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_C_B",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_C_F",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_D_A",
+            "inputType": "number",
+            "answer": 8,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_D_F",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_D_H",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_D_I",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_E_B",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_E_F",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_E_G",
+            "inputType": "number",
+            "answer": 40,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_F_A",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_F_C",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_F_D",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_F_E",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_F_I",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_G_B",
+            "inputType": "number",
+            "answer": 20,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_G_E",
+            "inputType": "number",
+            "answer": 40,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_G_I",
+            "inputType": "number",
+            "answer": 2000,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_G_J",
+            "inputType": "number",
+            "answer": 200,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_H_D",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_H_J",
+            "inputType": "number",
+            "answer": 40,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_I_D",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_I_F",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_I_G",
+            "inputType": "number",
+            "answer": 2000,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_I_J",
+            "inputType": "number",
+            "answer": 200,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_J_G",
+            "inputType": "number",
+            "answer": 200,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_J_H",
+            "inputType": "number",
+            "answer": 40,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "c_J_I",
+            "inputType": "number",
+            "answer": 200,
+            "tolerance": 0,
+            "weight": 1
+          },
+          {
+            "id": "d_0_N",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_A",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_B",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_0_C",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_E",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_G",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_0_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_0_I",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "d_0_J",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_1_N",
+            "inputType": "text",
+            "answer": "FC",
+            "weight": 1
+          },
+          {
+            "id": "d_1_A",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "d_1_B",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "d_1_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_1_E",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_1_G",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_1_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_1_I",
+            "inputType": "text",
+            "answer": "1,F",
+            "weight": 1
+          },
+          {
+            "id": "d_1_J",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_2_N",
+            "inputType": "text",
+            "answer": "FCI",
+            "weight": 1
+          },
+          {
+            "id": "d_2_A",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "d_2_B",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "d_2_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_2_E",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_2_G",
+            "inputType": "text",
+            "answer": "2001,I",
+            "weight": 1
+          },
+          {
+            "id": "d_2_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_2_J",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "d_3_N",
+            "inputType": "text",
+            "answer": "FCIA",
+            "weight": 1
+          },
+          {
+            "id": "d_3_B",
+            "inputType": "text",
+            "answer": "2,C",
+            "weight": 1
+          },
+          {
+            "id": "d_3_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_3_E",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_3_G",
+            "inputType": "text",
+            "answer": "2001,I",
+            "weight": 1
+          },
+          {
+            "id": "d_3_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_3_J",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "d_4_N",
+            "inputType": "text",
+            "answer": "FCIAB",
+            "weight": 1
+          },
+          {
+            "id": "d_4_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_4_E",
+            "inputType": "text",
+            "answer": "3,B",
+            "weight": 1
+          },
+          {
+            "id": "d_4_G",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "d_4_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_4_J",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "d_5_N",
+            "inputType": "text",
+            "answer": "FCIABE",
+            "weight": 1
+          },
+          {
+            "id": "d_5_D",
+            "inputType": "text",
+            "answer": "5,F",
+            "weight": 1
+          },
+          {
+            "id": "d_5_G",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "d_5_H",
+            "inputType": "text",
+            "answer": "inf",
+            "weight": 1
+          },
+          {
+            "id": "d_5_J",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "d_6_N",
+            "inputType": "text",
+            "answer": "FCIABED",
+            "weight": 1
+          },
+          {
+            "id": "d_6_G",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "d_6_H",
+            "inputType": "text",
+            "answer": "10,D",
+            "weight": 1
+          },
+          {
+            "id": "d_6_J",
+            "inputType": "text",
+            "answer": "201,I",
+            "weight": 1
+          },
+          {
+            "id": "d_7_N",
+            "inputType": "text",
+            "answer": "FCIABEDH",
+            "weight": 1
+          },
+          {
+            "id": "d_7_G",
+            "inputType": "text",
+            "answer": "22,B",
+            "weight": 1
+          },
+          {
+            "id": "d_7_J",
+            "inputType": "text",
+            "answer": "50,H",
+            "weight": 1
+          },
+          {
+            "id": "d_8_N",
+            "inputType": "text",
+            "answer": "FCIABEDHG",
+            "weight": 1
+          },
+          {
+            "id": "d_8_J",
+            "inputType": "text",
+            "answer": "50,H",
+            "weight": 1
+          }
+        ],
+        "explanation": "Semua biaya link dipetakan dari tabel *Cost Reference* (`800/200 Gbps = 1`, `40 Gbps = 5`, `25 Gbps = 8`, `10 Gbps = 20`, `5 Gbps = 40`, `1 Gbps = 200`, `100 Mbps = 2000`). Menjalankan Dijkstra dari **`F`** dengan aturan *tie-break* alfabetis menghasilkan urutan pemilihan **`F → C → I → A → B → E → D → H → G → J`**, dengan biaya akhir: `C=1`, `I=1`, `A=2`, `B=2`, `E=3`, `D=5`, `H=10`, `G=22`, dan `J=50` (via `H`).",
+        "workedSteps": [
+          "Step 0 (`N'=F`): tetangga langsung `C=1,F`, `I=1,F`, `A=5,F`, `D=5,F`, `E=5,F`. Tie antara `C` dan `I` (cost 1) → pilih `C` (alfabetis).",
+          "Step 1 (`N'=FC`): lewat `C`, `A` turun ke `2,C` dan `B` jadi `2,C`. Min tersisa adalah `I=1,F` → pilih `I`.",
+          "Step 2 (`N'=FCI`): lewat `I`, `G=2001,I` dan `J=201,I` (`D` tetap `5,F` karena `1+5=6 > 5`). Tie `A=2,C` vs `B=2,C` → pilih `A`.",
+          "Step 3 (`N'=FCIA`): lewat `A`, `D` tetap `5,F` (`2+8=10 > 5`). Min tersisa `B=2,C` → pilih `B`.",
+          "Step 4 (`N'=FCIAB`): lewat `B`, `E` turun ke `3,B` dan `G` turun ke `22,B`. Min tersisa `E=3,B` → pilih `E`.",
+          "Step 5 (`N'=FCIABE`): lewat `E`, `G` tetap `22,B` (`3+40=43 > 22`). Min tersisa `D=5,F` → pilih `D`.",
+          "Step 6 (`N'=FCIABED`): lewat `D`, `H` jadi `10,D`. Min tersisa `H=10,D` → pilih `H`.",
+          "Step 7 (`N'=FCIABEDH`): lewat `H`, `J` turun drastis dari `201,I` ke `50,H` (`10+40`). Min tersisa `G=22,B` → pilih `G`.",
+          "Step 8 (`N'=FCIABEDHG`): lewat `G`, `J` tetap `50,H` (`22+200=222 > 50`). Node terakhir adalah `J` (`50,H`)."
+        ]
+      },
+      {
+        "id": "q4",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Link Layer & CRC",
+        "tags": [
+          "crc",
+          "ethernet",
+          "error-detection",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "easy",
+        "stem": "What is the function of the CRC value in a frame's trailer?",
+        "options": [
+          {
+            "id": "a",
+            "text": "to detect any error in the received frame"
+          },
+          {
+            "id": "b",
+            "text": "to verify the MAC address in the frame"
+          },
+          {
+            "id": "c",
+            "text": "to verify the IP address in the frame"
+          },
+          {
+            "id": "d",
+            "text": "to compute the checksum header for the data field in the frame"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Field **CRC (*Cyclic Redundancy Check*)** di bagian trailer (FCS) frame Layer 2 berfungsi khusus untuk **mendeteksi bit error** pada frame yang diterima. Jika perhitungan CRC gagal, NIC penerima langsung membuang (*drop*) frame tersebut.",
+        "workedSteps": [
+          "CRC tidak memverifikasi alamat MAC (opsi b) maupun alamat IP (opsi c), dan bukan checksum header data saja (opsi d).",
+          "Fungsi utamanya adalah mendeteksi error pada frame yang diterima (opsi a)."
+        ]
+      },
+      {
+        "id": "q5",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Link Layer & MAC Addressing",
+        "tags": [
+          "mac",
+          "broadcast",
+          "ethernet",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "easy",
+        "stem": "What a host will do when it receives a frame with a destination MAC address of `FF:FF:FF:FF:FF:FF`?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The host forwards the frame to the router."
+          },
+          {
+            "id": "b",
+            "text": "The host sends the frame to the switch to update the MAC address table."
+          },
+          {
+            "id": "c",
+            "text": "The host will process the frame."
+          },
+          {
+            "id": "d",
+            "text": "The host forwards the frame to all other hosts."
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "`FF:FF:FF:FF:FF:FF` adalah alamat **MAC Broadcast** Layer 2. Setiap host pada broadcast domain (LAN/VLAN) yang menerima frame dengan alamat tujuan broadcast **wajib menerima dan memproses frame tersebut** (meneruskannya naik ke layer atas, misal untuk ARP atau DHCP). Host biasa tidak melakukan forwarding ke router/host lain.",
+        "workedSteps": [
+          "`FF:FF:FF:FF:FF:FF` = Layer-2 Broadcast address.",
+          "NIC setiap host menerima frame yang tujuan MAC-nya cocok dengan MAC miliknya sendiri ATAU alamat broadcast → host akan memproses frame tersebut (opsi c)."
+        ]
+      },
+      {
+        "id": "q6",
+        "type": "fill_in_group",
+        "points": 11,
+        "topic": "ARP, Switch Forwarding & Hop-by-Hop Addressing",
+        "tags": [
+          "arp",
+          "switch",
+          "mac",
+          "ip",
+          "forwarding",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "hard",
+        "stem": "### Question 6 — ARP Tables, Switch Forwarding Tables & Hop-by-Hop MAC/IP Addressing\n\nGiven the network topology below, the **Web Server** hosts a website which requires data stored in the **DB Server**, so every time the Web Server is accessed via HTTP GET it always accesses the DB Server before replying with HTTP RESPONSE. Initially, **all ARP tables** (PCs, servers, routers) and **all Switch tables are empty**. Then the following transmissions occur in chronological order:\n1. `PC-1` sends a ping request to `PC-3`\n2. `PC-4` sends a ping request to `PC-1`\n3. `PC-2` sends an HTTP GET message to `Web Server` to access the website\n\nComplete **(a)** the ARP tables on all end devices and the chronological Switch Forwarding Tables (earlier entries on top), and **(b)** the hop-by-hop Source/Destination MAC & IP addresses for `PC-2 ↔ Web Server`.",
+        "media": [
+          {
+            "kind": "svg",
+            "code": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 920 500'><rect width='920' height='500' fill='#ffffff'/><rect x='3' y='3' width='914' height='494' rx='10' fill='#ffffff' stroke='#e2e8f0' stroke-width='1.5'/><text x='460' y='24' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='13.5' font-weight='700' fill='#0f172a'>Network Topology — ARP Tables, Switch Forwarding Tables &amp; Hop-by-Hop Addressing</text><line x1='125' y1='115' x2='205' y2='115' stroke='#334155' stroke-width='2.2'/><line x1='265' y1='115' x2='360' y2='115' stroke='#334155' stroke-width='2.2'/><line x1='400' y1='138' x2='440' y2='248' stroke='#334155' stroke-width='2.2'/><line x1='430' y1='115' x2='575' y2='115' stroke='#334155' stroke-width='2.2'/><line x1='635' y1='102' x2='705' y2='75' stroke='#334155' stroke-width='2.2'/><line x1='765' y1='75' x2='815' y2='75' stroke='#334155' stroke-width='2.2'/><line x1='635' y1='132' x2='705' y2='200' stroke='#334155' stroke-width='2.2'/><line x1='765' y1='200' x2='815' y2='200' stroke='#334155' stroke-width='2.2'/><line x1='422' y1='292' x2='338' y2='350' stroke='#334155' stroke-width='2.2'/><line x1='298' y1='382' x2='225' y2='420' stroke='#334155' stroke-width='2.2'/><line x1='328' y1='382' x2='375' y2='420' stroke='#334155' stroke-width='2.2'/><line x1='478' y1='292' x2='542' y2='350' stroke='#334155' stroke-width='2.2'/><line x1='560' y1='382' x2='560' y2='420' stroke='#334155' stroke-width='2.2'/><rect x='25' y='88' width='100' height='54' rx='8' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><text x='75' y='111' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='#1e3a8a'>PC-4</text><text x='75' y='128' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.3.2</text><text x='75' y='158' text-anchor='middle' font-family='Consolas, monospace' font-size='9.5' font-weight='700' fill='#0f172a'>BD-22-1C-36-A6-1F</text><rect x='155' y='418' width='126' height='46' rx='8' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><text x='218' y='438' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e3a8a'>PC-1</text><text x='218' y='454' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.1.2</text><text x='218' y='480' text-anchor='middle' font-family='Consolas, monospace' font-size='9.5' font-weight='700' fill='#0f172a'>B1-44-AA-7F-E2-11</text><rect x='318' y='418' width='126' height='46' rx='8' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><text x='381' y='438' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e3a8a'>PC-2</text><text x='381' y='454' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.1.3</text><text x='381' y='480' text-anchor='middle' font-family='Consolas, monospace' font-size='9.5' font-weight='700' fill='#0f172a'>FF-2B-1C-33-AD-2E</text><rect x='497' y='418' width='126' height='46' rx='8' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><text x='560' y='438' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#1e3a8a'>PC-3</text><text x='560' y='454' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.2.2</text><text x='560' y='480' text-anchor='middle' font-family='Consolas, monospace' font-size='9.5' font-weight='700' fill='#0f172a'>2D-A1-A2-81-9E-2E</text><rect x='812' y='48' width='96' height='54' rx='8' fill='#f0fdf4' stroke='#15803d' stroke-width='2'/><text x='860' y='71' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#166534'>DB Server</text><text x='860' y='88' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.5.2</text><text x='854' y='118' text-anchor='middle' font-family='Consolas, monospace' font-size='9.3' font-weight='700' fill='#0f172a'>31-6B-7A-88-11-BC</text><rect x='812' y='173' width='96' height='54' rx='8' fill='#fdf2f8' stroke='#be185d' stroke-width='2'/><text x='860' y='196' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#9d174d'>Web Server</text><text x='860' y='213' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' fill='#334155'>192.168.4.2</text><text x='854' y='243' text-anchor='middle' font-family='Consolas, monospace' font-size='9.3' font-weight='700' fill='#0f172a'>CD-2A-B3-F8-7F-AD</text><rect x='205' y='99' width='60' height='32' rx='6' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='235' y='119' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#78350f'>SW3</text><text x='194' y='108' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><text x='276' y='108' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><rect x='705' y='59' width='60' height='32' rx='6' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='735' y='79' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#78350f'>SW5</text><text x='695' y='69' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><text x='776' y='69' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><rect x='705' y='184' width='60' height='32' rx='6' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='735' y='204' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#78350f'>SW4</text><text x='695' y='194' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><text x='776' y='194' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><rect x='283' y='350' width='60' height='32' rx='6' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='313' y='370' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#78350f'>SW1</text><text x='324' y='342' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P3</text><text x='262' y='392' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><text x='364' y='392' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><rect x='530' y='350' width='60' height='32' rx='6' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='560' y='370' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='10.5' font-weight='700' fill='#78350f'>SW2</text><text x='548' y='342' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><text x='575' y='398' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><circle cx='395' cy='115' r='34' fill='#fee2e2' stroke='#b91c1c' stroke-width='2.2'/><text x='395' y='119' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#7f1d1d'>Router 2</text><text x='350' y='108' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><text x='416' y='158' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><text x='440' y='108' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P3</text><rect x='228' y='144' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='295' y='157' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>8A-11-3C-C2-EA-F7</text><text x='295' y='170' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P2: 192.168.3.1</text><rect x='392' y='38' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='459' y='51' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>8A-11-3C-73-AA-21</text><text x='459' y='64' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P3: 172.16.2.2</text><rect x='434' y='136' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='501' y='149' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>8A-11-3C-73-AA-21</text><text x='501' y='162' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P1: 172.16.1.3</text><circle cx='605' cy='115' r='34' fill='#fee2e2' stroke='#b91c1c' stroke-width='2.2'/><text x='605' y='119' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#7f1d1d'>Router 3</text><text x='561' y='108' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P3</text><text x='647' y='92' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><text x='647' y='148' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><rect x='542' y='38' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='609' y='51' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>22-1C-A3-27-8D-EF</text><text x='609' y='64' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P3: 172.16.2.3</text><rect x='658' y='112' width='136' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='726' y='125' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>22-1C-A3-34-5C-2F</text><text x='726' y='138' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P2: 192.168.5.1</text><rect x='536' y='190' width='136' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='604' y='203' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>22-1C-A3-78-1F-CB</text><text x='604' y='216' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P1: 192.168.4.1</text><circle cx='450' cy='272' r='34' fill='#fee2e2' stroke='#b91c1c' stroke-width='2.2'/><text x='450' y='276' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#7f1d1d'>Router 1</text><text x='424' y='234' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P3</text><text x='402' y='314' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P1</text><text x='498' y='314' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9.5' font-weight='700' fill='#0f172a'>P2</text><rect x='276' y='198' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='343' y='211' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>F3-56-AA-48-9A-63</text><text x='343' y='224' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P3: 172.16.1.2</text><rect x='254' y='258' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='321' y='271' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>F3-56-AA-3D-7A-B1</text><text x='321' y='284' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P1: 192.168.1.1</text><rect x='510' y='262' width='134' height='32' rx='5' fill='#f8fafc' stroke='#cbd5e1'/><text x='577' y='275' text-anchor='middle' font-family='Consolas, monospace' font-size='8.8' font-weight='700' fill='#0f172a'>F3-56-AA-71-2B-1C</text><text x='577' y='288' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='9' fill='#0369a1'>P2: 192.168.2.1</text></svg>",
+            "alt": "Complete topology with PC-1 to PC-4, Web Server, DB Server, Switches SW1 to SW5, and Routers R1 to R3",
+            "caption": "Topologi lengkap 3 Router, 5 Switch, 4 PC, Web Server, dan DB Server beserta seluruh alamat IP, MAC, dan nomor port."
+          }
+        ],
+        "template": "#### Bagian (a.1) — ARP Table on End Devices (PC and Server)\n| End Device | IP Address | MAC Address |\n| --- | --- | --- |\n| **PC-1** | {{arp_1_ip}} | {{arp_1_mac}} |\n| **PC-2** | {{arp_2_ip}} | {{arp_2_mac}} |\n| **PC-3** | {{arp_3_ip}} | {{arp_3_mac}} |\n| **PC-4** | {{arp_4_ip}} | {{arp_4_mac}} |\n| **Web Server** | {{arp_5_ip}} | {{arp_5_mac}} |\n| **DB Server** | {{arp_6_ip}} | {{arp_6_mac}} |\n\n#### Bagian (a.2) — Forwarding Table on Switches *(urutan kronologis: entri lebih awal di baris atas)*\n| Switch | Urutan | MAC Address | Interface |\n| --- | --- | --- | --- |\n| **SW1** | #1 | {{sw1_1_mac}} | {{sw1_1_if}} |\n| **SW1** | #2 | {{sw1_2_mac}} | {{sw1_2_if}} |\n| **SW1** | #3 | {{sw1_3_mac}} | {{sw1_3_if}} |\n| **SW2** | #1 | {{sw2_1_mac}} | {{sw2_1_if}} |\n| **SW2** | #2 | {{sw2_2_mac}} | {{sw2_2_if}} |\n| **SW3** | #1 | {{sw3_1_mac}} | {{sw3_1_if}} |\n| **SW3** | #2 | {{sw3_2_mac}} | {{sw3_2_if}} |\n| **SW4** | #1 | {{sw4_1_mac}} | {{sw4_1_if}} |\n| **SW4** | #2 | {{sw4_2_mac}} | {{sw4_2_if}} |\n| **SW5** | #1 | {{sw5_1_mac}} | {{sw5_1_if}} |\n| **SW5** | #2 | {{sw5_2_mac}} | {{sw5_2_if}} |\n\n#### Bagian (b) — Source & Destination MAC/IP Address (`PC-2 ↔ Web Server`)\n**HTTP Request (`PC-2 → Web Server`):**\n| Segment | Source MAC Address | Source IP Address | Destination MAC Address | Destination IP Address |\n| --- | --- | --- | --- | --- |\n| **PC-2 to Router 1** | {{req_1_sm}} | {{req_1_si}} | {{req_1_dm}} | {{req_1_di}} |\n| **Router 1 to Router 2** | {{req_2_sm}} | {{req_2_si}} | {{req_2_dm}} | {{req_2_di}} |\n| **Router 2 to Router 3** | {{req_3_sm}} | {{req_3_si}} | {{req_3_dm}} | {{req_3_di}} |\n| **Router 3 to WebServer** | {{req_4_sm}} | {{req_4_si}} | {{req_4_dm}} | {{req_4_di}} |\n\n**HTTP Response (`Web Server → PC-2`):**\n| Segment | Source MAC Address | Source IP Address | Destination MAC Address | Destination IP Address |\n| --- | --- | --- | --- | --- |\n| **Web Server to Router 3** | {{res_1_sm}} | {{res_1_si}} | {{res_1_dm}} | {{res_1_di}} |\n| **Router 3 to Router 2** | {{res_2_sm}} | {{res_2_si}} | {{res_2_dm}} | {{res_2_di}} |\n| **Router 2 to Router 1** | {{res_3_sm}} | {{res_3_si}} | {{res_3_dm}} | {{res_3_di}} |\n| **Router 1 to PC-2** | {{res_4_sm}} | {{res_4_si}} | {{res_4_dm}} | {{res_4_di}} |",
+        "blanks": [
+          {
+            "id": "arp_1_ip",
+            "inputType": "text",
+            "answer": "192.168.1.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_1_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "arp_2_ip",
+            "inputType": "text",
+            "answer": "192.168.1.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_2_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "arp_3_ip",
+            "inputType": "text",
+            "answer": "192.168.2.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_3_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-71-2B-1C",
+            "weight": 1
+          },
+          {
+            "id": "arp_4_ip",
+            "inputType": "text",
+            "answer": "192.168.3.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_4_mac",
+            "inputType": "text",
+            "answer": "8A-11-3C-C2-EA-F7",
+            "weight": 1
+          },
+          {
+            "id": "arp_5_ip",
+            "inputType": "text",
+            "answer": "192.168.4.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_5_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "arp_6_ip",
+            "inputType": "text",
+            "answer": "192.168.5.1",
+            "weight": 1
+          },
+          {
+            "id": "arp_6_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-34-5C-2F",
+            "weight": 1
+          },
+          {
+            "id": "sw1_1_mac",
+            "inputType": "text",
+            "answer": "B1-44-AA-7F-E2-11",
+            "weight": 1
+          },
+          {
+            "id": "sw1_1_if",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_2_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "sw1_2_if",
+            "inputType": "text",
+            "answer": "P3",
+            "weight": 1
+          },
+          {
+            "id": "sw1_3_mac",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw1_3_if",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw2_1_mac",
+            "inputType": "text",
+            "answer": "F3-56-AA-71-2B-1C",
+            "weight": 1
+          },
+          {
+            "id": "sw2_1_if",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw2_2_mac",
+            "inputType": "text",
+            "answer": "2D-A1-A2-81-9E-2E",
+            "weight": 1
+          },
+          {
+            "id": "sw2_2_if",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_1_mac",
+            "inputType": "text",
+            "answer": "BD-22-1C-36-A6-1F",
+            "weight": 1
+          },
+          {
+            "id": "sw3_1_if",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw3_2_mac",
+            "inputType": "text",
+            "answer": "8A-11-3C-C2-EA-F7",
+            "weight": 1
+          },
+          {
+            "id": "sw3_2_if",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw4_1_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "sw4_1_if",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw4_2_mac",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "sw4_2_if",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "sw5_1_mac",
+            "inputType": "text",
+            "answer": "22-1C-A3-34-5C-2F",
+            "weight": 1
+          },
+          {
+            "id": "sw5_1_if",
+            "inputType": "text",
+            "answer": "P2",
+            "weight": 1
+          },
+          {
+            "id": "sw5_2_mac",
+            "inputType": "text",
+            "answer": "31-6B-7A-88-11-BC",
+            "weight": 1
+          },
+          {
+            "id": "sw5_2_if",
+            "inputType": "text",
+            "answer": "P1",
+            "weight": 1
+          },
+          {
+            "id": "req_1_sm",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "req_1_si",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req_1_dm",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "req_1_di",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req_2_sm",
+            "inputType": "text",
+            "answer": "F3-56-AA-48-9A-63",
+            "weight": 1
+          },
+          {
+            "id": "req_2_si",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req_2_dm",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "req_2_di",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req_3_sm",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "req_3_si",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req_3_dm",
+            "inputType": "text",
+            "answer": "22-1C-A3-27-8D-EF",
+            "weight": 1
+          },
+          {
+            "id": "req_3_di",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "req_4_sm",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "req_4_si",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "req_4_dm",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "req_4_di",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res_1_sm",
+            "inputType": "text",
+            "answer": "CD-2A-B3-F8-7F-AD",
+            "weight": 1
+          },
+          {
+            "id": "res_1_si",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res_1_dm",
+            "inputType": "text",
+            "answer": "22-1C-A3-78-1F-CB",
+            "weight": 1
+          },
+          {
+            "id": "res_1_di",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res_2_sm",
+            "inputType": "text",
+            "answer": "22-1C-A3-27-8D-EF",
+            "weight": 1
+          },
+          {
+            "id": "res_2_si",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res_2_dm",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "res_2_di",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res_3_sm",
+            "inputType": "text",
+            "answer": "8A-11-3C-73-AA-21",
+            "weight": 1
+          },
+          {
+            "id": "res_3_si",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res_3_dm",
+            "inputType": "text",
+            "answer": "F3-56-AA-48-9A-63",
+            "weight": 1
+          },
+          {
+            "id": "res_3_di",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          },
+          {
+            "id": "res_4_sm",
+            "inputType": "text",
+            "answer": "F3-56-AA-3D-7A-B1",
+            "weight": 1
+          },
+          {
+            "id": "res_4_si",
+            "inputType": "text",
+            "answer": "192.168.4.2",
+            "weight": 1
+          },
+          {
+            "id": "res_4_dm",
+            "inputType": "text",
+            "answer": "FF-2B-1C-33-AD-2E",
+            "weight": 1
+          },
+          {
+            "id": "res_4_di",
+            "inputType": "text",
+            "answer": "192.168.1.3",
+            "weight": 1
+          }
+        ],
+        "explanation": "Setiap end device hanya berkomunikasi dengan host di subnet lain melalui **Default Gateway** lokalnya, sehingga ARP table tiap end device berisi tepat 1 entri (IP & MAC interface router lokalnya). Setiap switch mempelajari `Source MAC → Port masuk` secara kronologis saat frame pertama kali melintasinya. Pada bagian (b), **IP Source & Destination tetap konstan end-to-end**, sedangkan **MAC Source & Destination selalu ditulis ulang di setiap hop router**.",
+        "workedSteps": [
+          "Transmisi 1 (`PC-1 → PC-3`): PC-1 ARP ke R1 P1 (`192.168.1.1`) → SW1 belajar `PC-1 (P1)` lalu `R1-P1 (P3)`. R1 ARP ke PC-3 → SW2 belajar `R1-P2 (P2)` lalu `PC-3 (P1)`.",
+          "Transmisi 2 (`PC-4 → PC-1`): PC-4 ARP ke R2 P2 (`192.168.3.1`) → SW3 belajar `PC-4 (P1)` lalu `R2-P2 (P2)`.",
+          "Transmisi 3 (`PC-2 → Web Server` + `Web Server → DB Server`): PC-2 ARP ke R1 P1 → SW1 belajar `PC-2 (P2)`. R3 ARP ke Web Server → SW4 belajar `R3-P1 (P2)` lalu `Web Server (P1)`. Web Server menghubungi DB Server lewat R3 → SW5 belajar `R3-P2 (P2)` lalu `DB Server (P1)`.",
+          "Bagian (b) HTTP Request: IP selalu `192.168.1.3 → 192.168.4.2`, sedangkan MAC berubah di tiap hop (`PC-2→R1-P1`, `R1-P3→R2-P1`, `R2-P3→R3-P3`, `R3-P1→WebServer`).",
+          "Bagian (b) HTTP Response: IP selalu `192.168.4.2 → 192.168.1.3`, dengan pasangan MAC berkebalikan di tiap hop."
+        ]
+      },
+      {
+        "id": "q7",
+        "type": "fill_in_group",
+        "points": 6,
+        "topic": "Multiple Access — Slotted ALOHA",
+        "tags": [
+          "slotted-aloha",
+          "mac",
+          "random-access",
+          "collision",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "medium",
+        "stem": "### Question 7 — Slotted ALOHA Transmission Schedule & Collisions\n\nConsider the figure below, which shows the arrival of 7 packets for transmission at different multiple access wireless nodes at times `t = <0.8, 1.3, 1.9, 2.4, 3.4, 4.7, 4.8>`, where each transmission requires **exactly one time unit**.",
+        "media": [
+          {
+            "kind": "svg",
+            "code": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 118'><rect width='700' height='118' fill='#ffffff'/><rect x='3' y='3' width='694' height='112' rx='8' fill='#ffffff' stroke='#e2e8f0' stroke-width='1.5'/><text x='350' y='22' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#334155'>Packet Arrivals: t = &lt;0.8, 1.3, 1.9, 2.4, 3.4, 4.7, 4.8&gt; (1 time unit per transmission)</text><line x1='55' y1='76' x2='662' y2='76' stroke='#0f172a' stroke-width='2.2'/><polygon points='668,76 657,71 657,81' fill='#0f172a'/><line x1='55' y1='70' x2='55' y2='82' stroke='#0f172a' stroke-width='2'/><text x='55' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 0.0</text><line x1='167' y1='32' x2='167' y2='76' stroke='#2563eb' stroke-width='2' stroke-dasharray='4 4'/><line x1='167' y1='70' x2='167' y2='82' stroke='#0f172a' stroke-width='2'/><text x='167' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 1.0</text><line x1='279' y1='32' x2='279' y2='76' stroke='#2563eb' stroke-width='2' stroke-dasharray='4 4'/><line x1='279' y1='70' x2='279' y2='82' stroke='#0f172a' stroke-width='2'/><text x='279' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 2.0</text><line x1='391' y1='32' x2='391' y2='76' stroke='#2563eb' stroke-width='2' stroke-dasharray='4 4'/><line x1='391' y1='70' x2='391' y2='82' stroke='#0f172a' stroke-width='2'/><text x='391' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 3.0</text><line x1='503' y1='32' x2='503' y2='76' stroke='#2563eb' stroke-width='2' stroke-dasharray='4 4'/><line x1='503' y1='70' x2='503' y2='82' stroke='#0f172a' stroke-width='2'/><text x='503' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 4.0</text><line x1='615' y1='32' x2='615' y2='76' stroke='#2563eb' stroke-width='2' stroke-dasharray='4 4'/><line x1='615' y1='70' x2='615' y2='82' stroke='#0f172a' stroke-width='2'/><text x='615' y='97' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11' font-weight='700' fill='#0f172a'>t = 5.0</text><circle cx='144.6' cy='58' r='5.5' fill='#dc2626'/><text x='144.6' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>1</text><circle cx='200.6' cy='58' r='5.5' fill='#dc2626'/><text x='200.6' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>2</text><circle cx='267.8' cy='58' r='5.5' fill='#dc2626'/><text x='267.8' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>3</text><circle cx='323.8' cy='58' r='5.5' fill='#dc2626'/><text x='323.8' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>4</text><circle cx='435.8' cy='58' r='5.5' fill='#dc2626'/><text x='435.8' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>5</text><circle cx='581.4' cy='58' r='5.5' fill='#dc2626'/><text x='581.4' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>6</text><circle cx='592.6' cy='58' r='5.5' fill='#dc2626'/><text x='592.6' y='45' text-anchor='middle' font-family='system-ui, Segoe UI, sans-serif' font-size='11.5' font-weight='700' fill='#b91c1c'>7</text></svg>",
+            "alt": "Slotted ALOHA packet arrival timeline for packets 1 to 7",
+            "caption": "Garis waktu kedatangan 7 paket pada protokol Slotted ALOHA."
+          }
+        ],
+        "template": "#### 1. Waktu Mulai Transmisi (*Slotted ALOHA*)\nTentukan waktu mulai transmisi tiap paket (misal `1` atau `1.0`):\n\n| Packet | 1 (`t=0.8`) | 2 (`t=1.3`) | 3 (`t=1.9`) | 4 (`t=2.4`) | 5 (`t=3.4`) | 6 (`t=4.7`) | 7 (`t=4.8`) |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| **Start Time** | {{sa_t1}} | {{sa_t2}} | {{sa_t3}} | {{sa_t4}} | {{sa_t5}} | {{sa_t6}} | {{sa_t7}} |\n\n#### 2. Status Transmisi (`T` = Sukses, `F` = Gagal/Kolisi)\n| Packet | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| **Success (`T`/`F`)** | {{sa_s1}} | {{sa_s2}} | {{sa_s3}} | {{sa_s4}} | {{sa_s5}} | {{sa_s6}} | {{sa_s7}} |",
+        "blanks": [
+          {
+            "id": "sa_t1",
+            "inputType": "number",
+            "answer": 1,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t2",
+            "inputType": "number",
+            "answer": 2,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t3",
+            "inputType": "number",
+            "answer": 2,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t4",
+            "inputType": "number",
+            "answer": 3,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t5",
+            "inputType": "number",
+            "answer": 4,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t6",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_t7",
+            "inputType": "number",
+            "answer": 5,
+            "tolerance": 0.01,
+            "weight": 1
+          },
+          {
+            "id": "sa_s1",
+            "inputType": "text",
+            "answer": "T",
+            "weight": 1
+          },
+          {
+            "id": "sa_s2",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          },
+          {
+            "id": "sa_s3",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          },
+          {
+            "id": "sa_s4",
+            "inputType": "text",
+            "answer": "T",
+            "weight": 1
+          },
+          {
+            "id": "sa_s5",
+            "inputType": "text",
+            "answer": "T",
+            "weight": 1
+          },
+          {
+            "id": "sa_s6",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          },
+          {
+            "id": "sa_s7",
+            "inputType": "text",
+            "answer": "F",
+            "weight": 1
+          }
+        ],
+        "explanation": "Pada **Slotted ALOHA**, node **tidak boleh langsung mengirim saat paket tiba** di tengah slot! Node wajib menunggu sampai **batas awal slot berikutnya (`ceil(t)`)**. Suatu paket berhasil terkirim (`T`) **hanya jika tidak ada paket lain** yang memulai transmisi pada slot yang sama; jika ada ≥ 2 paket pada slot yang sama, semuanya mengalami kolisi (`F`).",
+        "workedSteps": [
+          "Packet 1 (`t=0.8`) mulai di slot `t = 1.0` (sendirian di slot `[1,2)`) → **T**.",
+          "Packet 2 (`t=1.3`) dan Packet 3 (`t=1.9`) sama-sama menunggu dan mulai di slot `t = 2.0` → tabrakan! Keduanya **F**.",
+          "Packet 4 (`t=2.4`) mulai di slot `t = 3.0` (sendirian di slot `[3,4)`) → **T**.",
+          "Packet 5 (`t=3.4`) mulai di slot `t = 4.0` (sendirian di slot `[4,5)`) → **T**.",
+          "Packet 6 (`t=4.7`) dan Packet 7 (`t=4.8`) sama-sama mulai di slot `t = 5.0` → tabrakan! Keduanya **F**."
+        ]
+      },
+      {
+        "id": "q8",
+        "type": "fill_in_group",
+        "points": 6,
+        "topic": "Cryptography Notation & Security Solutions",
+        "tags": [
+          "cryptography",
+          "notation",
+          "symmetric",
+          "asymmetric",
+          "mac",
+          "digital-signature",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "medium",
+        "stem": "### Question 8 — Matching Cryptography Objectives with Notation\n\nMatch each objective of a cryptography solution with its corresponding cryptography notation:\n- `m` = message · `Ks` = Symmetric key · `H(m)` = hash of a message · `MAC` = Message Authentication Code\n- `Ks+` = Sender's public key · `Ks-` = Sender's private key · `Kr+` = Receiver's public key · `Kr-` = Receiver's private key",
+        "template": "| Cryptography Solution Objective | Corresponding Cryptography Notation |\n| --- | --- |\n| Ensuring **confidentiality** of a message by using **combination of symmetric and public key** cryptography | {{c8_1}} |\n| Ensuring **integrity and authenticity** of a message by using **public key** cryptography | {{c8_2}} |\n| Ensuring **confidentiality, integrity and authenticity** of a message by using **public key** cryptography | {{c8_3}} |\n| Ensuring **integrity and authenticity** of a message by using **symmetric key** cryptography | {{c8_4}} |\n| Ensuring **confidentiality** of a message by using **public key** cryptography | {{c8_5}} |\n| Ensuring **integrity and authenticity** of a message by using **message digest and public key** cryptography | {{c8_6}} |",
+        "blanks": [
+          {
+            "id": "c8_1",
+            "inputType": "select",
+            "answer": "opt_hybrid_conf",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          },
+          {
+            "id": "c8_2",
+            "inputType": "select",
+            "answer": "opt_pub_ia",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          },
+          {
+            "id": "c8_3",
+            "inputType": "select",
+            "answer": "opt_pub_cia",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          },
+          {
+            "id": "c8_4",
+            "inputType": "select",
+            "answer": "opt_sym_ia",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          },
+          {
+            "id": "c8_5",
+            "inputType": "select",
+            "answer": "opt_pub_conf",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          },
+          {
+            "id": "c8_6",
+            "inputType": "select",
+            "answer": "opt_md_pub_ia",
+            "options": [
+              {
+                "id": "opt_hybrid_conf",
+                "label": "Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))"
+              },
+              {
+                "id": "opt_pub_ia",
+                "label": "Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_pub_cia",
+                "label": "Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "opt_sym_ia",
+                "label": "MAC(Ks, m)"
+              },
+              {
+                "id": "opt_pub_conf",
+                "label": "Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))"
+              },
+              {
+                "id": "opt_md_pub_ia",
+                "label": "Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )"
+              },
+              {
+                "id": "dist_1",
+                "label": "Sender: Ks(m, Kr+(m)), Ks-(Ks) ; Receiver: Ks+(Ks-(Ks)), Ks(Ks(m, Kr+(m)), verify( m = Kr-(Kr+(m)) )"
+              },
+              {
+                "id": "dist_2",
+                "label": "Sender: Ks-(m) ; Receiver: Ks+(Ks-(m))"
+              },
+              {
+                "id": "dist_3",
+                "label": "Sender: Ks(m, Ks-(H(m))), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), H(m), verify( m = Ks+(Ks-(m)) )"
+              },
+              {
+                "id": "dist_4",
+                "label": "Ks(m)"
+              },
+              {
+                "id": "dist_5",
+                "label": "Sender: m, Kr+(m) ; Receiver: verify( m = Kr-(Kr+(m)) )"
+              }
+            ],
+            "weight": 1
+          }
+        ],
+        "explanation": "Kunci cepat membedakan keenam notasi: **Confidentiality** memakai kunci publik penerima (`Kr+`) atau kunci simetris (`Ks`) yang dibungkus `Kr+(Ks)` (hybrid); **Integrity & Authenticity (simetris)** = `MAC(Ks, m)`; **Integrity & Authenticity (public key saja)** = tanda tangani langsung `Ks-(m)` bersama `m`; **Integrity & Authenticity (message digest + public key)** = tanda tangani hash `Ks-(H(m))`; dan **CIA lengkap (hybrid)** = bungkus `(m, Ks-(m))` dengan `Ks`, lalu kirim `Kr+(Ks)`.",
+        "workedSteps": [
+          "Confidentiality (hybrid symmetric + public key): `Sender: Ks(m), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m))`.",
+          "Integrity & authenticity (public key): `Sender: m, Ks-(m) ; Receiver: verify( m = Ks+(Ks-(m)) )`.",
+          "Confidentiality, integrity & authenticity (public key/hybrid): `Sender: Ks(m, Ks-(m)), Kr+(Ks) ; Receiver: Kr-(Kr+(Ks)), Ks(Ks(m, Ks-(m)), verify( m = Ks+(Ks-(m)) )`.",
+          "Integrity & authenticity (symmetric key): `MAC(Ks, m)`.",
+          "Confidentiality (public key): `Sender: Kr+(m) ; Receiver: Kr-(Kr+(m))`.",
+          "Integrity & authenticity (message digest + public key): `Sender: m, Ks-(H(m)) ; Receiver: H(m), verify( H(m) = Ks+(Ks-(H(m))) )`."
+        ]
+      },
+      {
+        "id": "q9",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Network Security — Firewalls",
+        "tags": [
+          "firewall",
+          "stateful",
+          "security",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "easy",
+        "stem": "What is the function of a stateful packet filtering firewall?",
+        "options": [
+          {
+            "id": "a",
+            "text": "filters packet based on legitimate connection request and response"
+          },
+          {
+            "id": "b",
+            "text": "uses signatures to detect patterns in network traffic"
+          },
+          {
+            "id": "c",
+            "text": "connects to remote servers on behalf of clients"
+          },
+          {
+            "id": "d",
+            "text": "drops or forwards traffic based on packet header information"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "**Stateful packet filtering firewall** melacak status koneksi aktif (*Connection State Table*) sehingga menyaring paket berdasarkan **permintaan dan balasan koneksi yang sah (*legitimate connection request and response*)** (opsi a). Opsi (b) adalah IDS berbasis signature, opsi (c) adalah Application Gateway / Proxy, dan opsi (d) adalah Stateless Packet Filter.",
+        "workedSteps": [
+          "Opsi (b) = Signature-based IDS; Opsi (c) = Application Gateway/Proxy; Opsi (d) = Stateless packet filter.",
+          "Stateful packet filter melacak sesi aktif agar hanya mengizinkan paket dari koneksi yang sah (opsi a)."
+        ]
+      },
+      {
+        "id": "q10",
+        "type": "multiple_choice",
+        "points": 1,
+        "topic": "Network Security — IDS",
+        "tags": [
+          "ids",
+          "security-appliance",
+          "security",
+          "uas-2025-2026-genap"
+        ],
+        "difficulty": "easy",
+        "stem": "What security appliance that can be installed in a network?",
+        "options": [
+          {
+            "id": "a",
+            "text": "ATM"
+          },
+          {
+            "id": "b",
+            "text": "SDM"
+          },
+          {
+            "id": "c",
+            "text": "IDS"
+          },
+          {
+            "id": "d",
+            "text": "IOS"
+          }
+        ],
+        "correctOptionIds": [
+          "c"
+        ],
+        "explanation": "**IDS (*Intrusion Detection System*)** adalah perangkat keamanan jaringan (*network security appliance*) yang memantau trafik secara mendalam (*deep packet inspection*) untuk mendeteksi pola serangan atau anomali. `ATM` adalah teknologi switching, `IOS` adalah sistem operasi router Cisco, dan `SDM` bukan perangkat keamanan jaringan.",
+        "workedSteps": [
+          "IDS (Intrusion Detection System) adalah security appliance resmi di PPT W12 untuk mendeteksi intrusi pada jaringan (opsi c)."
+        ]
+      }
+    ]
+  }
+]
